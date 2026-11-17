@@ -1259,13 +1259,19 @@ function ProjectsSection({
                         <Box className="w-10 h-10 text-muted-foreground/30" strokeWidth={1} />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/20" />
-                    <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors duration-300 flex items-center justify-center">
-                      <ArrowUpRight
-                        className="w-8 h-8 text-foreground opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0"
-                        strokeWidth={1.5}
-                      />
-                    </div>
+                    {effectiveViewMode === 'grid' ? (
+                      <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-foreground/8" />
+                    ) : (
+                      <>
+                        <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/20" />
+                        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors duration-300 flex items-center justify-center">
+                          <ArrowUpRight
+                            className="w-8 h-8 text-foreground opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0"
+                            strokeWidth={1.5}
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
                   <div className={`${effectiveViewMode === 'grid' ? 'px-1.5 sm:px-2 pt-3.5 pb-1.5 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
                     <div className={effectiveViewMode === 'grid' ? 'flex items-center gap-3 mb-2' : ''}>
@@ -1299,7 +1305,7 @@ function ProjectsSection({
                     )}
                     <p
                       className={`${effectiveViewMode === 'grid'
-                        ? 'text-[13px] text-muted-foreground leading-relaxed mb-3 line-clamp-2 min-h-[3.25em]'
+                        ? 'text-[13px] text-foreground/65 leading-relaxed mb-3.5 line-clamp-2 min-h-[3.25em]'
                         : isMobileViewport
                           ? 'text-xs text-muted-foreground leading-relaxed mb-2 line-clamp-2'
                           : 'text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2'
@@ -1312,9 +1318,12 @@ function ProjectsSection({
                         <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden [&_*]:whitespace-nowrap mask-[linear-gradient(to_right,black_82%,transparent)]">
                           <ProjectBadges kind={project.kind} status={project.status} className="flex-nowrap!" />
                           {project.tags.slice(0, 2).map((tag) => (
-                            <TagChip key={tag} tag={tag} className="sm:text-[11px] sm:px-2.5 sm:py-1" />
+                            <TagChip key={tag} tag={tag} className="bg-transparent! border border-border rounded-full! sm:text-[11px] sm:px-2.5 sm:py-0.5" />
                           ))}
                         </div>
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 group-hover:border-foreground/30 group-hover:text-foreground group-hover:rotate-45">
+                          <ArrowUpRight className="size-3.5" strokeWidth={2} />
+                        </span>
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2">
