@@ -23,7 +23,6 @@ import SponsorsSection from '@/components/home/SponsorsSection';
 import { ProjectBadges, TagChip } from '@/components/projects/ProjectBadges';
 import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import { selfHostedServers } from '@/lib/selfHostedServers';
-import { findServerDevice, useServerStatus } from '@/hooks/useServerStatus';
 import { SiDiscord } from 'react-icons/si';
 import {
   type HomeProject as CompletedProject,
@@ -528,14 +527,6 @@ function schoolGradeKey(now: Date): string {
   return `h${grade - 9}`;
 }
 
-// Live count of self-hosted machines reported online by /api/server-status
-// (Tailscale). null until the first response, or if the check is unavailable.
-function useOnlineServerCount(): number | null {
-  const status = useServerStatus();
-  if (!status) return null;
-  return selfHostedServers.filter((server) => findServerDevice(status, server)?.online).length;
-}
-
 function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locationLabel: string }) {
   const [age, setAge] = useState<number | null>(null);
 
@@ -574,7 +565,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
   const focusAreas = [
     'webDev', 'discordBots', 'serverOps', 'networking', 'aiAssisted', 'problemSolving', 'rapidPrototyping',
   ] as const;
-  const onlineServers = useOnlineServerCount();
   const stats: AboutStatItem[] = [
     { id: 'projects', value: projectCount, label: t('statsProjects'), href: '/projects' },
     {
@@ -589,12 +579,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
       value: selfHostedServers.length,
       label: t('statsCommits'),
       href: '/servers',
-      badge: onlineServers === null ? null : (
-        <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
-          <span className={`h-1.5 w-1.5 rounded-full ${onlineServers === selfHostedServers.length ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
-          {t('serversOnline', { online: onlineServers, total: selfHostedServers.length })}
-        </span>
-      ),
     },
   ];
   const fallbackDays = useMemo(() => buildFallbackMomentumDays(), []);
