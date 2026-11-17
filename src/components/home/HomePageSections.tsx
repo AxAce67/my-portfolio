@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, Plane, Server, Gamepad2 } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -564,12 +564,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
   const focusAreas = [
     'webDev', 'discordBots', 'serverOps', 'networking', 'aiAssisted', 'problemSolving', 'rapidPrototyping',
   ] as const;
-  const interests = [
-    { id: 'aviation', icon: Plane, tone: 'bg-sky-500/12 text-sky-600 dark:text-sky-400', href: '/radar' },
-    { id: 'servers', icon: Server, tone: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400', href: '/servers' },
-    { id: 'ai', icon: Sparkles, tone: 'bg-violet-500/12 text-violet-600 dark:text-violet-400', href: null },
-    { id: 'games', icon: Gamepad2, tone: 'bg-amber-500/12 text-amber-600 dark:text-amber-400', href: null },
-  ] as const;
   const onlineServers = useOnlineServerCount();
   const stats: AboutStatItem[] = [
     { id: 'projects', value: projectCount, label: t('statsProjects'), href: '/projects' },
@@ -578,15 +572,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
       value: techStackCount,
       label: t('statsTechnologies'),
       onActivate: () => document.getElementById('tech-stack')?.scrollIntoView({ behavior: 'smooth' }),
-      badge: (
-        <span className="mt-3 flex -space-x-1.5" aria-hidden="true">
-          {['typescript', 'python', 'nextjs', 'docker', 'cloudflare'].map((slug) => (
-            <span key={slug} className="flex size-6 items-center justify-center rounded-full border border-border bg-white shadow-xs">
-              <img src={`/brands/stack/${slug}.svg`} alt="" className="size-3.5" />
-            </span>
-          ))}
-        </span>
-      ),
     },
     { id: 'years', value: 2, suffix: '+', label: t('statsYears') },
     {
@@ -594,19 +579,10 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
       value: selfHostedServers.length,
       label: t('statsCommits'),
       href: '/servers',
-      badge: (
-        <span className="mt-3 flex flex-col items-center gap-1.5">
-          <span className="flex gap-1" aria-hidden="true">
-            {selfHostedServers.map((server, index) => (
-              <span
-                key={server.id}
-                className={`size-2 rounded-full transition-colors ${onlineServers === null ? 'bg-muted-foreground/25' : index < onlineServers ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]' : 'bg-muted-foreground/25'}`}
-              />
-            ))}
-          </span>
-          {onlineServers !== null && (
-            <span className="text-[11px] font-mono text-muted-foreground">{t('serversOnline', { online: onlineServers, total: selfHostedServers.length })}</span>
-          )}
+      badge: onlineServers === null ? null : (
+        <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
+          <span className={`h-1.5 w-1.5 rounded-full ${onlineServers === selfHostedServers.length ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+          {t('serversOnline', { online: onlineServers, total: selfHostedServers.length })}
         </span>
       ),
     },
@@ -698,13 +674,8 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
           {/* Introduction: who I am, before anything else */}
           <ScrollReveal delay={0.05} className="lg:col-span-7">
-            <div className="relative h-full flex flex-col justify-center pb-4 lg:pb-0 lg:pr-8">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-6 -inset-y-8 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-size-[18px_18px] mask-[radial-gradient(ellipse_at_20%_30%,black,transparent_70%)]"
-              />
+            <div className="h-full flex flex-col justify-center pb-4 lg:pb-0 lg:pr-8">
               <div className="flex items-center gap-4">
-                <span className="relative shrink-0">
                 <Image
                   src={avatarUrl}
                   alt="Aki"
@@ -713,12 +684,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                   priority
                   className="size-16 sm:size-20 rounded-2xl object-cover border border-border shadow-sm"
                 />
-                {onlineServers !== null && onlineServers > 0 && (
-                  <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-background" aria-hidden="true">
-                    <span className="size-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]" />
-                  </span>
-                )}
-                </span>
                 <div className="min-w-0 space-y-1">
                   <p className="text-[11px] font-mono leading-snug tracking-wider text-muted-foreground uppercase">{t('role')}</p>
                   <LiveAgeLocation ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
@@ -780,48 +745,21 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                 <p>{t('profileParagraph3')}</p>
                 <p>{t('profileParagraph4')}</p>
               </div>
-              <div className="mt-5 pt-5 border-t border-dashed border-border">
-                <div className="flex items-center gap-2 mb-3">
-                  <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {focusAreas.map((area) => (
-                    <span key={area} className="text-[12px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
-                      {t(`focus.${area}`)}
-                    </span>
-                  ))}
-                </div>
-              </div>
             </TiltCard>
           </ScrollReveal>
 
           <ScrollReveal delay={0.24} className="lg:col-span-5">
             <TiltCard className="bento-card about-card-motion h-full">
               <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('interestsLabel')}</span>
+                <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {interests.map(({ id, icon: Icon, tone, href }) => {
-                  const body = (
-                    <>
-                      <span className={`flex size-8 items-center justify-center rounded-lg ${tone}`}>
-                        <Icon className="size-4" strokeWidth={1.75} />
-                      </span>
-                      <p className="mt-3 text-[13px] font-semibold leading-snug">{t(`interests.${id}.title`)}</p>
-                      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{t(`interests.${id}.body`)}</p>
-                    </>
-                  );
-                  const tile = 'block h-full rounded-xl border border-border bg-muted/40 p-3.5 transition-colors';
-                  return href ? (
-                    <Link key={id} href={href} onClick={() => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY))} className={`${tile} hover:border-border-hover hover:bg-muted/70`}>
-                      {body}
-                    </Link>
-                  ) : (
-                    <div key={id} className={tile}>{body}</div>
-                  );
-                })}
+              <div className="flex flex-wrap gap-2">
+                {focusAreas.map((area) => (
+                  <span key={area} className="text-[12px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
+                    {t(`focus.${area}`)}
+                  </span>
+                ))}
               </div>
             </TiltCard>
           </ScrollReveal>

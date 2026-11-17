@@ -61,26 +61,7 @@
       "j3": "國中三年級",
       "h3": "高中三年級"
     },
-    "serversOnline": "{online}/{total} 台在線",
-    "interestsLabel": "感興趣的事",
-    "interests": {
-      "aviation": {
-        "title": "飛機・航空",
-        "body": "用家裡的天線接收頭頂飛機的訊號"
-      },
-      "servers": {
-        "title": "伺服器・網路",
-        "body": "運行 6 台伺服器，在 dn42 擁有自己的 AS"
-      },
-      "ai": {
-        "title": "AI",
-        "body": "一邊向 AI 請教不懂的地方，一邊做出越來越多的東西"
-      },
-      "games": {
-        "title": "遊戲（Minecraft）",
-        "body": "自己運行遊戲伺服器"
-      }
-    }
+    "serversOnline": "{online}/{total} 台在線"
   },
   "Skills": {
     "heading": "Skills",
