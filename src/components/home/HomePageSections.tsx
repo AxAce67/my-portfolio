@@ -1124,7 +1124,7 @@ function ProjectsSection({
   const router = useRouter();
   const transitionRouter = useTransitionRouter();
   const projects = initialProjects;
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   // 戻りナビゲーション時はカードをすぐに visible にする（viewTransitionName 要素を不透明にするため）
   const [forceCardVisible, setForceCardVisible] = useState(false);
@@ -1192,7 +1192,7 @@ function ProjectsSection({
           <p className="text-sm text-muted-foreground">{isLoading ? t('loading') : t('noPublishedProjects')}</p>
         )}
         <StaggerContainer
-          className={effectiveViewMode === 'grid' ? 'grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-2 gap-3 sm:gap-6' : 'space-y-4'}
+          className={effectiveViewMode === 'grid' ? 'grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5' : 'space-y-4'}
           staggerDelay={0.1}
           forceVisible={forceCardVisible}
         >
@@ -1235,7 +1235,7 @@ function ProjectsSection({
                   <div
                     data-card-id={project.id}
                     className={`bg-muted overflow-hidden relative ${effectiveViewMode === 'grid'
-                      ? 'aspect-video rounded-t-xl'
+                      ? 'aspect-video rounded-t-[0.7rem]'
                       : 'w-[198px] min-w-[198px] sm:w-[313px] sm:min-w-[313px] rounded-l-xl rounded-tr-none shrink-0'
                       }`}
                   >
@@ -1244,9 +1244,9 @@ function ProjectsSection({
                         src={project.thumbnail_url}
                         alt={`${project.title} thumbnail`}
                         fill
-                        sizes={effectiveViewMode === 'grid' ? '(max-width: 640px) 50vw, 33vw' : '(max-width: 640px) 128px, 224px'}
+                        sizes={effectiveViewMode === 'grid' ? '(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw' : '(max-width: 640px) 128px, 224px'}
                         className={`absolute inset-0 object-cover ${effectiveViewMode === 'grid'
-                          ? 'rounded-t-xl'
+                          ? 'rounded-t-[0.7rem] transition-transform duration-500 ease-out group-hover:scale-[1.04]'
                           : 'rounded-l-xl rounded-tr-none'
                           }`}
                         priority={eagerProjectId === project.id}
@@ -1267,10 +1267,10 @@ function ProjectsSection({
                       />
                     </div>
                   </div>
-                  <div className={`${effectiveViewMode === 'grid' ? 'p-3 sm:p-5' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
+                  <div className={`${effectiveViewMode === 'grid' ? 'p-4 sm:p-5 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
                     <h3
                       className={`${effectiveViewMode === 'grid'
-                        ? 'text-sm sm:text-lg'
+                        ? 'text-[15px] sm:text-base leading-snug line-clamp-2 min-h-[2.75em]'
                         : isMobileViewport
                           ? 'text-sm leading-snug line-clamp-2'
                           : 'text-lg'
@@ -1279,11 +1279,11 @@ function ProjectsSection({
                       {project.title}
                     </h3>
                     {!isMobileViewport && project.created_at && (
-                      <div className="flex flex-wrap gap-3 mb-2">
+                      <div className={`flex flex-wrap gap-3 ${effectiveViewMode === 'grid' ? 'mb-2.5' : 'mb-2'}`}>
                           <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
                             {t('createdAt')}: {formatLocaleDate(project.created_at, locale)}
                           </p>
-                          {showUpdatedAt && (
+                          {showUpdatedAt && effectiveViewMode !== 'grid' && (
                             <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
                               {t('updatedAt')}: {formatLocaleDate(project.updated_at, locale)}
                             </p>
@@ -1292,7 +1292,7 @@ function ProjectsSection({
                     )}
                     <p
                       className={`${effectiveViewMode === 'grid'
-                        ? 'text-xs sm:text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2'
+                        ? 'text-[13px] text-muted-foreground leading-relaxed mb-4 line-clamp-2 min-h-[3.25em]'
                         : isMobileViewport
                           ? 'text-xs text-muted-foreground leading-relaxed mb-2 line-clamp-2'
                           : 'text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2'
@@ -1300,7 +1300,7 @@ function ProjectsSection({
                     >
                       {project.description}
                     </p>
-                    <div className={`${effectiveViewMode === 'grid' ? 'flex flex-wrap items-center gap-1.5' : 'flex flex-wrap items-center gap-2'}`}>
+                    <div className={`${effectiveViewMode === 'grid' ? 'mt-auto flex flex-nowrap items-center gap-1.5 overflow-hidden [&_*]:whitespace-nowrap' : 'flex flex-wrap items-center gap-2'}`}>
                       <ProjectBadges kind={project.kind} status={project.status} />
                       {(effectiveViewMode === 'grid' || isMobileViewport ? project.tags.slice(0, 2) : project.tags).map((tag) => (
                         <TagChip key={tag} tag={tag} className="sm:text-[11px] sm:px-2.5 sm:py-1" />
