@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, FolderGit2, Layers, CalendarDays, Server } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -331,12 +331,12 @@ function CountUpNumber({
   );
 }
 
-// Each number card glows faintly in its own colour from the bottom edge.
-const statLook: Record<string, { icon: typeof Box; tint: string; glow: string }> = {
-  projects: { icon: FolderGit2, tint: 'text-violet-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(139,92,246,0.16),transparent_60%)]' },
-  technologies: { icon: Layers, tint: 'text-sky-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(14,165,233,0.16),transparent_60%)]' },
-  years: { icon: CalendarDays, tint: 'text-orange-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(249,115,22,0.16),transparent_60%)]' },
-  servers: { icon: Server, tint: 'text-emerald-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(16,185,129,0.16),transparent_60%)]' },
+// Each number card glows faintly in its own colour from the top and bottom edges.
+const statLook: Record<string, { glow: string }> = {
+  projects: { glow: 'bg-[radial-gradient(120%_80%_at_50%_-25%,rgba(139,92,246,0.14),transparent_60%),radial-gradient(120%_90%_at_50%_125%,rgba(139,92,246,0.16),transparent_60%)]' },
+  technologies: { glow: 'bg-[radial-gradient(120%_80%_at_50%_-25%,rgba(14,165,233,0.14),transparent_60%),radial-gradient(120%_90%_at_50%_125%,rgba(14,165,233,0.16),transparent_60%)]' },
+  years: { glow: 'bg-[radial-gradient(120%_80%_at_50%_-25%,rgba(249,115,22,0.14),transparent_60%),radial-gradient(120%_90%_at_50%_125%,rgba(249,115,22,0.16),transparent_60%)]' },
+  servers: { glow: 'bg-[radial-gradient(120%_80%_at_50%_-25%,rgba(16,185,129,0.14),transparent_60%),radial-gradient(120%_90%_at_50%_125%,rgba(16,185,129,0.16),transparent_60%)]' },
 };
 
 function AboutStatCard({
@@ -369,12 +369,7 @@ function AboutStatCard({
 
   const inner = (
     <div ref={cardRef} className="flex flex-col items-center justify-center">
-      {look && (
-        <>
-          <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${look.glow}`} />
-          <look.icon aria-hidden="true" className={`absolute left-4 top-4 size-4 ${look.tint}`} strokeWidth={1.75} />
-        </>
-      )}
+      {look && <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${look.glow}`} />}
       <p className="text-2xl sm:text-4xl font-bold tracking-tight tabular-nums">
         <CountUpNumber end={value} suffix={suffix} durationMs={durationMs} play={isCardInView} />
       </p>
