@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, FolderGit2, Layers, CalendarDays, Server } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -331,6 +331,14 @@ function CountUpNumber({
   );
 }
 
+// Each number card glows faintly in its own colour from the bottom edge.
+const statLook: Record<string, { icon: typeof Box; tint: string; glow: string }> = {
+  projects: { icon: FolderGit2, tint: 'text-violet-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(139,92,246,0.16),transparent_60%)]' },
+  technologies: { icon: Layers, tint: 'text-sky-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(14,165,233,0.16),transparent_60%)]' },
+  years: { icon: CalendarDays, tint: 'text-orange-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(249,115,22,0.16),transparent_60%)]' },
+  servers: { icon: Server, tint: 'text-emerald-500', glow: 'bg-[radial-gradient(120%_90%_at_50%_120%,rgba(16,185,129,0.16),transparent_60%)]' },
+};
+
 function AboutStatCard({
   value,
   suffix,
@@ -340,6 +348,7 @@ function AboutStatCard({
   href,
   onActivate,
   badge,
+  statId,
 }: {
   value: number;
   suffix?: string;
@@ -349,15 +358,23 @@ function AboutStatCard({
   href?: string;
   onActivate?: () => void;
   badge?: ReactNode;
+  statId?: string;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const isCardInView = useInView(cardRef, { once: true, amount: 0.5 });
   const isInteractive = Boolean(href || onActivate);
 
-  const tiltClassName = `bento-card about-card-motion flex flex-col items-center justify-center ${isInteractive ? 'group cursor-pointer' : ''} ${className}`.trim();
+  const tiltClassName = `bento-card about-card-motion relative overflow-hidden flex flex-col items-center justify-center ${isInteractive ? 'group cursor-pointer' : ''} ${className}`.trim();
+  const look = statLook[statId ?? ''];
 
   const inner = (
     <div ref={cardRef} className="flex flex-col items-center justify-center">
+      {look && (
+        <>
+          <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${look.glow}`} />
+          <look.icon aria-hidden="true" className={`absolute left-4 top-4 size-4 ${look.tint}`} strokeWidth={1.75} />
+        </>
+      )}
       <p className="text-2xl sm:text-4xl font-bold tracking-tight tabular-nums">
         <CountUpNumber end={value} suffix={suffix} durationMs={durationMs} play={isCardInView} />
       </p>
@@ -765,7 +782,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
             <StaggerContainer className="grid grid-cols-2 gap-2" staggerDelay={0.04}>
               {stats.map(({ id, value, suffix, label, href, onActivate, badge }, idx) => (
                 <StaggerItem key={id} className="h-full">
-                  <AboutStatCard value={value} suffix={suffix} label={label} href={href} onActivate={onActivate} badge={badge} durationMs={900 + idx * 80} className="h-full py-4" />
+                  <AboutStatCard statId={id} value={value} suffix={suffix} label={label} href={href} onActivate={onActivate} badge={badge} durationMs={900 + idx * 80} className="h-full py-4" />
                 </StaggerItem>
               ))}
             </StaggerContainer>
@@ -777,7 +794,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                 <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
                 <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
               </div>
-              <p className="text-[13px] text-muted-foreground leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
+              <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
               <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
               <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
               <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
@@ -841,7 +858,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                   <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
                   <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
                 </div>
-                <p className="text-[13px] text-muted-foreground leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
+                <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
                 <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
                 <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
                 <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
@@ -850,19 +867,19 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           </ScrollReveal>
 
           <ScrollReveal delay={0.2} direction="scale">
-            <AboutStatCard value={stats[0].value} suffix={stats[0].suffix} label={stats[0].label} href={stats[0].href} onActivate={stats[0].onActivate} badge={stats[0].badge} durationMs={1200} className="h-full py-5" />
+            <AboutStatCard statId={stats[0].id} value={stats[0].value} suffix={stats[0].suffix} label={stats[0].label} href={stats[0].href} onActivate={stats[0].onActivate} badge={stats[0].badge} durationMs={1200} className="h-full py-5" />
           </ScrollReveal>
 
           <ScrollReveal delay={0.24} direction="scale">
-            <AboutStatCard value={stats[1].value} suffix={stats[1].suffix} label={stats[1].label} href={stats[1].href} onActivate={stats[1].onActivate} badge={stats[1].badge} durationMs={1300} className="h-full py-5" />
+            <AboutStatCard statId={stats[1].id} value={stats[1].value} suffix={stats[1].suffix} label={stats[1].label} href={stats[1].href} onActivate={stats[1].onActivate} badge={stats[1].badge} durationMs={1300} className="h-full py-5" />
           </ScrollReveal>
 
           <ScrollReveal delay={0.28} direction="scale">
-            <AboutStatCard value={stats[2].value} suffix={stats[2].suffix} label={stats[2].label} href={stats[2].href} onActivate={stats[2].onActivate} badge={stats[2].badge} durationMs={1400} className="h-full py-5" />
+            <AboutStatCard statId={stats[2].id} value={stats[2].value} suffix={stats[2].suffix} label={stats[2].label} href={stats[2].href} onActivate={stats[2].onActivate} badge={stats[2].badge} durationMs={1400} className="h-full py-5" />
           </ScrollReveal>
 
           <ScrollReveal delay={0.32} direction="scale">
-            <AboutStatCard value={stats[3].value} label={stats[3].label} href={stats[3].href} onActivate={stats[3].onActivate} badge={stats[3].badge} durationMs={1500} className="h-full py-5" />
+            <AboutStatCard statId={stats[3].id} value={stats[3].value} label={stats[3].label} href={stats[3].href} onActivate={stats[3].onActivate} badge={stats[3].badge} durationMs={1500} className="h-full py-5" />
           </ScrollReveal>
 
           <ScrollReveal delay={0.2} direction="right" className="md:col-span-2">
