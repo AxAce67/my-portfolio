@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, Plane, Server, Gamepad2 } from 'lucide-react';
+import { ArrowUpRight, Code2, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, Plane, Server, Gamepad2, MapPin } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -23,6 +23,7 @@ import SponsorsSection from '@/components/home/SponsorsSection';
 import { ProjectBadges, TagChip } from '@/components/projects/ProjectBadges';
 import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import { selfHostedServers } from '@/lib/selfHostedServers';
+import { aboutPhotos } from '@/lib/aboutPhotos';
 import { findServerDevice, useServerStatus } from '@/hooks/useServerStatus';
 import { SiDiscord } from 'react-icons/si';
 import {
@@ -257,137 +258,7 @@ export default function HomePageSections({
   );
 }
 
-function CountUpNumber({
-  end,
-  suffix = '',
-  durationMs = 1400,
-  play,
-}: {
-  end: number;
-  suffix?: string;
-  durationMs?: number;
-  play: boolean;
-}) {
-  const prefersReducedMotion = useReducedMotion();
-  const valueRef = useRef<HTMLSpanElement | null>(null);
-  const [isDone, setIsDone] = useState(false);
 
-  useEffect(() => {
-    const el = valueRef.current;
-
-    if (!play) {
-      if (el) el.textContent = '0';
-      setIsDone(false);
-      return;
-    }
-
-    if (prefersReducedMotion) {
-      if (el) el.textContent = String(end);
-      setIsDone(true);
-      return;
-    }
-
-    let rafId = 0;
-    const startedAt = performance.now();
-    if (el) el.textContent = '0';
-    setIsDone(false);
-
-    const easeOutExpo = (x: number) => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
-    const tick = (time: number) => {
-      const elapsed = time - startedAt;
-      const progress = Math.min(1, elapsed / durationMs);
-      const eased = easeOutExpo(progress);
-      if (el) el.textContent = String(Math.round(end * eased));
-
-      if (progress < 1) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        if (el) el.textContent = String(end);
-        setIsDone(true);
-      }
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [durationMs, end, play, prefersReducedMotion]);
-
-  return (
-    <span className="tabular-nums">
-      <span ref={valueRef}>0</span>
-      {suffix ? (
-        <span className={`inline-block transition-opacity duration-200 ${isDone ? 'opacity-100' : 'opacity-0'}`}>{suffix}</span>
-      ) : null}
-    </span>
-  );
-}
-
-function AboutStatCard({
-  value,
-  suffix,
-  label,
-  durationMs,
-  className = '',
-  href,
-  onActivate,
-  badge,
-}: {
-  value: number;
-  suffix?: string;
-  label: string;
-  durationMs: number;
-  className?: string;
-  href?: string;
-  onActivate?: () => void;
-  badge?: ReactNode;
-}) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const isCardInView = useInView(cardRef, { once: true, amount: 0.5 });
-  const isInteractive = Boolean(href || onActivate);
-
-  const tiltClassName = `bento-card about-card-motion flex flex-col items-center justify-center ${isInteractive ? 'group cursor-pointer' : ''} ${className}`.trim();
-
-  const inner = (
-    <div ref={cardRef} className="flex flex-col items-center justify-center">
-      <p className="text-2xl sm:text-4xl font-bold tracking-tight tabular-nums">
-        <CountUpNumber end={value} suffix={suffix} durationMs={durationMs} play={isCardInView} />
-      </p>
-      <p className="text-[12px] text-muted-foreground mt-2 tracking-wider uppercase font-mono text-center text-balance">
-        {label}
-        {isInteractive && (
-          <ExternalLink className="w-3 h-3 inline-block align-middle ml-1 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={2} />
-        )}
-      </p>
-      {badge}
-    </div>
-  );
-
-  if (href) {
-    return (
-      <Link 
-        href={href} 
-        className="contents" 
-        onClick={() => {
-          writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY));
-          writeSessionValue(navigationStateKeys.homeReferrerHash, 'about');
-        }}
-      >
-        <TiltCard className={tiltClassName}>{inner}</TiltCard>
-      </Link>
-    );
-  }
-
-  if (onActivate) {
-    return (
-      <button type="button" onClick={onActivate} className="contents text-left">
-        <TiltCard className={tiltClassName}>{inner}</TiltCard>
-      </button>
-    );
-  }
-
-  return <TiltCard className={tiltClassName}>{inner}</TiltCard>;
-}
 
 function MomentumLineChart({
   days,
@@ -689,133 +560,151 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
     ? new Intl.DateTimeFormat(locale, { month: '2-digit', day: '2-digit' }).format(new Date(momentum.updatedAt))
     : '--';
 
-  const linkClass =
-    'inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-[13px] font-medium text-foreground/90 hover:text-foreground hover:border-border-hover hover:bg-muted/60 transition-colors';
+  // One card language for the whole section: soft edge, gentle shadow, generous radius.
+  const card =
+    'rounded-[1.75rem] border border-black/[0.06] dark:border-white/[0.08] bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-18px_rgba(0,0,0,0.18)]';
+  const label = 'text-[13px] font-semibold text-muted-foreground';
+  const pill =
+    'inline-flex items-center gap-2 rounded-full border border-black/[0.06] dark:border-white/[0.1] px-4 py-2 text-[13px] font-medium shadow-xs transition hover:-translate-y-0.5 hover:shadow-sm';
+  const pillTone: Record<string, string> = {
+    github: 'bg-linear-to-br from-zinc-100 to-white dark:from-white/10 dark:to-white/[0.03]',
+    x: 'bg-linear-to-br from-slate-100 to-white dark:from-white/10 dark:to-white/[0.03]',
+    discord: 'bg-linear-to-br from-indigo-100 to-white text-indigo-700 dark:from-indigo-500/20 dark:to-white/[0.03] dark:text-indigo-200',
+    email: 'bg-linear-to-br from-amber-100 to-white text-amber-800 dark:from-amber-500/20 dark:to-white/[0.03] dark:text-amber-200',
+  };
+  const interestTone: Record<string, string> = {
+    aviation: 'from-sky-100/90 to-white dark:from-sky-500/15 dark:to-transparent',
+    servers: 'from-emerald-100/90 to-white dark:from-emerald-500/15 dark:to-transparent',
+    ai: 'from-violet-100/90 to-white dark:from-violet-500/15 dark:to-transparent',
+    games: 'from-amber-100/90 to-white dark:from-amber-500/15 dark:to-transparent',
+  };
+  const rememberScroll = () => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY));
 
   return (
     <section id="about" className="pt-24 sm:pt-32 pb-10 sm:pb-12 lg:pb-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
-          {/* Introduction: who I am, before anything else */}
-          <ScrollReveal delay={0.05} className="lg:col-span-7">
-            <div className="relative h-full flex flex-col justify-center pb-4 lg:pb-0 lg:pr-8">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-6 -inset-y-8 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-size-[18px_18px] mask-[radial-gradient(ellipse_at_20%_30%,black,transparent_70%)]"
-              />
-              <div className="flex items-center gap-4">
-                <span className="relative shrink-0">
-                <Image
-                  src={avatarUrl}
-                  alt="Aki"
-                  width={80}
-                  height={80}
-                  priority
-                  className="size-16 sm:size-20 rounded-2xl object-cover border border-border shadow-sm"
-                />
-                {onlineServers !== null && onlineServers > 0 && (
-                  <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-background" aria-hidden="true">
-                    <span className="size-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]" />
+          {/* Introduction card */}
+          <ScrollReveal delay={0.05} className="lg:col-span-8">
+            <div className={`${card} relative h-full overflow-hidden p-7 sm:p-9`}>
+              <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-32 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.22),rgba(16,185,129,0.10)_45%,transparent_70%)] blur-2xl" />
+              <div className="relative flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 max-w-xl">
+                  <span className="relative inline-block">
+                    <Image
+                      src={avatarUrl}
+                      alt="Aki"
+                      width={88}
+                      height={88}
+                      priority
+                      className="size-20 sm:size-22 rounded-full object-cover ring-4 ring-white dark:ring-white/10 shadow-md"
+                    />
+                    {onlineServers !== null && onlineServers > 0 && (
+                      <span className="absolute bottom-1 right-1 size-3.5 rounded-full border-2 border-white dark:border-card bg-emerald-500" aria-hidden="true" />
+                    )}
                   </span>
-                )}
-                </span>
-                <div className="min-w-0 space-y-1">
-                  <p className="text-[11px] font-mono leading-snug tracking-wider text-muted-foreground uppercase">{t('role')}</p>
-                  <LiveAgeLocation ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                  <h1 className="mt-5 text-5xl sm:text-6xl font-black tracking-tighter leading-none">
+                    Aki<span className="text-(--accent-muted)">.</span>
+                  </h1>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+                    <span>{t('role')}</span>
+                    <span className="tabular-nums"><LiveAgeLocation ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} /></span>
+                  </div>
+                  <p className="mt-5 text-lg font-semibold tracking-tight">{heroT('subtitle')}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+                    {t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}
+                  </p>
+                </div>
+                <div className="flex flex-row flex-wrap gap-2 sm:w-44 sm:flex-col sm:flex-nowrap">
+                  {profileLinks.map((link) =>
+                    link.copyText ? (
+                      <button
+                        key={link.id}
+                        type="button"
+                        onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
+                        className={`${pill} ${pillTone[link.id] ?? ''}`}
+                      >
+                        {link.icon}
+                        {link.label}
+                      </button>
+                    ) : (
+                      <a
+                        key={link.id}
+                        href={link.href}
+                        className={`${pill} ${pillTone[link.id] ?? ''}`}
+                        target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                        rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
+                      >
+                        {link.icon}
+                        {link.label}
+                      </a>
+                    ),
+                  )}
                 </div>
               </div>
-              <h1 className="mt-6 sm:mt-8 text-6xl sm:text-7xl font-black tracking-tighter leading-none">
-                Aki<span className="text-(--accent-muted)">.</span>
-              </h1>
-              <p className="mt-4 text-lg sm:text-xl font-semibold tracking-tight">{heroT('subtitle')}</p>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-                {t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {profileLinks.map((link) =>
-                  link.copyText ? (
-                    <button
-                      key={link.id}
-                      type="button"
-                      onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className={linkClass}
-                    >
-                      {link.icon}
-                      {link.label}
-                    </button>
+              {/* the numbers, as one quiet line instead of four boxes */}
+              <div className="relative mt-8 flex flex-wrap gap-x-7 gap-y-3 border-t border-black/[0.06] dark:border-white/[0.08] pt-5">
+                {stats.map(({ id, value, suffix, label: statLabel, href, onActivate }) => {
+                  const inner = (
+                    <>
+                      <span className="text-2xl font-bold tracking-tight tabular-nums">{value}{suffix}</span>
+                      <span className="ml-2 text-[12px] text-muted-foreground">{statLabel}</span>
+                    </>
+                  );
+                  return href ? (
+                    <Link key={id} href={href} onClick={rememberScroll} className="hover:opacity-70 transition-opacity">{inner}</Link>
+                  ) : onActivate ? (
+                    <button key={id} type="button" onClick={onActivate} className="text-left hover:opacity-70 transition-opacity">{inner}</button>
                   ) : (
-                    <a
-                      key={link.id}
-                      href={link.href}
-                      className={linkClass}
-                      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-                      rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
-                    >
-                      {link.icon}
-                      {link.label}
-                    </a>
-                  ),
-                )}
+                    <span key={id}>{inner}</span>
+                  );
+                })}
               </div>
             </div>
           </ScrollReveal>
 
-          {/* Numbers, two by two */}
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
-            {stats.map(({ id, value, suffix, label, href, onActivate, badge }, idx) => (
-              <ScrollReveal key={id} delay={0.12 + idx * 0.04} direction="scale" className="h-full">
-                <AboutStatCard value={value} suffix={suffix} label={label} href={href} onActivate={onActivate} badge={badge} durationMs={1100 + idx * 100} className="h-full py-6" />
-              </ScrollReveal>
-            ))}
-          </div>
+          {/* Photos */}
+          <ScrollReveal delay={0.12} className="lg:col-span-4">
+            <AboutPhotoCard className={`${card} h-full min-h-72`} />
+          </ScrollReveal>
 
-          <ScrollReveal delay={0.2} className="lg:col-span-7">
-            <TiltCard className="bento-card about-card-motion h-full">
-              <div className="flex items-center gap-2 mb-4">
-                <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
-              </div>
-              <div className="space-y-2.5 text-[14px] leading-relaxed text-muted-foreground">
+          {/* The rest of the story */}
+          <ScrollReveal delay={0.18} className="lg:col-span-7">
+            <div className={`${card} h-full p-7`}>
+              <p className={label}>{t('profileLabel')}</p>
+              <div className="mt-3 space-y-3 text-[15px] leading-[1.85] text-foreground/75">
                 <p>{t('profileParagraph2')}</p>
                 <p>{t('profileParagraph3')}</p>
                 <p>{t('profileParagraph4')}</p>
               </div>
-              <div className="mt-5 pt-5 border-t border-dashed border-border">
-                <div className="flex items-center gap-2 mb-3">
-                  <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {focusAreas.map((area) => (
-                    <span key={area} className="text-[12px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
-                      {t(`focus.${area}`)}
-                    </span>
-                  ))}
-                </div>
+              <div className="mt-6 flex flex-wrap gap-1.5">
+                {focusAreas.map((area) => (
+                  <span key={area} className="rounded-full border border-black/[0.07] dark:border-white/[0.1] px-3 py-1 text-[12px] text-muted-foreground">
+                    {t(`focus.${area}`)}
+                  </span>
+                ))}
               </div>
-            </TiltCard>
+            </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.24} className="lg:col-span-5">
-            <TiltCard className="bento-card about-card-motion h-full">
-              <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('interestsLabel')}</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {/* Interests */}
+          <ScrollReveal delay={0.22} className="lg:col-span-5">
+            <div className={`${card} h-full p-7`}>
+              <p className={label}>{t('interestsLabel')}</p>
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
                 {interests.map(({ id, icon: Icon, tone, href }) => {
                   const body = (
                     <>
-                      <span className={`flex size-8 items-center justify-center rounded-lg ${tone}`}>
-                        <Icon className="size-4" strokeWidth={1.75} />
+                      <span className={`flex size-9 items-center justify-center rounded-xl bg-white/80 dark:bg-white/10 shadow-xs ${tone}`}>
+                        <Icon className="size-[18px]" strokeWidth={1.75} />
                       </span>
-                      <p className="mt-3 text-[13px] font-semibold leading-snug">{t(`interests.${id}.title`)}</p>
+                      <p className="mt-3 text-[13px] font-semibold leading-snug [word-break:keep-all]">{t(`interests.${id}.title`)}</p>
                       <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{t(`interests.${id}.body`)}</p>
                     </>
                   );
-                  const tile = 'block h-full rounded-xl border border-border bg-muted/40 p-3.5 transition-colors';
+                  const tile = `block h-full rounded-2xl border border-black/[0.05] dark:border-white/[0.06] bg-linear-to-br ${interestTone[id]} p-4 transition`;
                   return href ? (
-                    <Link key={id} href={href} onClick={() => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY))} className={`${tile} hover:border-border-hover hover:bg-muted/70`}>
+                    <Link key={id} href={href} onClick={rememberScroll} className={`${tile} hover:-translate-y-0.5 hover:shadow-sm`}>
                       {body}
                     </Link>
                   ) : (
@@ -823,54 +712,96 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                   );
                 })}
               </div>
-            </TiltCard>
+            </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.3} direction="up" className="lg:col-span-12">
-            <TiltCard className="bento-card about-card-motion h-full">
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-2">
-                  <Github className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('momentum.label')}</span>
-                </div>
+          {/* GitHub momentum */}
+          <ScrollReveal delay={0.26} className="lg:col-span-12">
+            <div className={`${card} p-7`}>
+              <div className="flex items-center justify-between gap-3">
+                <p className={label}>{t('momentum.label')}</p>
                 <a
                   href={`https://github.com/${momentum.username}`}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="text-[12px] font-mono text-muted-foreground hover:text-foreground hover:border-border-hover px-2 py-1 rounded-md border border-border transition-colors"
+                  className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
                 >
                   @{momentum.username}
                 </a>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 md:items-start">
-                <div className="md:col-span-2 grid grid-cols-2 gap-3">
-                  <div className="rounded-lg border border-border bg-muted/60 p-3">
-                    <p className="text-3xl font-bold tracking-tight tabular-nums">{weeklyValueLabel}</p>
-                    <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.weeklyCommits')}</p>
+              <div className="mt-5 grid grid-cols-1 md:grid-cols-5 gap-6 md:items-center">
+                <div className="md:col-span-2 flex gap-8">
+                  <div>
+                    <p className="text-4xl font-bold tracking-tight tabular-nums">{weeklyValueLabel}</p>
+                    <p className="mt-1 text-[12px] text-muted-foreground">{t('momentum.weeklyCommits')}</p>
                   </div>
-                  <div className="rounded-lg border border-border bg-muted/60 p-3">
-                    <p className="text-3xl font-bold tracking-tight tabular-nums">{streakValueLabel}</p>
-                    <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.streak')}</p>
+                  <div>
+                    <p className="text-4xl font-bold tracking-tight tabular-nums">{streakValueLabel}</p>
+                    <p className="mt-1 text-[12px] text-muted-foreground">{t('momentum.streak')}</p>
                   </div>
-                  <p className="text-[12px] text-muted-foreground md:col-span-2">{t('momentum.description')}</p>
                 </div>
-
                 <div className="md:col-span-3">
                   <MomentumLineChart days={daySummaries} />
                 </div>
               </div>
-
-              <p className="text-[12px] text-muted-foreground mt-4">
+              <p className="mt-3 text-[12px] text-muted-foreground">
                 {momentum.status === 'error'
                   ? t('momentum.unavailable')
                   : `${t('momentum.updated')}: ${updatedDateLabel} · ${t('momentum.note')}`}
               </p>
-            </TiltCard>
+            </div>
           </ScrollReveal>
         </div>
       </div>
     </section>
+  );
+}
+
+function AboutPhotoCard({ className = '' }: { className?: string }) {
+  const locale = useLocale();
+  const reduceMotion = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (reduceMotion || aboutPhotos.length < 2) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % aboutPhotos.length), 5000);
+    return () => window.clearInterval(id);
+  }, [reduceMotion]);
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      {aboutPhotos.map((photo, i) => (
+        <Image
+          key={photo.src}
+          src={photo.src}
+          alt={locale === 'ja' ? photo.caption.ja : photo.caption.en}
+          fill
+          sizes="(max-width: 1024px) 100vw, 380px"
+          className={`object-cover transition-opacity duration-700 ${i === index ? 'opacity-100' : 'opacity-0'}`}
+        />
+      ))}
+      <div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/0 to-black/0" />
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white/85">
+            <MapPin className="size-3.5" strokeWidth={2} />
+            {aboutPhotos[index]?.place}
+          </p>
+          <p className="mt-1 truncate text-[14px] font-semibold">{locale === 'ja' ? aboutPhotos[index]?.caption.ja : aboutPhotos[index]?.caption.en}</p>
+        </div>
+        {aboutPhotos.length > 1 && (
+          <div className="flex shrink-0 gap-1.5 pb-1">
+            {aboutPhotos.map((photo, i) => (
+              <button
+                key={photo.src}
+                type="button"
+                aria-label={`${i + 1}`}
+                onClick={() => setIndex(i)}
+                className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
