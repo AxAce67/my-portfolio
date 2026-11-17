@@ -61,7 +61,26 @@
       "j3": "a third-year junior high school student",
       "h3": "a third-year high school student"
     },
-    "serversOnline": "{online}/{total} online"
+    "serversOnline": "{online}/{total} online",
+    "interestsLabel": "Interests",
+    "interests": {
+      "aviation": {
+        "title": "Aviation",
+        "body": "A home antenna picks up the radio signals of planes flying overhead"
+      },
+      "servers": {
+        "title": "Servers & networks",
+        "body": "Six servers of my own, and my own AS on dn42"
+      },
+      "ai": {
+        "title": "AI",
+        "body": "Asking AI what I don't know has let me build more and more"
+      },
+      "games": {
+        "title": "Games (Minecraft)",
+        "body": "I run my own game servers"
+      }
+    }
   },
   "Skills": {
     "heading": "Skills",

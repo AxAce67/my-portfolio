@@ -61,7 +61,26 @@
       "j3": "初中三年级",
       "h3": "高中三年级"
     },
-    "serversOnline": "{online}/{total} 台在线"
+    "serversOnline": "{online}/{total} 台在线",
+    "interestsLabel": "感兴趣的事",
+    "interests": {
+      "aviation": {
+        "title": "飞机・航空",
+        "body": "用家里的天线接收头顶飞机的信号"
+      },
+      "servers": {
+        "title": "服务器・网络",
+        "body": "运行 6 台服务器，在 dn42 拥有自己的 AS"
+      },
+      "ai": {
+        "title": "AI",
+        "body": "一边向 AI 请教不懂的地方，一边做出越来越多的东西"
+      },
+      "games": {
+        "title": "游戏（Minecraft）",
+        "body": "自己运行游戏服务器"
+      }
+    }
   },
   "Skills": {
     "heading": "Skills",
