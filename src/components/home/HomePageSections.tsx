@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -555,21 +555,11 @@ function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locati
   );
 }
 
-function ProfileIdentity({ role, ageLabel, locationLabel }: { role: string; ageLabel: string; locationLabel: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-sm font-semibold leading-tight tracking-tight">Aki</p>
-      <div className="mt-1.5 space-y-0.5">
-        <p className="text-[11px] font-mono leading-snug tracking-wide text-muted-foreground uppercase">{role}</p>
-        <LiveAgeLocation ageLabel={ageLabel} locationLabel={locationLabel} />
-      </div>
-    </div>
-  );
-}
 
 function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectCount: number }) {
   const t = useTranslations('About');
   const contactT = useTranslations('Contact');
+  const heroT = useTranslations('Hero');
   const locale = useLocale();
   const focusAreas = [
     'webDev', 'discordBots', 'serverOps', 'networking', 'aiAssisted', 'problemSolving', 'rapidPrototyping',
@@ -675,247 +665,106 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
     ? new Intl.DateTimeFormat(locale, { month: '2-digit', day: '2-digit' }).format(new Date(momentum.updatedAt))
     : '--';
 
-  return (
-    <section id="about" className="pt-24 sm:pt-28 pb-10 sm:pb-12 lg:pb-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal delay={0.1}>
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-5 sm:mb-6">{t('heading')}</h2>
-        </ScrollReveal>
+  const linkClass =
+    'inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-[13px] font-medium text-foreground/90 hover:text-foreground hover:border-border-hover hover:bg-muted/60 transition-colors';
 
-        <div className="md:hidden space-y-3">
-          <ScrollReveal delay={0.15}>
-            <div className="bento-card about-card-motion">
-              <div className="flex items-center gap-3 mb-4">
+  return (
+    <section id="about" className="pt-24 sm:pt-32 pb-10 sm:pb-12 lg:pb-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
+          {/* Introduction: who I am, before anything else */}
+          <ScrollReveal delay={0.05} className="lg:col-span-7">
+            <div className="h-full flex flex-col justify-center pb-4 lg:pb-0 lg:pr-8">
+              <div className="flex items-center gap-4">
                 <Image
                   src={avatarUrl}
-                  alt="Aki profile"
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  className="w-12 h-12 rounded-full object-cover border border-border"
+                  alt="Aki"
+                  width={80}
+                  height={80}
+                  priority
+                  className="size-16 sm:size-20 rounded-2xl object-cover border border-border shadow-sm"
                 />
-                <ProfileIdentity role={t('role')} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[11px] font-mono leading-snug tracking-wider text-muted-foreground uppercase">{t('role')}</p>
+                  <LiveAgeLocation ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
+              <h1 className="mt-6 sm:mt-8 text-6xl sm:text-7xl font-black tracking-tighter leading-none">
+                Aki<span className="text-(--accent-muted)">.</span>
+              </h1>
+              <p className="mt-4 text-lg sm:text-xl font-semibold tracking-tight">{heroT('subtitle')}</p>
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+                {t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
                 {profileLinks.map((link) =>
-                  link.disabled ? (
-                    <span
-                      key={link.id}
-                      className="flex items-center justify-center gap-1.5 px-2 py-2 rounded-md border border-border text-muted-foreground opacity-50 cursor-not-allowed"
-                      aria-label={`${link.label} (disabled)`}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
-                    </span>
-                  ) : link.copyText ? (
+                  link.copyText ? (
                     <button
                       key={link.id}
                       type="button"
                       onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className="flex items-center justify-center gap-1.5 px-2 py-2 rounded-md border border-border text-foreground/90 hover:text-foreground hover:border-border-hover transition-colors"
+                      className={linkClass}
                     >
-                      <span>{link.icon}</span>
-                      <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
+                      {link.icon}
+                      {link.label}
                     </button>
                   ) : (
                     <a
                       key={link.id}
                       href={link.href}
-                      className="flex items-center justify-center gap-1.5 px-2 py-2 rounded-md border border-border text-foreground/90 hover:text-foreground hover:border-border-hover transition-colors"
+                      className={linkClass}
                       target={link.href.startsWith('mailto:') ? undefined : '_blank'}
                       rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
                     >
-                      <span>{link.icon}</span>
-                      <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
+                      {link.icon}
+                      {link.label}
                     </a>
-                  )
+                  ),
                 )}
               </div>
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.2}>
-            <StaggerContainer className="grid grid-cols-2 gap-2" staggerDelay={0.04}>
-              {stats.map(({ id, value, suffix, label, href, onActivate, badge }, idx) => (
-                <StaggerItem key={id} className="h-full">
-                  <AboutStatCard value={value} suffix={suffix} label={label} href={href} onActivate={onActivate} badge={badge} durationMs={900 + idx * 80} className="h-full py-4" />
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </ScrollReveal>
+          {/* Numbers, two by two */}
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
+            {stats.map(({ id, value, suffix, label, href, onActivate, badge }, idx) => (
+              <ScrollReveal key={id} delay={0.12 + idx * 0.04} direction="scale" className="h-full">
+                <AboutStatCard value={value} suffix={suffix} label={label} href={href} onActivate={onActivate} badge={badge} durationMs={1100 + idx * 100} className="h-full py-6" />
+              </ScrollReveal>
+            ))}
+          </div>
 
-          <ScrollReveal delay={0.25}>
-            <div className="bento-card about-card-motion">
-              <div className="flex items-center gap-2 mb-3">
+          <ScrollReveal delay={0.2} className="lg:col-span-7">
+            <TiltCard className="bento-card about-card-motion h-full">
+              <div className="flex items-center gap-2 mb-4">
                 <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
                 <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
               </div>
-              <p className="text-[13px] text-muted-foreground leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
-              <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
-              <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
-              <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.3}>
-            <div className="bento-card about-card-motion">
-              <div className="flex items-center gap-2 mb-3">
-                <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {focusAreas.map((area) => (
-                  <span key={area} className="text-[11px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
-                    {t(`focus.${area}`)}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.34}>
-            <TiltCard className="bento-card about-card-motion">
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <Github className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('momentum.label')}</span>
-                </div>
-                <a
-                  href={`https://github.com/${momentum.username}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="text-[12px] font-mono text-muted-foreground hover:text-foreground hover:border-border-hover px-2 py-1 rounded-md border border-border transition-colors"
-                >
-                  @{momentum.username}
-                </a>
-              </div>
-              <p className="text-[13px] text-muted-foreground leading-relaxed">{t('momentum.description')}</p>
-              <div className="grid grid-cols-2 gap-2 mt-4">
-                <div className="rounded-lg border border-border bg-muted/60 px-3 py-2.5">
-                  <p className="text-xl font-bold tracking-tight tabular-nums">{weeklyValueLabel}</p>
-                  <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.weeklyCommits')}</p>
-                </div>
-                <div className="rounded-lg border border-border bg-muted/60 px-3 py-2.5">
-                  <p className="text-xl font-bold tracking-tight tabular-nums">{streakValueLabel}</p>
-                  <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.streak')}</p>
-                </div>
-              </div>
-              <div className="mt-4">
-                <MomentumLineChart days={daySummaries} />
-              </div>
-              <p className="text-[12px] text-muted-foreground mt-3">
-                {momentum.status === 'error'
-                  ? t('momentum.unavailable')
-                  : `${t('momentum.updated')}: ${updatedDateLabel} · ${t('momentum.note')}`}
-              </p>
-            </TiltCard>
-          </ScrollReveal>
-        </div>
-
-        <div className="hidden md:grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[minmax(120px,auto)] md:auto-rows-[minmax(140px,auto)]">
-          <ScrollReveal delay={0.15} direction="left" className="order-2 md:col-start-1 md:row-start-2 md:col-span-2 md:row-span-2">
-            <TiltCard className="bento-card about-card-motion p-5 h-full flex flex-col justify-start">
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
-                </div>
-                <p className="text-[13px] text-muted-foreground leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
-                <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
-                <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
-                <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
+              <div className="space-y-2.5 text-[14px] leading-relaxed text-muted-foreground">
+                <p>{t('profileParagraph2')}</p>
+                <p>{t('profileParagraph3')}</p>
+                <p>{t('profileParagraph4')}</p>
               </div>
             </TiltCard>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.2} direction="scale">
-            <AboutStatCard value={stats[0].value} suffix={stats[0].suffix} label={stats[0].label} href={stats[0].href} onActivate={stats[0].onActivate} badge={stats[0].badge} durationMs={1200} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.24} direction="scale">
-            <AboutStatCard value={stats[1].value} suffix={stats[1].suffix} label={stats[1].label} href={stats[1].href} onActivate={stats[1].onActivate} badge={stats[1].badge} durationMs={1300} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.28} direction="scale">
-            <AboutStatCard value={stats[2].value} suffix={stats[2].suffix} label={stats[2].label} href={stats[2].href} onActivate={stats[2].onActivate} badge={stats[2].badge} durationMs={1400} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.32} direction="scale">
-            <AboutStatCard value={stats[3].value} label={stats[3].label} href={stats[3].href} onActivate={stats[3].onActivate} badge={stats[3].badge} durationMs={1500} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.2} direction="right" className="md:col-span-2">
-            <TiltCard className="bento-card about-card-motion h-full flex flex-col justify-center">
-              <div className="flex items-center gap-2 mb-3">
-                <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {focusAreas.map((area) => (
-                  <span key={area} className="text-[11px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
-                    {t(`focus.${area}`)}
-                  </span>
-                ))}
-              </div>
-            </TiltCard>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.25} direction="right" className="order-1 md:col-start-1 md:row-start-1 md:col-span-2 md:row-span-1">
-            <TiltCard className="bento-card about-card-motion h-full flex flex-col justify-between">
+          <ScrollReveal delay={0.24} className="lg:col-span-5">
+            <TiltCard className="bento-card about-card-motion h-full">
               <div className="flex items-center gap-2 mb-4">
-                <Globe className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('linksLabel')}</span>
+                <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
               </div>
-              <div className="flex items-center gap-3 mb-4">
-                <Image
-                  src={avatarUrl}
-                  alt="Aki profile"
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  className="w-12 h-12 rounded-full object-cover border border-border"
-                />
-                <ProfileIdentity role={t('role')} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
-              </div>
-              <div className="grid grid-cols-2 gap-1">
-                {profileLinks.map((link) =>
-                  link.disabled ? (
-                    <span
-                      key={link.id}
-                      className="flex items-center gap-2 px-3 py-1 rounded-lg border border-border text-muted-foreground opacity-50 cursor-not-allowed"
-                      aria-label={`${link.label} (disabled)`}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                    </span>
-                  ) : link.copyText ? (
-                    <button
-                      key={link.id}
-                      type="button"
-                      onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className="flex items-center gap-2 px-3 py-1 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                    </button>
-                  ) : (
-                    <a
-                      key={link.id}
-                      href={link.href}
-                      className="flex items-center gap-2 px-3 py-1 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
-                      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-                      rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                    </a>
-                  )
-                )}
+              <div className="flex flex-wrap gap-2">
+                {focusAreas.map((area) => (
+                  <span key={area} className="text-[12px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
+                    {t(`focus.${area}`)}
+                  </span>
+                ))}
               </div>
             </TiltCard>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.35} direction="up" className="md:col-span-4">
+          <ScrollReveal delay={0.3} direction="up" className="lg:col-span-12">
             <TiltCard className="bento-card about-card-motion h-full">
               <div className="flex items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-2">
