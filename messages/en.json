@@ -66,19 +66,23 @@
     "interests": {
       "aviation": {
         "title": "Aviation",
-        "body": "A home antenna picks up the radio signals of planes flying overhead"
+        "body": "A home antenna picks up the radio signals of planes flying overhead",
+        "short": "Aviation"
       },
       "servers": {
         "title": "Servers & networks",
-        "body": "Six servers of my own, and my own AS on dn42"
+        "body": "Six servers of my own, and my own AS on dn42",
+        "short": "Servers"
       },
       "ai": {
         "title": "AI",
-        "body": "Asking AI what I don't know has let me build more and more"
+        "body": "Asking AI what I don't know has let me build more and more",
+        "short": "AI"
       },
       "games": {
         "title": "Games (Minecraft)",
-        "body": "I run my own game servers"
+        "body": "I run my own game servers",
+        "short": "Games"
       }
     }
   },

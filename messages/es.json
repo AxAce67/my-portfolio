@@ -66,19 +66,23 @@
     "interests": {
       "aviation": {
         "title": "Aviación",
-        "body": "Una antena en casa recibe las señales de los aviones que pasan"
+        "body": "Una antena en casa recibe las señales de los aviones que pasan",
+        "short": "Aviación"
       },
       "servers": {
         "title": "Servidores y redes",
-        "body": "Seis servidores propios y mi propio AS en dn42"
+        "body": "Seis servidores propios y mi propio AS en dn42",
+        "short": "Servidores"
       },
       "ai": {
         "title": "IA",
-        "body": "Preguntando a la IA lo que no sé, he podido crear cada vez más"
+        "body": "Preguntando a la IA lo que no sé, he podido crear cada vez más",
+        "short": "IA"
       },
       "games": {
         "title": "Juegos (Minecraft)",
-        "body": "Gestiono mis propios servidores de juegos"
+        "body": "Gestiono mis propios servidores de juegos",
+        "short": "Juegos"
       }
     }
   },

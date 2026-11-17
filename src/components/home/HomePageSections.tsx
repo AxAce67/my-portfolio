@@ -593,22 +593,36 @@ function InterestTiles({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('About');
   return (
     <div className={`grid gap-2.5 ${compact ? 'grid-cols-4' : 'grid-cols-2'}`}>
-      {interests.map(({ id, image, gradient, href }) => {
+      {interests.map(({ id, image, gradient, icon: Icon, href }) => {
         const inner = (
           <>
             {image ? (
-              <Image src={image} alt="" fill sizes="(max-width: 768px) 50vw, 240px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+              <Image src={image} alt="" fill sizes="(max-width: 768px) 50vw, 240px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
             ) : (
-              <div className={`absolute inset-0 bg-linear-to-br ${gradient}`} />
+              <div className={`absolute inset-0 bg-linear-to-br ${gradient}`}>
+                <Icon aria-hidden="true" className="absolute -right-3 -bottom-3 size-20 text-white/10 transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-6" strokeWidth={1.25} />
+              </div>
             )}
-            <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/25 to-black/5" />
+            {/* darker at the bottom for the title; on hover the whole tile dims for the description */}
+            <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent transition-colors duration-300 group-hover:bg-black/70" />
+            <span className="absolute left-2.5 top-2.5 flex size-7 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20 backdrop-blur-sm">
+              <Icon aria-hidden="true" className="size-3.5 text-white" strokeWidth={2} />
+            </span>
             <div className="absolute inset-x-0 bottom-0 p-3 text-white">
-              <p className="text-[13px] font-semibold leading-snug [word-break:keep-all]">{t(`interests.${id}.title`)}</p>
-              {!compact && <p className="mt-0.5 text-[11px] leading-snug text-white/80 line-clamp-2">{t(`interests.${id}.body`)}</p>}
+              <p className="text-[13px] font-semibold leading-tight truncate">{t(`interests.${id}.${compact ? 'short' : 'title'}`)}</p>
+              <p
+                className={`text-[11px] leading-snug text-white/85 ${
+                  compact
+                    ? 'max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-1 group-hover:max-h-16 group-hover:opacity-100 line-clamp-3'
+                    : 'mt-0.5 line-clamp-2'
+                }`}
+              >
+                {t(`interests.${id}.body`)}
+              </p>
             </div>
           </>
         );
-        const tile = `group relative block ${compact ? 'h-24' : 'h-28 sm:h-32'} overflow-hidden rounded-xl border border-black/5 dark:border-white/10`;
+        const tile = `group relative block ${compact ? 'h-28' : 'h-28 sm:h-32'} overflow-hidden rounded-xl ring-1 ring-black/5 dark:ring-white/10 shadow-sm`;
         return href ? (
           <Link key={id} href={href} onClick={() => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY))} className={tile}>
             {inner}
