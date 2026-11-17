@@ -546,12 +546,16 @@ function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locati
   );
 }
 
-function ProfileIdentity({ role, ageLabel, locationLabel }: { role: string; ageLabel: string; locationLabel: string }) {
+function ProfileIdentity({ role, grade, ageLabel, locationLabel }: { role: string; grade: string; ageLabel: string; locationLabel: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-sm font-semibold leading-tight tracking-tight">Aki</p>
-      <div className="mt-1.5 space-y-0.5">
-        <p className="text-[11px] font-mono leading-snug tracking-wide text-muted-foreground uppercase">{role}</p>
+      <p className="text-xl font-bold leading-tight tracking-tight">Aki</p>
+      <p className="mt-1 text-[13px] text-muted-foreground">
+        {role}
+        <span className="mx-1.5 text-muted-foreground/50">·</span>
+        {grade}
+      </p>
+      <div className="mt-0.5">
         <LiveAgeLocation ageLabel={ageLabel} locationLabel={locationLabel} />
       </div>
     </div>
@@ -669,16 +673,16 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
         <div className="md:hidden space-y-3">
           <ScrollReveal delay={0.15}>
             <div className="bento-card about-card-motion">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-4 mb-5">
                 <Image
                   src={avatarUrl}
                   alt="Aki profile"
-                  width={48}
-                  height={48}
+                  width={64}
+                  height={64}
                   loading="lazy"
-                  className="w-12 h-12 rounded-full object-cover border border-border"
+                  className="w-16 h-16 rounded-full object-cover border border-border"
                 />
-                <ProfileIdentity role={t('role')} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                <ProfileIdentity role={t('role')} grade={t(`grade.${schoolGradeKey(new Date())}`)} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {profileLinks.map((link) =>
@@ -850,16 +854,16 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                 <Globe className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
                 <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('linksLabel')}</span>
               </div>
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-4 mb-5">
                 <Image
                   src={avatarUrl}
                   alt="Aki profile"
-                  width={48}
-                  height={48}
+                  width={64}
+                  height={64}
                   loading="lazy"
-                  className="w-12 h-12 rounded-full object-cover border border-border"
+                  className="w-16 h-16 rounded-full object-cover border border-border"
                 />
-                <ProfileIdentity role={t('role')} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                <ProfileIdentity role={t('role')} grade={t(`grade.${schoolGradeKey(new Date())}`)} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
               </div>
               <div className="grid grid-cols-4 gap-1.5">
                 {profileLinks.map((link) =>
