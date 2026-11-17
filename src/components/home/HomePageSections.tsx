@@ -1267,10 +1267,10 @@ function ProjectsSection({
                       />
                     </div>
                   </div>
-                  <div className={`${effectiveViewMode === 'grid' ? 'p-4 sm:p-5 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
+                  <div className={`${effectiveViewMode === 'grid' ? 'px-4 pt-3.5 pb-4 sm:px-5 sm:pt-4 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
                     <h3
                       className={`${effectiveViewMode === 'grid'
-                        ? 'text-[15px] sm:text-base leading-snug line-clamp-2 min-h-[2.75em]'
+                        ? 'text-[15px] sm:text-base leading-snug truncate'
                         : isMobileViewport
                           ? 'text-sm leading-snug line-clamp-2'
                           : 'text-lg'
@@ -1278,12 +1278,12 @@ function ProjectsSection({
                     >
                       {project.title}
                     </h3>
-                    {!isMobileViewport && project.created_at && (
-                      <div className={`flex flex-wrap gap-3 ${effectiveViewMode === 'grid' ? 'mb-2.5' : 'mb-2'}`}>
+                    {!isMobileViewport && effectiveViewMode !== 'grid' && project.created_at && (
+                      <div className="flex flex-wrap gap-3 mb-2">
                           <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
                             {t('createdAt')}: {formatLocaleDate(project.created_at, locale)}
                           </p>
-                          {showUpdatedAt && effectiveViewMode !== 'grid' && (
+                          {showUpdatedAt && (
                             <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
                               {t('updatedAt')}: {formatLocaleDate(project.updated_at, locale)}
                             </p>
@@ -1292,7 +1292,7 @@ function ProjectsSection({
                     )}
                     <p
                       className={`${effectiveViewMode === 'grid'
-                        ? 'text-[13px] text-muted-foreground leading-relaxed mb-4 line-clamp-2 min-h-[3.25em]'
+                        ? 'text-[13px] text-muted-foreground leading-relaxed mb-3 line-clamp-2 min-h-[3.25em]'
                         : isMobileViewport
                           ? 'text-xs text-muted-foreground leading-relaxed mb-2 line-clamp-2'
                           : 'text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2'
@@ -1300,12 +1300,28 @@ function ProjectsSection({
                     >
                       {project.description}
                     </p>
-                    <div className={`${effectiveViewMode === 'grid' ? 'mt-auto flex flex-nowrap items-center gap-1.5 overflow-hidden [&_*]:whitespace-nowrap' : 'flex flex-wrap items-center gap-2'}`}>
-                      <ProjectBadges kind={project.kind} status={project.status} />
-                      {(effectiveViewMode === 'grid' || isMobileViewport ? project.tags.slice(0, 2) : project.tags).map((tag) => (
-                        <TagChip key={tag} tag={tag} className="sm:text-[11px] sm:px-2.5 sm:py-1" />
-                      ))}
-                    </div>
+                    {effectiveViewMode === 'grid' ? (
+                      <div className="mt-auto flex items-center gap-2">
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden [&_*]:whitespace-nowrap mask-[linear-gradient(to_right,black_82%,transparent)]">
+                          <ProjectBadges kind={project.kind} status={project.status} className="flex-nowrap!" />
+                          {project.tags.slice(0, 2).map((tag) => (
+                            <TagChip key={tag} tag={tag} className="sm:text-[11px] sm:px-2.5 sm:py-1" />
+                          ))}
+                        </div>
+                        {project.created_at && (
+                          <span className="shrink-0 text-[11px] font-mono text-muted-foreground tabular-nums">
+                            {project.created_at.slice(0, 7).replace('-', '.')}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ProjectBadges kind={project.kind} status={project.status} />
+                        {(isMobileViewport ? project.tags.slice(0, 2) : project.tags).map((tag) => (
+                          <TagChip key={tag} tag={tag} className="sm:text-[11px] sm:px-2.5 sm:py-1" />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </Link>
