@@ -676,7 +676,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
 
   return (
     <section id="about" className="pt-24 sm:pt-28 pb-10 sm:pb-12 lg:pb-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal delay={0.1}>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-5 sm:mb-6">{t('heading')}</h2>
         </ScrollReveal>
@@ -994,7 +994,7 @@ function SkillsSection() {
 
   return (
     <section id="skills" className="py-10 sm:py-12 lg:py-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal delay={0.1}>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">{t('heading')}</h2>
           <p className="text-xs sm:text-sm text-muted-foreground mb-5 sm:mb-6">{t('subtitle')}</p>
@@ -1155,7 +1155,7 @@ function ProjectsSection({
 
   return (
     <section id="projects" className="py-10 sm:py-12 lg:py-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal delay={0.1}>
           <div className="flex flex-wrap items-end justify-between gap-4 mb-5 sm:mb-6">
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">{t('heading')}</h2>
@@ -1229,13 +1229,13 @@ function ProjectsSection({
                     });
                   }
                 }}
-                className={`block project-card group cursor-pointer ${effectiveViewMode === 'grid' ? 'h-full' : ''}`}
+                className={`block project-card group cursor-pointer ${effectiveViewMode === 'grid' ? 'h-full p-2.5 sm:p-3 rounded-[1.25rem]!' : ''}`}
               >
                 <div className={effectiveViewMode === 'grid' ? 'flex flex-col h-full' : 'flex flex-row h-28 sm:h-44 overflow-hidden'}>
                   <div
                     data-card-id={project.id}
                     className={`bg-muted overflow-hidden relative ${effectiveViewMode === 'grid'
-                      ? 'aspect-video rounded-t-[0.7rem]'
+                      ? 'aspect-video rounded-xl'
                       : 'w-[198px] min-w-[198px] sm:w-[313px] sm:min-w-[313px] rounded-l-xl rounded-tr-none shrink-0'
                       }`}
                   >
@@ -1246,7 +1246,7 @@ function ProjectsSection({
                         fill
                         sizes={effectiveViewMode === 'grid' ? '(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw' : '(max-width: 640px) 128px, 224px'}
                         className={`absolute inset-0 object-cover ${effectiveViewMode === 'grid'
-                          ? 'rounded-t-[0.7rem] transition-transform duration-500 ease-out group-hover:scale-[1.04]'
+                          ? 'rounded-xl transition-transform duration-500 ease-out group-hover:scale-[1.04]'
                           : 'rounded-l-xl rounded-tr-none'
                           }`}
                         priority={eagerProjectId === project.id}
@@ -1267,10 +1267,11 @@ function ProjectsSection({
                       />
                     </div>
                   </div>
-                  <div className={`${effectiveViewMode === 'grid' ? 'px-4 pt-3.5 pb-4 sm:px-5 sm:pt-4 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
+                  <div className={`${effectiveViewMode === 'grid' ? 'px-1.5 sm:px-2 pt-3.5 pb-1.5 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
+                    <div className={effectiveViewMode === 'grid' ? 'flex items-center gap-3 mb-2' : ''}>
                     <h3
                       className={`${effectiveViewMode === 'grid'
-                        ? 'text-[15px] sm:text-base leading-snug truncate'
+                        ? 'text-[15px] sm:text-base leading-snug truncate min-w-0 flex-1 mb-0!'
                         : isMobileViewport
                           ? 'text-sm leading-snug line-clamp-2'
                           : 'text-lg'
@@ -1278,6 +1279,12 @@ function ProjectsSection({
                     >
                       {project.title}
                     </h3>
+                    {effectiveViewMode === 'grid' && project.created_at && (
+                      <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-[11px] font-mono text-muted-foreground tabular-nums">
+                        {project.created_at.slice(0, 7).replace('-', '.')}
+                      </span>
+                    )}
+                    </div>
                     {!isMobileViewport && effectiveViewMode !== 'grid' && project.created_at && (
                       <div className="flex flex-wrap gap-3 mb-2">
                           <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
@@ -1308,11 +1315,6 @@ function ProjectsSection({
                             <TagChip key={tag} tag={tag} className="sm:text-[11px] sm:px-2.5 sm:py-1" />
                           ))}
                         </div>
-                        {project.created_at && (
-                          <span className="shrink-0 text-[11px] font-mono text-muted-foreground tabular-nums">
-                            {project.created_at.slice(0, 7).replace('-', '.')}
-                          </span>
-                        )}
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2">
@@ -1384,7 +1386,7 @@ function ActiveProjectsSection({
 
   return (
     <section id="timeline" className="py-10 sm:py-12 lg:py-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal delay={0.1}>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-5 sm:mb-6">{text('heading', 'Active Projects')}</h2>
         </ScrollReveal>
@@ -1581,7 +1583,7 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
 
   return (
     <section id="links" className="py-10 sm:py-12 lg:py-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal delay={0.1}>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">{t('heading')}</h2>
           <p className="text-xs sm:text-sm text-muted-foreground mb-5 sm:mb-6">{t('subtitle')}</p>
