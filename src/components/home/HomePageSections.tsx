@@ -675,7 +675,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
     : '--';
 
   return (
-    <section id="about" className="pt-8 sm:pt-12 pb-10 sm:pb-12 lg:pb-16">
+    <section id="about" className="pt-24 sm:pt-28 pb-10 sm:pb-12 lg:pb-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal delay={0.1}>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-5 sm:mb-6">{t('heading')}</h2>
