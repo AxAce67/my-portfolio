@@ -104,13 +104,13 @@ const techStack: TechItem[] = [
 
 export const techStackCount = techStack.length;
 
-function TechCard({ item, idx, prefix }: { item: TechItem; idx: number; prefix: string }) {
+function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: number; prefix: string; fluid?: boolean }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div
       key={`${prefix}-${idx}`}
-      className="tech-card group shrink-0 w-[104px] sm:w-[120px] transition-all duration-300"
+      className={`tech-card group transition-all duration-300 ${fluid ? 'w-full' : 'shrink-0 w-[104px] sm:w-[120px]'}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
@@ -133,11 +133,32 @@ function TechCard({ item, idx, prefix }: { item: TechItem; idx: number; prefix: 
   );
 }
 
-export default function TechStackSection() {
+export default function TechStackSection({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useTranslations('TechStack');
   const rowSize = Math.ceil(techStack.length / 3);
   const rows = [0, 1, 2].map((row) => techStack.slice(row * rowSize, (row + 1) * rowSize));
+  const marquee = rows.map((row, rowIdx) => (
+    <div key={rowIdx} className={`scroll-container ${rowIdx < rows.length - 1 ? 'mb-3 sm:mb-4' : ''}`}>
+      <div
+        className={`scroll-track ${rowIdx % 2 === 0 ? 'scroll-left' : 'scroll-right'}`}
+        // Keep the same per-card speed however many items a row holds.
+        style={{ animationDuration: `${row.length * 2.5}s` }}
+      >
+        {[...row, ...row].map((item, idx) => (
+          <TechCard key={`r${rowIdx}-${idx}`} item={item} idx={idx} prefix={`r${rowIdx}`} />
+        ))}
+      </div>
+    </div>
+  ));
 
+  // Beside the Skills card: the same moving rows, faded out at both edges.
+  if (embedded) {
+    return (
+      <div id="tech-stack" className="scroll-mt-24 overflow-hidden mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        {marquee}
+      </div>
+    );
+  }
   return (
     <section id="tech-stack" className="py-10 sm:py-12 lg:py-16 overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -147,19 +168,7 @@ export default function TechStackSection() {
         </ScrollReveal>
       </div>
 
-      {rows.map((row, rowIdx) => (
-        <div key={rowIdx} className={`scroll-container ${rowIdx < rows.length - 1 ? 'mb-4' : ''}`}>
-          <div
-            className={`scroll-track ${rowIdx % 2 === 0 ? 'scroll-left' : 'scroll-right'}`}
-            // Keep the same per-card speed however many items a row holds.
-            style={{ animationDuration: `${row.length * 2.5}s` }}
-          >
-            {[...row, ...row].map((item, idx) => (
-              <TechCard key={`r${rowIdx}-${idx}`} item={item} idx={idx} prefix={`r${rowIdx}`} />
-            ))}
-          </div>
-        </div>
-      ))}
+      {marquee}
     </section>
   );
 }

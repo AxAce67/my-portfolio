@@ -255,7 +255,6 @@ export default function HomePageSections({
     <>
       <AboutSection avatarUrl={avatarUrl} projectCount={projectCount} />
       <SkillsSection />
-      <TechStackSection />
       <ProjectsSection initialProjects={initialCompletedProjects} returningProjectId={returningProjectId} isLoading={isLoading} />
       <ActiveProjectsSection initialActiveProjects={initialActiveProjects} isLoading={isLoading} />
       <MutualLinksSection links={mutualLinks} />
@@ -993,6 +992,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
 
 function SkillsSection() {
   const t = useTranslations('Skills');
+  const techT = useTranslations('TechStack');
   const categories: SkillCategory[] = ['Languages', 'Stack', 'AI', 'Creative'];
   const [selectedCategory, setSelectedCategory] = useState<SkillCategory>('Languages');
   const categoryLabels: Record<SkillCategory, string> = {
@@ -1025,12 +1025,13 @@ function SkillsSection() {
     <section id="skills" className="py-10 sm:py-12 lg:py-16">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal delay={0.1}>
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">{t('heading')}</h2>
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">{t('heading')} &amp; {techT('heading')}</h2>
           <p className="text-xs sm:text-sm text-muted-foreground mb-5 sm:mb-6">{t('subtitle')}</p>
         </ScrollReveal>
 
         {/* Mobile: タブ切り替え */}
-        <div className="md:hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className="lg:col-span-5">
           <div className="grid grid-cols-4 gap-1 w-full rounded-xl border border-border p-1 bg-muted mb-4">
             {categories.map((cat) => (
               <button
@@ -1087,52 +1088,9 @@ function SkillsSection() {
         </div>
 
         {/* Desktop: 2x2 グリッド */}
-        <div className="hidden md:grid md:grid-cols-2 gap-5">
-          {categories.map((cat, catIdx) => {
-            const skills = sampleSkills.filter((s) => s.category === cat);
-            return (
-              <ScrollReveal key={cat} delay={0.15 + catIdx * 0.06}>
-                <TiltCard className="bento-card about-card-motion p-4 h-full">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-md bg-muted flex items-center justify-center text-muted-foreground">
-                        {categoryIcons[cat]}
-                      </span>
-                      <div>
-                        <span className="text-[13px] font-semibold tracking-tight text-foreground">{categoryLabels[cat]}</span>
-                        <p className="text-[9px] text-muted-foreground font-mono leading-tight mt-0.5">{categoryDescriptions[cat]}</p>
-                      </div>
-                    </div>
-                    <span className="text-[12px] font-mono text-muted-foreground bg-muted px-2 py-1 rounded-md">
-                      {skills.length}
-                    </span>
-                  </div>
-                  <div className="space-y-1">
-                    {skills.map(({ name, logo, hasDarkVariant, featured }) => (
-                      <div
-                        key={name}
-                        className={`flex items-center gap-2.5 rounded-md border px-2.5 py-2 transition-colors duration-200 ${featured
-                          ? 'border-border bg-muted/50'
-                          : 'border-transparent'
-                          }`}
-                      >
-                        <span className={`shrink-0 w-7 h-7 rounded-md flex items-center justify-center ${featured ? 'bg-background border border-border' : 'bg-muted/60'
-                          }`}>
-                          <BrandLogo src={logo} alt="" size={16} hasDarkVariant={hasDarkVariant} className="w-4 h-4" />
-                        </span>
-                        <span className="flex-1 text-[12px] font-mono text-foreground/90 tracking-tight">{name}</span>
-                        {featured && (
-                          <span className="text-[9px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded-full bg-foreground/8 text-foreground/70">
-                            {levelLabels['main']}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </TiltCard>
-              </ScrollReveal>
-            );
-          })}
+        <div className="lg:col-span-7 min-w-0">
+          <TechStackSection embedded />
+        </div>
         </div>
       </div>
     </section>
