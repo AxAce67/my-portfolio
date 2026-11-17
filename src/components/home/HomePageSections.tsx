@@ -21,6 +21,7 @@ import { navigationStateKeys, readSessionValue, removeSessionValue, writeSession
 import { toast } from 'sonner';
 import SponsorsSection from '@/components/home/SponsorsSection';
 import { ProjectBadges, TagChip } from '@/components/projects/ProjectBadges';
+import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import { selfHostedServers } from '@/lib/selfHostedServers';
 import { findServerDevice, useServerStatus } from '@/hooks/useServerStatus';
 import { SiDiscord } from 'react-icons/si';
@@ -1120,6 +1121,7 @@ function ProjectsSection({
   isLoading?: boolean;
 }) {
   const t = useTranslations('Projects');
+  const statusT = useTranslations('ProjectStatus');
   const locale = useLocale();
   const router = useRouter();
   const transitionRouter = useTransitionRouter();
@@ -1273,8 +1275,8 @@ function ProjectsSection({
                       </>
                     )}
                   </div>
-                  <div className={`${effectiveViewMode === 'grid' ? 'px-1.5 sm:px-2 pt-3.5 pb-1.5 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
-                    <div className={effectiveViewMode === 'grid' ? 'flex items-center gap-3 mb-2' : ''}>
+                  <div className={`${effectiveViewMode === 'grid' ? 'px-1.5 sm:px-2 pt-4 pb-2 flex flex-col' : 'p-3 sm:p-4 flex flex-col justify-center'} flex-1 min-w-0 overflow-hidden`}>
+                    <div className={effectiveViewMode === 'grid' ? 'mb-1.5' : ''}>
                     <h3
                       className={`${effectiveViewMode === 'grid'
                         ? 'text-[15px] sm:text-base leading-snug truncate min-w-0 flex-1 mb-0!'
@@ -1285,11 +1287,6 @@ function ProjectsSection({
                     >
                       {project.title}
                     </h3>
-                    {effectiveViewMode === 'grid' && project.created_at && (
-                      <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-[11px] font-mono text-muted-foreground tabular-nums">
-                        {project.created_at.slice(0, 7).replace('-', '.')}
-                      </span>
-                    )}
                     </div>
                     {!isMobileViewport && effectiveViewMode !== 'grid' && project.created_at && (
                       <div className="flex flex-wrap gap-3 mb-2">
@@ -1305,7 +1302,7 @@ function ProjectsSection({
                     )}
                     <p
                       className={`${effectiveViewMode === 'grid'
-                        ? 'text-[13px] text-foreground/65 leading-relaxed mb-3.5 line-clamp-2 min-h-[3.25em]'
+                        ? 'text-[13px] text-muted-foreground leading-relaxed mb-4 line-clamp-2 min-h-[3.25em]'
                         : isMobileViewport
                           ? 'text-xs text-muted-foreground leading-relaxed mb-2 line-clamp-2'
                           : 'text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2'
@@ -1314,16 +1311,17 @@ function ProjectsSection({
                       {project.description}
                     </p>
                     {effectiveViewMode === 'grid' ? (
-                      <div className="mt-auto flex items-center gap-2">
-                        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden [&_*]:whitespace-nowrap mask-[linear-gradient(to_right,black_82%,transparent)]">
-                          <ProjectBadges kind={project.kind} status={project.status} className="flex-nowrap!" />
-                          {project.tags.slice(0, 2).map((tag) => (
-                            <TagChip key={tag} tag={tag} className="bg-transparent! border border-border rounded-full! sm:text-[11px] sm:px-2.5 sm:py-0.5" />
-                          ))}
-                        </div>
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 group-hover:border-foreground/30 group-hover:text-foreground group-hover:rotate-45">
-                          <ArrowUpRight className="size-3.5" strokeWidth={2} />
-                        </span>
+                      <div className="mt-auto flex items-center gap-2 text-[12px] text-muted-foreground">
+                        {isProjectStatus(project.status) && (
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className={`size-1.5 rounded-full ${PROJECT_STATUS_DOT_CLASS[project.status]}`} />
+                            {statusT(project.status)}
+                          </span>
+                        )}
+                        {isProjectStatus(project.status) && project.created_at && <span className="text-muted-foreground/50">·</span>}
+                        {project.created_at && (
+                          <span className="font-mono tabular-nums">{project.created_at.slice(0, 7).replace('-', '.')}</span>
+                        )}
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2">
