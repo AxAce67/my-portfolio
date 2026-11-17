@@ -877,12 +877,12 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                 />
                 <ProfileIdentity role={t('role')} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
               </div>
-              <div className="grid grid-cols-2 gap-1">
+              <div className="grid grid-cols-4 gap-1.5">
                 {profileLinks.map((link) =>
                   link.disabled ? (
                     <span
                       key={link.id}
-                      className="flex items-center gap-2 px-3 py-1 rounded-lg border border-border text-muted-foreground opacity-50 cursor-not-allowed"
+                      className="flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg border border-border text-muted-foreground opacity-50 cursor-not-allowed"
                       aria-label={`${link.label} (disabled)`}
                     >
                       <span>{link.icon}</span>
@@ -893,7 +893,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                       key={link.id}
                       type="button"
                       onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className="flex items-center gap-2 px-3 py-1 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
+                      className="flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
                     >
                       <span>{link.icon}</span>
                       <span className="text-xs font-mono tracking-wide">{link.label}</span>
@@ -902,7 +902,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                     <a
                       key={link.id}
                       href={link.href}
-                      className="flex items-center gap-2 px-3 py-1 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
+                      className="flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
                       target={link.href.startsWith('mailto:') ? undefined : '_blank'}
                       rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
                     >
