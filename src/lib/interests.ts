@@ -1,22 +1,19 @@
-// The four "interests" tiles on the home page. `image` is the tile's background
-// (null shows the colour gradient instead); replace it with your own photo by
-// uploading to the portfolio-assets bucket and pasting the file id here.
+// (Class names are written out in full: Tailwind only finds literal strings.)
+// The four "interests" tiles in the About section. Each tile is a light card
+// with its own colour rising from the bottom edge, like the number cards.
 import { Gamepad2, Plane, Server, Sparkles, type LucideIcon } from 'lucide-react';
 
 export type Interest = {
   id: 'aviation' | 'servers' | 'ai' | 'games';
-  image: string | null;
-  gradient: string;
   icon: LucideIcon;
+  tint: string;
+  glow: string;
   href: string | null;
 };
 
-const asset = (id: string) =>
-  `https://appwrite.aki.sh/v1/storage/buckets/portfolio-assets/files/${id}/view?project=6a9bd040001ebc6fe4bd`;
-
 export const interests: Interest[] = [
-  { id: 'aviation', image: asset('6adf5b70ac8dc7ece5b5'), gradient: 'from-sky-700 via-sky-900 to-slate-950', icon: Plane, href: '/radar' },
-  { id: 'servers', image: asset('6afb2ab4c0a704d7543b'), gradient: 'from-emerald-700 via-teal-900 to-slate-950', icon: Server, href: '/servers' },
-  { id: 'ai', image: null, gradient: 'from-violet-600 via-indigo-800 to-slate-950', icon: Sparkles, href: null },
-  { id: 'games', image: null, gradient: 'from-emerald-600 via-green-800 to-stone-950', icon: Gamepad2, href: null },
+  { id: 'aviation', icon: Plane, tint: 'text-sky-500', glow: 'bg-[radial-gradient(120%_100%_at_50%_125%,rgba(14,165,233,0.16),transparent_62%)] hover:bg-[radial-gradient(120%_100%_at_50%_115%,rgba(14,165,233,0.26),transparent_66%)]', href: '/radar' },
+  { id: 'servers', icon: Server, tint: 'text-emerald-500', glow: 'bg-[radial-gradient(120%_100%_at_50%_125%,rgba(16,185,129,0.16),transparent_62%)] hover:bg-[radial-gradient(120%_100%_at_50%_115%,rgba(16,185,129,0.26),transparent_66%)]', href: '/servers' },
+  { id: 'ai', icon: Sparkles, tint: 'text-violet-500', glow: 'bg-[radial-gradient(120%_100%_at_50%_125%,rgba(139,92,246,0.16),transparent_62%)] hover:bg-[radial-gradient(120%_100%_at_50%_115%,rgba(139,92,246,0.26),transparent_66%)]', href: null },
+  { id: 'games', icon: Gamepad2, tint: 'text-orange-500', glow: 'bg-[radial-gradient(120%_100%_at_50%_125%,rgba(249,115,22,0.16),transparent_62%)] hover:bg-[radial-gradient(120%_100%_at_50%_115%,rgba(249,115,22,0.26),transparent_66%)]', href: null },
 ];
