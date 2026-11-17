@@ -23,6 +23,7 @@ import SponsorsSection from '@/components/home/SponsorsSection';
 import { ProjectBadges, TagChip } from '@/components/projects/ProjectBadges';
 import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import { selfHostedServers } from '@/lib/selfHostedServers';
+import { interests } from '@/lib/interests';
 import { SiDiscord } from 'react-icons/si';
 import {
   type HomeProject as CompletedProject,
@@ -570,13 +571,43 @@ function ProfileIdentity({ role, grade, ageLabel, locationLabel }: { role: strin
   );
 }
 
+// Four interests, each on its own picture (or colour while there is none yet).
+function InterestTiles({ compact = false }: { compact?: boolean }) {
+  const t = useTranslations('About');
+  return (
+    <div className={`grid gap-2.5 ${compact ? 'grid-cols-4' : 'grid-cols-2'}`}>
+      {interests.map(({ id, image, gradient, href }) => {
+        const inner = (
+          <>
+            {image ? (
+              <Image src={image} alt="" fill sizes="(max-width: 768px) 50vw, 240px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+            ) : (
+              <div className={`absolute inset-0 bg-linear-to-br ${gradient}`} />
+            )}
+            <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/25 to-black/5" />
+            <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+              <p className="text-[13px] font-semibold leading-snug [word-break:keep-all]">{t(`interests.${id}.title`)}</p>
+              {!compact && <p className="mt-0.5 text-[11px] leading-snug text-white/80 line-clamp-2">{t(`interests.${id}.body`)}</p>}
+            </div>
+          </>
+        );
+        const tile = `group relative block ${compact ? 'h-24' : 'h-28 sm:h-32'} overflow-hidden rounded-xl border border-black/5 dark:border-white/10`;
+        return href ? (
+          <Link key={id} href={href} onClick={() => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY))} className={tile}>
+            {inner}
+          </Link>
+        ) : (
+          <div key={id} className={tile}>{inner}</div>
+        );
+      })}
+    </div>
+  );
+}
+
 function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectCount: number }) {
   const t = useTranslations('About');
   const contactT = useTranslations('Contact');
   const locale = useLocale();
-  const focusAreas = [
-    'webDev', 'discordBots', 'serverOps', 'networking', 'aiAssisted', 'problemSolving', 'rapidPrototyping',
-  ] as const;
   const stats: AboutStatItem[] = [
     { id: 'projects', value: projectCount, label: t('statsProjects'), href: '/projects' },
     {
@@ -756,16 +787,10 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           <ScrollReveal delay={0.3}>
             <div className="bento-card about-card-motion">
               <div className="flex items-center gap-2 mb-3">
-                <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
+                <Sparkles className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('interestsLabel')}</span>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {focusAreas.map((area) => (
-                  <span key={area} className="text-[11px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
-                    {t(`focus.${area}`)}
-                  </span>
-                ))}
-              </div>
+              <InterestTiles />
             </div>
           </ScrollReveal>
 
@@ -843,16 +868,10 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           <ScrollReveal delay={0.2} direction="right" className="md:col-span-2">
             <TiltCard className="bento-card about-card-motion h-full flex flex-col justify-center">
               <div className="flex items-center gap-2 mb-3">
-                <Code2 className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('focusLabel')}</span>
+                <Sparkles className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('interestsLabel')}</span>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {focusAreas.map((area) => (
-                  <span key={area} className="text-[11px] font-mono text-muted-foreground bg-muted px-3 py-1.5 rounded-full">
-                    {t(`focus.${area}`)}
-                  </span>
-                ))}
-              </div>
+              <InterestTiles compact />
             </TiltCard>
           </ScrollReveal>
 

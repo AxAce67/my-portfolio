@@ -61,7 +61,26 @@
       "j3": "un estudiante de tercer año de secundaria",
       "h3": "un estudiante de tercer año de bachillerato"
     },
-    "serversOnline": "{online}/{total} en línea"
+    "serversOnline": "{online}/{total} en línea",
+    "interestsLabel": "Intereses",
+    "interests": {
+      "aviation": {
+        "title": "Aviación",
+        "body": "Una antena en casa recibe las señales de los aviones que pasan"
+      },
+      "servers": {
+        "title": "Servidores y redes",
+        "body": "Seis servidores propios y mi propio AS en dn42"
+      },
+      "ai": {
+        "title": "IA",
+        "body": "Preguntando a la IA lo que no sé, he podido crear cada vez más"
+      },
+      "games": {
+        "title": "Juegos (Minecraft)",
+        "body": "Gestiono mis propios servidores de juegos"
+      }
+    }
   },
   "Skills": {
     "heading": "Skills",

@@ -61,7 +61,26 @@
       "j3": "中学3年生",
       "h3": "高校3年生"
     },
-    "serversOnline": "{online}/{total} 台オンライン"
+    "serversOnline": "{online}/{total} 台オンライン",
+    "interestsLabel": "興味あること",
+    "interests": {
+      "aviation": {
+        "title": "飛行機・航空",
+        "body": "自宅のアンテナで、上を飛ぶ飛行機の電波を受けています"
+      },
+      "servers": {
+        "title": "サーバー・ネットワーク",
+        "body": "6 台のサーバーを動かして、dn42 で自分の AS も持っています"
+      },
+      "ai": {
+        "title": "AI",
+        "body": "わからないところを AI に聞きながら、作れるものを増やしてきました"
+      },
+      "games": {
+        "title": "ゲーム（Minecraft）",
+        "body": "ゲームサーバーを自分で動かしています"
+      }
+    }
   },
   "Skills": {
     "heading": "Skills",
