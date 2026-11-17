@@ -86,6 +86,14 @@ type ProfileLink = {
   copyText?: string;
 };
 
+// A soft glow of each brand's colour inside its button; the icons stay neutral.
+const linkAccent: Record<string, string> = {
+  github: 'border-[rgba(139,92,246,0.22)] bg-[radial-gradient(130%_140%_at_50%_130%,rgba(139,92,246,0.22),transparent_62%)] hover:bg-[radial-gradient(130%_140%_at_50%_120%,rgba(139,92,246,0.32),transparent_66%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+  x: 'border-[rgba(148,163,184,0.30)] bg-[radial-gradient(130%_140%_at_50%_130%,rgba(148,163,184,0.22),transparent_62%)] hover:bg-[radial-gradient(130%_140%_at_50%_120%,rgba(148,163,184,0.32),transparent_66%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+  discord: 'border-[rgba(88,101,242,0.25)] bg-[radial-gradient(130%_140%_at_50%_130%,rgba(88,101,242,0.22),transparent_62%)] hover:bg-[radial-gradient(130%_140%_at_50%_120%,rgba(88,101,242,0.32),transparent_66%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+  email: 'border-[rgba(249,115,22,0.25)] bg-[radial-gradient(130%_140%_at_50%_130%,rgba(249,115,22,0.22),transparent_62%)] hover:bg-[radial-gradient(130%_140%_at_50%_120%,rgba(249,115,22,0.32),transparent_66%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+};
+
 const profileLinks: ProfileLink[] = [
   {
     id: 'github',
@@ -700,7 +708,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                       key={link.id}
                       type="button"
                       onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className="flex items-center justify-center gap-1.5 px-2 py-2 rounded-md border border-border text-foreground/90 hover:text-foreground hover:border-border-hover transition-colors"
+                      className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                     >
                       <span>{link.icon}</span>
                       <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
@@ -709,7 +717,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                     <a
                       key={link.id}
                       href={link.href}
-                      className="flex items-center justify-center gap-1.5 px-2 py-2 rounded-md border border-border text-foreground/90 hover:text-foreground hover:border-border-hover transition-colors"
+                      className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                       target={link.href.startsWith('mailto:') ? undefined : '_blank'}
                       rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
                     >
@@ -881,7 +889,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                       key={link.id}
                       type="button"
                       onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className="flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
+                      className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                     >
                       <span>{link.icon}</span>
                       <span className="text-xs font-mono tracking-wide">{link.label}</span>
@@ -890,7 +898,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                     <a
                       key={link.id}
                       href={link.href}
-                      className="flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg border border-border hover:border-border-hover text-foreground/90 hover:text-foreground transition-colors"
+                      className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                       target={link.href.startsWith('mailto:') ? undefined : '_blank'}
                       rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
                     >
