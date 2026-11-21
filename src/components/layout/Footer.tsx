@@ -70,7 +70,12 @@ export function Footer() {
                     <div className="flex flex-col md:col-span-5">
                         <p className="flex items-baseline gap-2">
                             <span className="text-lg font-bold tracking-tight">Aki</span>
-                            <span className="text-[11px] font-mono tracking-wide text-muted-foreground">{aboutT('locationLabel')}</span>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono tracking-wide text-muted-foreground">
+                                {/* the label is "flag place"; split it so the mono space doesn't open a wide gap */}
+                                {aboutT('locationLabel').split(' ').map((part) => (
+                                    <span key={part}>{part}</span>
+                                ))}
+                            </span>
                         </p>
                         <p className="mt-2 text-[13px] text-muted-foreground">{heroT('subtitle')}</p>
                         {/* -ml pulls the first icon's glyph onto the text's left edge */}
