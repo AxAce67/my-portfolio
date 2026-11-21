@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
 
@@ -86,11 +87,13 @@ export function NtpClock() {
       </span>
       <span className="tabular-nums text-foreground">{formatJst(now)} JST</span>
       {/* where the time comes from: a small bubble above, so the line never changes length */}
-      <span
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 translate-y-1 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] text-muted-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
-      >
-        {t('ntpSynced', { server: SERVER_LABEL })} · {offsetLabel}
+      {/* The outer span's bottom padding bridges the gap to the clock, so the
+          pointer can move up into the bubble and click it (it is part of the link). */}
+      <span className="pointer-events-none absolute bottom-full left-0 z-20 translate-y-1 pb-2 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] text-muted-foreground shadow-lg transition-colors hover:border-border-hover hover:text-foreground">
+          {t('ntpSynced', { server: SERVER_LABEL })} · {offsetLabel}
+          <ArrowUpRight aria-hidden="true" className="size-3" />
+        </span>
       </span>
     </a>
   );
