@@ -675,13 +675,13 @@ function InterestSlides() {
             aria-hidden="true"
             loading="lazy"
             decoding="async"
-            className={`absolute inset-0 -z-20 size-full object-cover transition-[opacity,transform] duration-700 ease-out ${
+            className={`absolute inset-0 -z-20 size-full object-cover saturate-[0.7] transition-[opacity,transform] duration-700 ease-out ${
               i === index ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
             }`}
           />
         ))}
         {/* the dark filter: deep at the bottom where the text sits */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 to-black/30" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/75 to-black/60" />
         <AnimatePresence mode="wait" initial={false}>
           {item.href ? (
             <Link
