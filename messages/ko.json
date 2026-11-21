@@ -83,6 +83,11 @@
         "title": "게임 (Minecraft)",
         "body": "게임 서버를 직접 운영하고 있어요",
         "short": "게임"
+      },
+      "web": {
+        "title": "웹사이트 개발",
+        "body": "Next.js로 이 사이트와 Atlas, net.aki.sh 등을 만들고 있어요",
+        "short": "Web"
       }
     }
   },

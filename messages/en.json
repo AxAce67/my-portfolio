@@ -83,6 +83,11 @@
         "title": "Games (Minecraft)",
         "body": "I run my own game servers",
         "short": "Games"
+      },
+      "web": {
+        "title": "Web development",
+        "body": "I build this site, Atlas and net.aki.sh with Next.js",
+        "short": "Web"
       }
     }
   },

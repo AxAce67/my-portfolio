@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -583,35 +583,94 @@ function ProfileIdentity({ role, grade, ageLabel, locationLabel }: { role: strin
 }
 
 // Four interests, each on its own picture (or colour while there is none yet).
-function InterestTiles({ compact = false }: { compact?: boolean }) {
+function InterestSlides() {
   const t = useTranslations('About');
+  const reduceMotion = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = interests.length;
+  const go = (step: number) => setIndex((i) => (i + step + count) % count);
+
+  // advance every 5 s unless the pointer or focus is on the card, or motion is reduced
+  useEffect(() => {
+    if (paused || reduceMotion) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 5000);
+    return () => window.clearInterval(id);
+  }, [paused, reduceMotion, count]);
+
+  const item = interests[index];
+  const Icon = item.icon;
+  const body = (
+    <motion.div
+      key={item.id}
+      initial={reduceMotion ? false : { opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={reduceMotion ? undefined : { opacity: 0, x: -24 }}
+      transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+      className="flex h-full flex-col"
+    >
+      <span className="flex size-11 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
+        <Icon aria-hidden="true" className={`size-5 ${item.tint}`} strokeWidth={1.75} />
+      </span>
+      <p className="mt-auto pt-6 text-xl font-bold tracking-tight">{t(`interests.${item.id}.title`)}</p>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t(`interests.${item.id}.body`)}</p>
+    </motion.div>
+  );
+
   return (
-    <div className={`grid gap-2.5 ${compact ? 'grid-cols-4' : 'grid-cols-2'}`}>
-      {interests.map(({ id, icon: Icon, tint, glow, href }) => {
-        const inner = (
-          <>
-            <Icon aria-hidden="true" className={`size-[18px] ${tint}`} strokeWidth={1.75} />
-            <div className="mt-auto">
-              <p className="text-[13px] font-semibold leading-tight truncate">{t(`interests.${id}.${compact ? 'short' : 'title'}`)}</p>
-              {!compact && <p className="mt-1 text-[11px] leading-snug text-muted-foreground line-clamp-2">{t(`interests.${id}.body`)}</p>}
-            </div>
-          </>
-        );
-        const tile = `flex flex-col gap-3 ${compact ? 'h-24' : 'min-h-28'} rounded-xl border border-border bg-card p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-border-hover ${glow}`;
-        return href ? (
-          <Link
-            key={id}
-            href={href}
-            title={t(`interests.${id}.body`)}
-            onClick={() => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY))}
-            className={tile}
-          >
-            {inner}
-          </Link>
-        ) : (
-          <div key={id} title={t(`interests.${id}.body`)} className={tile}>{inner}</div>
-        );
-      })}
+    <div
+      className="flex h-full flex-col gap-3"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div
+        className="relative min-h-44 flex-1 overflow-hidden rounded-xl border border-border p-5 transition-[background-image] duration-500"
+        style={{
+          backgroundImage: `radial-gradient(120% 80% at 50% -25%, rgba(${item.rgb},0.14), transparent 60%), radial-gradient(120% 90% at 50% 125%, rgba(${item.rgb},0.18), transparent 60%)`,
+        }}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {item.href ? (
+            <Link
+              key={item.id}
+              href={item.href}
+              onClick={() => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY))}
+              className="group block h-full"
+            >
+              {body}
+              <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          ) : (
+            <div key={item.id} className="h-full">{body}</div>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5" role="tablist" aria-label={t('interestsLabel')}>
+          {interests.map((it, i) => (
+            <button
+              key={it.id}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={t(`interests.${it.id}.title`)}
+              onClick={() => setIndex(i)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-foreground/70' : 'w-1.5 bg-foreground/20 hover:bg-foreground/40'}`}
+            />
+          ))}
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="mr-1 text-[11px] font-mono tabular-nums text-muted-foreground">{index + 1} / {count}</span>
+          <button type="button" aria-label="previous" onClick={() => go(-1)} className="flex size-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors">
+            <ChevronLeft className="size-4" />
+          </button>
+          <button type="button" aria-label="next" onClick={() => go(1)} className="flex size-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors">
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -802,7 +861,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                 <Sparkles className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
                 <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('interestsLabel')}</span>
               </div>
-              <InterestTiles />
+              <InterestSlides />
             </div>
           </ScrollReveal>
 
@@ -845,104 +904,106 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           </ScrollReveal>
         </div>
 
-        <div className="hidden md:grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[minmax(120px,auto)] md:auto-rows-[minmax(140px,auto)]">
-          <ScrollReveal delay={0.15} direction="left" className="order-2 md:col-start-1 md:row-start-2 md:col-span-2 md:row-span-2">
-            <TiltCard className="bento-card about-card-motion p-5 h-full flex flex-col justify-start">
-              <div>
+        {/* two independent columns: who I am on the left, numbers and interests on the right */}
+        <div className="hidden md:grid md:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4">
+  <ScrollReveal delay={0.25} direction="right" className="">
+              <TiltCard className="bento-card about-card-motion h-full flex flex-col justify-between">
                 <div className="flex items-center gap-2 mb-4">
-                  <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
+                  <Globe className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('linksLabel')}</span>
                 </div>
-                <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
-                <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
-                <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
-                <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
-              </div>
-            </TiltCard>
-          </ScrollReveal>
+                <div className="flex items-center gap-4 mb-5">
+                  <Image
+                    src={avatarUrl}
+                    alt="Aki profile"
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    className="w-16 h-16 rounded-full object-cover border border-border"
+                  />
+                  <ProfileIdentity role={t('role')} grade={t(`grade.${schoolGradeKey(new Date())}`)} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                </div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {profileLinks.map((link) =>
+                    link.disabled ? (
+                      <span
+                        key={link.id}
+                        className="flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg border border-border text-muted-foreground opacity-50 cursor-not-allowed"
+                        aria-label={`${link.label} (disabled)`}
+                      >
+                        <span>{link.icon}</span>
+                        <span className="text-xs font-mono tracking-wide">{link.label}</span>
+                      </span>
+                    ) : link.copyText ? (
+                      <button
+                        key={link.id}
+                        type="button"
+                        onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
+                        className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
+                      >
+                        <span>{link.icon}</span>
+                        <span className="text-xs font-mono tracking-wide">{link.label}</span>
+                      </button>
+                    ) : (
+                      <a
+                        key={link.id}
+                        href={link.href}
+                        className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
+                        target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                        rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
+                      >
+                        <span>{link.icon}</span>
+                        <span className="text-xs font-mono tracking-wide">{link.label}</span>
+                      </a>
+                    )
+                  )}
+                </div>
+              </TiltCard>
+            </ScrollReveal>
+  <ScrollReveal delay={0.15} direction="left" className="flex-1">
+              <TiltCard className="bento-card about-card-motion p-5 h-full flex flex-col justify-start">
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+                    <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
+                  </div>
+                  <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
+                </div>
+              </TiltCard>
+            </ScrollReveal>
+          </div>
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-2 gap-4">
+  <ScrollReveal delay={0.2} direction="scale">
+                <AboutStatCard statId={stats[0].id} value={stats[0].value} suffix={stats[0].suffix} label={stats[0].label} href={stats[0].href} onActivate={stats[0].onActivate} badge={stats[0].badge} durationMs={1200} className="h-24 py-0" />
+              </ScrollReveal>
+    <ScrollReveal delay={0.24} direction="scale">
+                <AboutStatCard statId={stats[1].id} value={stats[1].value} suffix={stats[1].suffix} label={stats[1].label} href={stats[1].href} onActivate={stats[1].onActivate} badge={stats[1].badge} durationMs={1300} className="h-24 py-0" />
+              </ScrollReveal>
+    <ScrollReveal delay={0.28} direction="scale">
+                <AboutStatCard statId={stats[2].id} value={stats[2].value} suffix={stats[2].suffix} label={stats[2].label} href={stats[2].href} onActivate={stats[2].onActivate} badge={stats[2].badge} durationMs={1400} className="h-24 py-0" />
+              </ScrollReveal>
+    <ScrollReveal delay={0.32} direction="scale">
+                <AboutStatCard statId={stats[3].id} value={stats[3].value} label={stats[3].label} href={stats[3].href} onActivate={stats[3].onActivate} badge={stats[3].badge} durationMs={1500} className="h-24 py-0" />
+              </ScrollReveal>
+            </div>
+  <ScrollReveal delay={0.2} direction="right" className="flex-1 min-h-0">
+              <TiltCard className="bento-card about-card-motion h-full flex flex-col">
+                <div className="flex items-center gap-2 mb-3">
+                  <Sparkles className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('interestsLabel')}</span>
+                </div>
+                <InterestSlides />
+              </TiltCard>
+            </ScrollReveal>
+          </div>
+        </div>
 
-          <ScrollReveal delay={0.2} direction="scale">
-            <AboutStatCard statId={stats[0].id} value={stats[0].value} suffix={stats[0].suffix} label={stats[0].label} href={stats[0].href} onActivate={stats[0].onActivate} badge={stats[0].badge} durationMs={1200} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.24} direction="scale">
-            <AboutStatCard statId={stats[1].id} value={stats[1].value} suffix={stats[1].suffix} label={stats[1].label} href={stats[1].href} onActivate={stats[1].onActivate} badge={stats[1].badge} durationMs={1300} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.28} direction="scale">
-            <AboutStatCard statId={stats[2].id} value={stats[2].value} suffix={stats[2].suffix} label={stats[2].label} href={stats[2].href} onActivate={stats[2].onActivate} badge={stats[2].badge} durationMs={1400} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.32} direction="scale">
-            <AboutStatCard statId={stats[3].id} value={stats[3].value} label={stats[3].label} href={stats[3].href} onActivate={stats[3].onActivate} badge={stats[3].badge} durationMs={1500} className="h-full py-5" />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.2} direction="right" className="md:col-span-2">
-            <TiltCard className="bento-card about-card-motion h-full flex flex-col justify-center">
-              <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('interestsLabel')}</span>
-              </div>
-              <InterestTiles compact />
-            </TiltCard>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.25} direction="right" className="order-1 md:col-start-1 md:row-start-1 md:col-span-2 md:row-span-1">
-            <TiltCard className="bento-card about-card-motion h-full flex flex-col justify-between">
-              <div className="flex items-center gap-2 mb-4">
-                <Globe className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('linksLabel')}</span>
-              </div>
-              <div className="flex items-center gap-4 mb-5">
-                <Image
-                  src={avatarUrl}
-                  alt="Aki profile"
-                  width={64}
-                  height={64}
-                  loading="lazy"
-                  className="w-16 h-16 rounded-full object-cover border border-border"
-                />
-                <ProfileIdentity role={t('role')} grade={t(`grade.${schoolGradeKey(new Date())}`)} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
-              </div>
-              <div className="grid grid-cols-4 gap-1.5">
-                {profileLinks.map((link) =>
-                  link.disabled ? (
-                    <span
-                      key={link.id}
-                      className="flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg border border-border text-muted-foreground opacity-50 cursor-not-allowed"
-                      aria-label={`${link.label} (disabled)`}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                    </span>
-                  ) : link.copyText ? (
-                    <button
-                      key={link.id}
-                      type="button"
-                      onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                    </button>
-                  ) : (
-                    <a
-                      key={link.id}
-                      href={link.href}
-                      className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
-                      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-                      rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                    </a>
-                  )
-                )}
-              </div>
-            </TiltCard>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.35} direction="up" className="md:col-span-4">
+          <ScrollReveal delay={0.35} direction="up" className="hidden md:block mt-4">
             <TiltCard className="bento-card about-card-motion h-full">
               <div className="flex items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-2">
@@ -984,7 +1045,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
               </p>
             </TiltCard>
           </ScrollReveal>
-        </div>
       </div>
     </section>
   );

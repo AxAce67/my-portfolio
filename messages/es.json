@@ -83,6 +83,11 @@
         "title": "Juegos (Minecraft)",
         "body": "Gestiono mis propios servidores de juegos",
         "short": "Juegos"
+      },
+      "web": {
+        "title": "Desarrollo web",
+        "body": "Con Next.js hago este sitio, Atlas, net.aki.sh y más",
+        "short": "Web"
       }
     }
   },

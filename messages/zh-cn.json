@@ -83,6 +83,11 @@
         "title": "游戏（Minecraft）",
         "body": "自己运行游戏服务器",
         "short": "游戏"
+      },
+      "web": {
+        "title": "网站开发",
+        "body": "用 Next.js 制作本网站、Atlas、net.aki.sh 等",
+        "short": "Web"
       }
     }
   },

@@ -83,6 +83,11 @@
         "title": "ゲーム（Minecraft）",
         "body": "ゲームサーバーを自分で動かしています",
         "short": "ゲーム"
+      },
+      "web": {
+        "title": "Web サイト開発",
+        "body": "Next.js で、このサイトや Atlas、net.aki.sh などを作っています",
+        "short": "Web"
       }
     }
   },
