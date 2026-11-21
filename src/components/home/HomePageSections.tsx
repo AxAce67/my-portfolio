@@ -408,107 +408,89 @@ function AboutStatCard({
   return <TiltCard className={tiltClassName}>{inner}</TiltCard>;
 }
 
-function MomentumLineChart({
+function MomentumCard({
   days,
+  username,
+  weeklyLabel,
+  streakLabel,
+  footer,
 }: {
   days: GitHubDaySummary[];
+  username: string;
+  weeklyLabel: string;
+  streakLabel: string;
+  footer: string;
 }) {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const rawMax = Math.max(...days.map((day) => day.commits), 0);
-  // Commit counts are always whole numbers — round the axis max up to the
-  // nearest multiple of 4 so both the max and the midpoint tick stay
-  // integers (no "7.5" labels).
-  const maxValue = Math.max(4, Math.ceil(rawMax / 4) * 4);
-  const midValue = maxValue / 2;
-  const bottomValue = 0;
-  const activeDay = activeIndex !== null ? days[activeIndex] : null;
-  const chartStepX = 100 / Math.max(days.length, 1);
-  const chartStartX = chartStepX / 2;
-  const chartEndX = 100 - chartStartX;
-  const axisLabelX = Math.max(0.8, chartStartX - 1.2);
-  const points = days.map((day, index) => {
-    const x = chartStartX + index * chartStepX;
-    const y = 34 - (day.commits / maxValue) * 26;
-    return { x, y };
-  });
-  const linePoints = points.map((point) => `${point.x},${point.y}`).join(' ');
+  const t = useTranslations('About');
+  const max = Math.max(1, ...days.map((day) => day.commits));
+  const lastIndex = days.length - 1;
 
   return (
-    <div className="space-y-2" onMouseLeave={() => setActiveIndex(null)}>
-      <div className="rounded-lg border border-border bg-muted/60 px-2 py-2">
-        <svg viewBox="0 0 100 40" className="w-full h-24" preserveAspectRatio="none" role="img" aria-label="Weekly commit trend">
-          <line x1={chartStartX} y1="34" x2={chartEndX} y2="34" stroke="currentColor" strokeOpacity={0.18} strokeWidth="0.5" vectorEffect="non-scaling-stroke" className="text-foreground" />
-          <line x1={chartStartX} y1="21" x2={chartEndX} y2="21" stroke="currentColor" strokeOpacity={0.14} strokeWidth="0.5" vectorEffect="non-scaling-stroke" className="text-foreground" />
-          <line x1={chartStartX} y1="8" x2={chartEndX} y2="8" stroke="currentColor" strokeOpacity={0.1} strokeWidth="0.5" vectorEffect="non-scaling-stroke" className="text-foreground" />
-          <text x={axisLabelX} y="8" textAnchor="end" dominantBaseline="middle" fontSize="2.5" fill="currentColor" fillOpacity="0.52" className="font-mono">{maxValue}</text>
-          <text x={axisLabelX} y="21" textAnchor="end" dominantBaseline="middle" fontSize="2.5" fill="currentColor" fillOpacity="0.48" className="font-mono">{midValue}</text>
-          <text x={axisLabelX} y="34" textAnchor="end" dominantBaseline="middle" fontSize="2.5" fill="currentColor" fillOpacity="0.44" className="font-mono">{bottomValue}</text>
-          <polyline
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity={0.62}
-            strokeWidth="1.2"
-            vectorEffect="non-scaling-stroke"
-            points={linePoints}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-foreground"
-          />
-          {points.map((point, index) => (
-            <line
-              key={`${days[index].key}-point`}
-              x1={point.x}
-              x2={point.x}
-              y1={point.y - (index === activeIndex ? 0.9 : 0.6)}
-              y2={point.y + (index === activeIndex ? 0.9 : 0.6)}
-              stroke="currentColor"
-              strokeOpacity={index === activeIndex ? 0.95 : 0.45}
-              strokeWidth={index === activeIndex ? 1.4 : 1}
-              vectorEffect="non-scaling-stroke"
-              strokeLinecap="round"
-              className="text-foreground"
-            />
-          ))}
-          {points.map((point, index) => {
-            const x = Math.max(0, point.x - chartStepX / 2);
-            const width = chartStepX;
+    <TiltCard className="bento-card about-card-motion relative overflow-hidden">
+      {/* soft GitHub-green light from below, same idea as the number cards */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_70%_130%,rgba(16,185,129,0.14),transparent_65%)]" />
+      <div className="relative flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Github className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+          <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('momentum.label')}</span>
+        </div>
+        <a
+          href={`https://github.com/${username}`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="text-[12px] font-mono text-muted-foreground hover:text-foreground hover:border-border-hover px-2 py-1 rounded-md border border-border transition-colors"
+        >
+          @{username}
+        </a>
+      </div>
+
+      <div className="relative mt-5 grid gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-10">
+        <div className="flex flex-col">
+          <div className="grid grid-cols-2 gap-6 md:gap-4">
+            <div>
+              <p className="text-4xl font-bold tracking-tight tabular-nums">{weeklyLabel}</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">{t('momentum.weeklyCommits')}</p>
+            </div>
+            <div>
+              <p className="text-4xl font-bold tracking-tight tabular-nums">{streakLabel}</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">{t('momentum.streak')}</p>
+            </div>
+          </div>
+          <p className="mt-5 text-[12px] leading-relaxed text-muted-foreground md:mt-auto">{t('momentum.description')}</p>
+          <p className="mt-1 text-[11px] font-mono text-muted-foreground/80">{footer}</p>
+        </div>
+
+        <div className="grid grid-cols-7 gap-2 sm:gap-3" role="img" aria-label={days.map((d) => `${d.shortLabel} ${d.commits}`).join(', ')}>
+          {days.map((day, index) => {
+            const today = index === lastIndex;
+            const height = day.commits === 0 ? 3 : Math.max(8, (day.commits / max) * 100);
             return (
-              <rect
-                key={`${days[index].key}-hit`}
-                x={x}
-                y="0"
-                width={width}
-                height="40"
-                fill="transparent"
-                onMouseEnter={() => setActiveIndex(index)}
-                onFocus={() => setActiveIndex(index)}
-                onClick={() => setActiveIndex(index)}
-                onBlur={() => setActiveIndex(null)}
-                className="cursor-pointer"
-              />
+              <div key={day.key} className="flex flex-col items-center gap-2" title={`${day.key} · ${day.commits} commits`}>
+                <div className="flex h-32 w-full flex-col items-center justify-end gap-1.5">
+                  <span className={`text-[11px] font-mono tabular-nums ${day.commits === 0 ? 'text-muted-foreground/60' : today ? 'text-foreground' : 'text-muted-foreground'}`}>
+                    {day.commits}
+                  </span>
+                  <div
+                    className={`w-full max-w-10 rounded-md transition-[height] duration-700 ${
+                      day.commits === 0
+                        ? 'bg-foreground/10'
+                        : today
+                          ? 'bg-emerald-500'
+                          : 'bg-emerald-500/35 dark:bg-emerald-400/30'
+                    }`}
+                    style={{ height: `${height}%` }}
+                  />
+                </div>
+                <div className="text-center leading-tight">
+                  <p className={`text-[12px] ${today ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{day.shortLabel}</p>
+                  <p className="text-[10px] font-mono tabular-nums text-muted-foreground/70">{day.key.slice(5).replace('-', '/')}</p>
+                </div>
+              </div>
             );
           })}
-        </svg>
+        </div>
       </div>
-      <div className="grid grid-cols-7 gap-2">
-        {days.map((day, index) => (
-          <button
-            key={`${day.key}-label`}
-            type="button"
-            onMouseEnter={() => setActiveIndex(index)}
-            onFocus={() => setActiveIndex(index)}
-            onClick={() => setActiveIndex(index)}
-            onBlur={() => setActiveIndex(null)}
-            className={`text-[12px] font-mono text-center transition-colors ${index === activeIndex ? 'text-foreground' : 'text-muted-foreground'}`}
-          >
-            {day.shortLabel}
-          </button>
-        ))}
-      </div>
-      <div className={`text-[11px] font-mono tabular-nums min-h-5 transition-opacity ${activeDay ? 'text-muted-foreground opacity-100' : 'opacity-0'}`}>
-        {activeDay ? `${activeDay.shortLabel} ${activeDay.key} · ${activeDay.commits} commits` : '\u00A0'}
-      </div>
-    </div>
+    </TiltCard>
   );
 }
 
@@ -866,41 +848,13 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           </ScrollReveal>
 
           <ScrollReveal delay={0.34}>
-            <TiltCard className="bento-card about-card-motion">
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <Github className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('momentum.label')}</span>
-                </div>
-                <a
-                  href={`https://github.com/${momentum.username}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="text-[12px] font-mono text-muted-foreground hover:text-foreground hover:border-border-hover px-2 py-1 rounded-md border border-border transition-colors"
-                >
-                  @{momentum.username}
-                </a>
-              </div>
-              <p className="text-[13px] text-muted-foreground leading-relaxed">{t('momentum.description')}</p>
-              <div className="grid grid-cols-2 gap-2 mt-4">
-                <div className="rounded-lg border border-border bg-muted/60 px-3 py-2.5">
-                  <p className="text-xl font-bold tracking-tight tabular-nums">{weeklyValueLabel}</p>
-                  <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.weeklyCommits')}</p>
-                </div>
-                <div className="rounded-lg border border-border bg-muted/60 px-3 py-2.5">
-                  <p className="text-xl font-bold tracking-tight tabular-nums">{streakValueLabel}</p>
-                  <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.streak')}</p>
-                </div>
-              </div>
-              <div className="mt-4">
-                <MomentumLineChart days={daySummaries} />
-              </div>
-              <p className="text-[12px] text-muted-foreground mt-3">
-                {momentum.status === 'error'
-                  ? t('momentum.unavailable')
-                  : `${t('momentum.updated')}: ${updatedDateLabel} · ${t('momentum.note')}`}
-              </p>
-            </TiltCard>
+            <MomentumCard
+              days={daySummaries}
+              username={momentum.username}
+              weeklyLabel={weeklyValueLabel}
+              streakLabel={streakValueLabel}
+              footer={momentum.status === 'error' ? t('momentum.unavailable') : `${t('momentum.updated')}: ${updatedDateLabel} · ${t('momentum.note')}`}
+            />
           </ScrollReveal>
         </div>
 
@@ -1004,46 +958,13 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
         </div>
 
           <ScrollReveal delay={0.35} direction="up" className="hidden md:block mt-4">
-            <TiltCard className="bento-card about-card-motion h-full">
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-2">
-                  <Github className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('momentum.label')}</span>
-                </div>
-                <a
-                  href={`https://github.com/${momentum.username}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="text-[12px] font-mono text-muted-foreground hover:text-foreground hover:border-border-hover px-2 py-1 rounded-md border border-border transition-colors"
-                >
-                  @{momentum.username}
-                </a>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 md:items-start">
-                <div className="md:col-span-2 grid grid-cols-2 gap-3">
-                  <div className="rounded-lg border border-border bg-muted/60 p-3">
-                    <p className="text-3xl font-bold tracking-tight tabular-nums">{weeklyValueLabel}</p>
-                    <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.weeklyCommits')}</p>
-                  </div>
-                  <div className="rounded-lg border border-border bg-muted/60 p-3">
-                    <p className="text-3xl font-bold tracking-tight tabular-nums">{streakValueLabel}</p>
-                    <p className="text-[12px] font-mono tracking-wide uppercase text-muted-foreground mt-1">{t('momentum.streak')}</p>
-                  </div>
-                  <p className="text-[12px] text-muted-foreground md:col-span-2">{t('momentum.description')}</p>
-                </div>
-
-                <div className="md:col-span-3">
-                  <MomentumLineChart days={daySummaries} />
-                </div>
-              </div>
-
-              <p className="text-[12px] text-muted-foreground mt-4">
-                {momentum.status === 'error'
-                  ? t('momentum.unavailable')
-                  : `${t('momentum.updated')}: ${updatedDateLabel} · ${t('momentum.note')}`}
-              </p>
-            </TiltCard>
+            <MomentumCard
+              days={daySummaries}
+              username={momentum.username}
+              weeklyLabel={weeklyValueLabel}
+              streakLabel={streakValueLabel}
+              footer={momentum.status === 'error' ? t('momentum.unavailable') : `${t('momentum.updated')}: ${updatedDateLabel} · ${t('momentum.note')}`}
+            />
           </ScrollReveal>
       </div>
     </section>
