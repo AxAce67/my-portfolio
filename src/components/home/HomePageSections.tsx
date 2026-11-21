@@ -597,7 +597,7 @@ function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locati
   }, []);
 
   return (
-    <p className="text-[11px] font-mono leading-snug tracking-wide text-muted-foreground tabular-nums whitespace-nowrap">
+    <p className="text-[11px] font-mono leading-none tracking-wide text-muted-foreground tabular-nums whitespace-nowrap">
       {ageLabel} <span className="text-foreground/80">{age === null ? '--.-----------' : age.toFixed(11)}</span>
       <span className="mx-1.5 text-muted-foreground/60">·</span>
       <span>{locationLabel}</span>
@@ -608,13 +608,13 @@ function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locati
 function ProfileIdentity({ role, grade, ageLabel, locationLabel }: { role: string; grade: string; ageLabel: string; locationLabel: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-xl font-bold leading-tight tracking-tight">Aki</p>
-      <p className="mt-1 text-[13px] text-muted-foreground">
+      <p className="text-xl font-bold leading-none tracking-tight">Aki</p>
+      <p className="mt-1.5 text-[13px] leading-none text-muted-foreground">
         {role}
         <span className="mx-1.5 text-muted-foreground/50">·</span>
         {grade}
       </p>
-      <div className="mt-0.5">
+      <div className="mt-2">
         <LiveAgeLocation ageLabel={ageLabel} locationLabel={locationLabel} />
       </div>
     </div>
