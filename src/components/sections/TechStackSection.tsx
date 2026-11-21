@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -40,6 +40,9 @@ const techStack: TechItem[] = [
   { name: 'Three.js', logo: stack('threejs'), hasDarkVariant: true, brandColor: '#999999' },
   { name: 'Framer Motion', logo: stack('motion'), hasDarkVariant: true, brandColor: '#FFF312' },
   { name: 'BlockNote', logo: stack('blocknote'), brandColor: '#7C5CFC' },
+  { name: 'i18next', logo: stack('i18next'), brandColor: '#26A69A' },
+  { name: 'MapLibre', logo: stack('maplibre'), brandColor: '#396CB2' },
+  { name: 'OpenStreetMap', logo: stack('openstreetmap'), brandColor: '#7EBC6F' },
   { name: 'Flutter', logo: stack('flutter'), brandColor: '#02569B' },
   { name: 'FastAPI', logo: stack('fastapi'), brandColor: '#009688' },
   { name: 'Flask', logo: stack('flask'), hasDarkVariant: true, brandColor: '#999999' },
@@ -50,6 +53,9 @@ const techStack: TechItem[] = [
   { name: 'MariaDB', logo: stack('mariadb'), brandColor: '#C0765A' },
   { name: 'SQLite', logo: stack('sqlite'), brandColor: '#0F80CC' },
   { name: 'Redis', logo: stack('redis'), brandColor: '#FF4438' },
+  { name: 'MongoDB', logo: stack('mongodb'), brandColor: '#47A248' },
+  { name: 'ClickHouse', logo: stack('clickhouse'), brandColor: '#FFCC01' },
+  { name: 'DuckDB', logo: stack('duckdb'), brandColor: '#FFC107' },
   { name: 'Docker', logo: stack('docker'), brandColor: '#2496ED' },
   { name: 'Dokploy', logo: stack('dokploy'), hasDarkVariant: true, brandColor: '#999999' },
   { name: 'Nginx', logo: stack('nginx'), brandColor: '#009639' },
@@ -74,6 +80,11 @@ const techStack: TechItem[] = [
   { name: 'Homarr', logo: stack('homarr'), brandColor: '#FA5252' },
   { name: 'Beszel', logo: stack('beszel'), brandColor: '#7C3AED' },
   { name: 'Umami', logo: stack('umami'), hasDarkVariant: true, brandColor: '#999999' },
+  { name: 'ntfy', logo: stack('ntfy'), brandColor: '#338574' },
+  { name: 'Vaultwarden', logo: stack('vaultwarden'), hasDarkVariant: true, brandColor: '#999999' },
+  { name: 'AdGuard Home', logo: stack('adguard-home'), brandColor: '#68BC71' },
+  { name: 'CrowdSec', logo: stack('crowdsec'), brandColor: '#F0A32F' },
+  { name: 'rclone', logo: stack('rclone'), brandColor: '#3F79AD' },
   { name: 'Authentik', logo: stack('authentik'), brandColor: '#FD4B2D' },
   { name: 'Filestash', logo: stack('filestash'), brandColor: '#8BC4E3' },
   { name: 'OpenMediaVault', logo: stack('openmediavault'), brandColor: '#5DACDF' },
@@ -87,6 +98,8 @@ const techStack: TechItem[] = [
   { name: 'Git', logo: stack('git'), brandColor: '#F05032' },
   { name: 'GitHub', logo: stack('github'), hasDarkVariant: true, brandColor: '#999999' },
   { name: 'npm', logo: stack('npm'), brandColor: '#CB3837' },
+  { name: 'ESLint', logo: stack('eslint'), hasDarkVariant: true, brandColor: '#4B32C3' },
+  { name: 'Playwright', logo: stack('playwright'), brandColor: '#2EAD33' },
   { name: 'VS Code', logo: stack('vscode'), brandColor: '#007ACC' },
   { name: 'Cursor', logo: stack('cursor'), hasDarkVariant: true, brandColor: '#999999' },
   { name: 'Antigravity', logo: stack('antigravity'), brandColor: '#4285F4' },
@@ -110,7 +123,7 @@ function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: n
   return (
     <div
       key={`${prefix}-${idx}`}
-      className={`tech-card group transition-all duration-300 ${fluid ? 'w-full' : 'shrink-0 w-[104px] sm:w-[120px]'}`}
+      className={`tech-card group transition-all duration-300 hover:transform-none ${fluid ? 'w-full' : 'shrink-0 w-[104px] sm:w-[120px]'}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
@@ -133,21 +146,101 @@ function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: n
   );
 }
 
+// One moving row. It is moved from JS (not a CSS animation) so it can stop
+// while the pointer is over it and be dragged or swiped sideways; the items
+// are rendered twice and the offset wraps at half the track width.
+const SPEED = 45; // px per second
+
+function MarqueeRow({ items, reverse, rowKey }: { items: TechItem[]; reverse: boolean; rowKey: string }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const applyRef = useRef<() => void>(() => {});
+  const state = useRef({ offset: 0, hover: false, drag: null as null | { x: number; offset: number; id: number }, visible: true });
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const track = trackRef.current;
+    if (!box || !track) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const st = state.current;
+    const half = () => track.scrollWidth / 2;
+    const apply = () => {
+      const h = half();
+      if (h > 0) st.offset = ((st.offset % h) - h) % h; // keep it in (-h, 0]
+      track.style.transform = `translate3d(${st.offset}px,0,0)`;
+    };
+    if (reverse) st.offset = -half() / 2;
+    apply();
+
+    const io = new IntersectionObserver(([entry]) => { st.visible = entry.isIntersecting; });
+    io.observe(box);
+
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (st.visible && !st.hover && !st.drag && !reduceMotion) {
+        st.offset += (reverse ? SPEED : -SPEED) * dt;
+        apply();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    // sideways trackpad scrolling moves the row too
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      st.offset -= e.deltaX;
+      apply();
+    };
+    box.addEventListener('wheel', onWheel, { passive: false });
+    applyRef.current = apply;
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      box.removeEventListener('wheel', onWheel);
+    };
+  }, [reverse]);
+
+  return (
+    <div
+      ref={boxRef}
+      className="cursor-grab touch-pan-y select-none overflow-hidden py-2 active:cursor-grabbing"
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') state.current.hover = true; }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') state.current.hover = false; }}
+      onPointerDown={(e) => {
+        state.current.drag = { x: e.clientX, offset: state.current.offset, id: e.pointerId };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        const drag = state.current.drag;
+        if (!drag || drag.id !== e.pointerId) return;
+        state.current.offset = drag.offset + (e.clientX - drag.x);
+        applyRef.current();
+      }}
+      onPointerUp={() => { state.current.drag = null; }}
+      onPointerCancel={() => { state.current.drag = null; }}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      <div ref={trackRef} className="flex w-max gap-4 will-change-transform">
+        {[...items, ...items].map((item, idx) => (
+          <TechCard key={`${rowKey}-${idx}`} item={item} idx={idx} prefix={rowKey} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function TechStackSection({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useTranslations('TechStack');
   const rowSize = Math.ceil(techStack.length / 3);
   const rows = [0, 1, 2].map((row) => techStack.slice(row * rowSize, (row + 1) * rowSize));
   const marquee = rows.map((row, rowIdx) => (
-    <div key={rowIdx} className={`scroll-container ${rowIdx < rows.length - 1 ? 'mb-3 sm:mb-4' : ''}`}>
-      <div
-        className={`scroll-track ${rowIdx % 2 === 0 ? 'scroll-left' : 'scroll-right'}`}
-        // Keep the same per-card speed however many items a row holds.
-        style={{ animationDuration: `${row.length * 2.5}s` }}
-      >
-        {[...row, ...row].map((item, idx) => (
-          <TechCard key={`r${rowIdx}-${idx}`} item={item} idx={idx} prefix={`r${rowIdx}`} />
-        ))}
-      </div>
+    <div key={rowIdx} className={rowIdx < rows.length - 1 ? 'mb-1 sm:mb-2' : ''}>
+      <MarqueeRow items={row} reverse={rowIdx % 2 === 1} rowKey={`r${rowIdx}`} />
     </div>
   ));
 
