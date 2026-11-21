@@ -469,6 +469,70 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
   );
 }
 
+// Seven days as a thin line with a faint fill under it. The SVG is drawn in
+// real pixels for the width it gets (measured), so nothing is stretched.
+function MomentumLine({ days }: { days: GitHubDaySummary[] }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const height = 132;
+  const top = 22; // room for the value above the highest point
+  const bottom = height - 6;
+  const inset = width / (days.length * 2); // centre each point over its label column
+  const max = Math.max(1, ...days.map((day) => day.commits));
+  const points = days.map((day, i) => ({
+    x: inset + (i * (width - inset * 2)) / Math.max(1, days.length - 1),
+    y: bottom - (day.commits / max) * (bottom - top),
+    day,
+  }));
+  const line = points.map((pt, i) => `${i ? 'L' : 'M'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+  const area = `${line} L${points[points.length - 1]?.x.toFixed(1)},${bottom} L${points[0]?.x.toFixed(1)},${bottom} Z`;
+  const lastIndex = days.length - 1;
+
+  return (
+    <div>
+      <div ref={boxRef} className="relative h-[132px] text-foreground" role="img" aria-label={days.map((d) => `${d.shortLabel} ${d.commits}`).join(', ')}>
+        {width > 0 && (
+          <svg width={width} height={height} className="absolute inset-0 overflow-visible">
+            <defs>
+              <linearGradient id="momentum-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="currentColor" stopOpacity="0.14" />
+                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <line x1={points[0].x} x2={points[lastIndex].x} y1={bottom} y2={bottom} stroke="currentColor" strokeOpacity="0.12" strokeDasharray="2 4" />
+            <path d={area} fill="url(#momentum-fill)" />
+            <path d={line} fill="none" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+            {points.map((pt) => (
+              <g key={pt.day.key}>
+                <circle cx={pt.x} cy={pt.y} r="3.25" strokeWidth="1.5" stroke="currentColor" style={{ fill: 'var(--card)' }} />
+                <text x={pt.x} y={pt.y - 10} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px] tabular-nums">
+                  {pt.day.commits}
+                </text>
+              </g>
+            ))}
+          </svg>
+        )}
+      </div>
+      <div className="mt-2 grid grid-cols-7">
+        {days.map((day, i) => (
+          <div key={day.key} className="text-center leading-tight">
+            <p className={`text-[12px] ${i === lastIndex ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{day.shortLabel}</p>
+            <p className="text-[10px] font-mono tabular-nums text-muted-foreground/70">{day.key.slice(5).replace('-', '/')}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function MomentumCard({
   days,
   username,
@@ -483,13 +547,9 @@ function MomentumCard({
   footer: string;
 }) {
   const t = useTranslations('About');
-  const max = Math.max(1, ...days.map((day) => day.commits));
-  const lastIndex = days.length - 1;
 
   return (
     <TiltCard className="bento-card about-card-motion relative overflow-hidden">
-      {/* soft GitHub-green light from below, same idea as the number cards */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_70%_130%,rgba(16,185,129,0.14),transparent_65%)]" />
       <div className="relative flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Github className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
@@ -521,31 +581,7 @@ function MomentumCard({
           <p className="mt-1 text-[11px] font-mono text-muted-foreground/80">{footer}</p>
         </div>
 
-        <div className="grid grid-cols-7 gap-2 sm:gap-3" role="img" aria-label={days.map((d) => `${d.shortLabel} ${d.commits}`).join(', ')}>
-          {days.map((day, index) => {
-            const today = index === lastIndex;
-            const height = day.commits === 0 ? 3 : Math.max(8, (day.commits / max) * 100);
-            return (
-              <div key={day.key} className="flex flex-col items-center gap-2" title={`${day.key} · ${day.commits} commits`}>
-                <div className="flex h-32 w-full flex-col items-center justify-end gap-1.5">
-                  <span className={`text-[11px] font-mono tabular-nums ${day.commits === 0 ? 'text-muted-foreground/60' : today ? 'text-foreground' : 'text-muted-foreground'}`}>
-                    {day.commits}
-                  </span>
-                  <div
-                    className={`w-full max-w-10 rounded-md transition-[height] duration-700 ${
-                      day.commits === 0 ? 'bg-foreground/10' : 'bg-[#10b981]/85 dark:bg-[#34d399]/85'
-                    }`}
-                    style={{ height: `${height}%` }}
-                  />
-                </div>
-                <div className="text-center leading-tight">
-                  <p className={`text-[12px] ${today ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{day.shortLabel}</p>
-                  <p className="text-[10px] font-mono tabular-nums text-muted-foreground/70">{day.key.slice(5).replace('-', '/')}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <MomentumLine days={days} />
       </div>
     </TiltCard>
   );
