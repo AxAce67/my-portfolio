@@ -626,7 +626,7 @@ function InterestSlides() {
       onBlur={() => setPaused(false)}
     >
       <div
-        className="relative min-h-44 flex-1 overflow-hidden rounded-xl border border-border p-5 transition-[background-image] duration-500"
+        className="relative min-h-40 md:min-h-32 flex-1 overflow-hidden rounded-xl border border-border p-5 transition-[background-image] duration-500"
         style={{
           backgroundImage: `radial-gradient(120% 80% at 50% -25%, rgba(${item.rgb},0.14), transparent 60%), radial-gradient(120% 90% at 50% 125%, rgba(${item.rgb},0.18), transparent 60%)`,
         }}
@@ -979,16 +979,16 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-4">
   <ScrollReveal delay={0.2} direction="scale">
-                <AboutStatCard statId={stats[0].id} value={stats[0].value} suffix={stats[0].suffix} label={stats[0].label} href={stats[0].href} onActivate={stats[0].onActivate} badge={stats[0].badge} durationMs={1200} className="h-24 py-0" />
+                <AboutStatCard statId={stats[0].id} value={stats[0].value} suffix={stats[0].suffix} label={stats[0].label} href={stats[0].href} onActivate={stats[0].onActivate} badge={stats[0].badge} durationMs={1200} className="h-32 py-0" />
               </ScrollReveal>
     <ScrollReveal delay={0.24} direction="scale">
-                <AboutStatCard statId={stats[1].id} value={stats[1].value} suffix={stats[1].suffix} label={stats[1].label} href={stats[1].href} onActivate={stats[1].onActivate} badge={stats[1].badge} durationMs={1300} className="h-24 py-0" />
+                <AboutStatCard statId={stats[1].id} value={stats[1].value} suffix={stats[1].suffix} label={stats[1].label} href={stats[1].href} onActivate={stats[1].onActivate} badge={stats[1].badge} durationMs={1300} className="h-32 py-0" />
               </ScrollReveal>
     <ScrollReveal delay={0.28} direction="scale">
-                <AboutStatCard statId={stats[2].id} value={stats[2].value} suffix={stats[2].suffix} label={stats[2].label} href={stats[2].href} onActivate={stats[2].onActivate} badge={stats[2].badge} durationMs={1400} className="h-24 py-0" />
+                <AboutStatCard statId={stats[2].id} value={stats[2].value} suffix={stats[2].suffix} label={stats[2].label} href={stats[2].href} onActivate={stats[2].onActivate} badge={stats[2].badge} durationMs={1400} className="h-32 py-0" />
               </ScrollReveal>
     <ScrollReveal delay={0.32} direction="scale">
-                <AboutStatCard statId={stats[3].id} value={stats[3].value} label={stats[3].label} href={stats[3].href} onActivate={stats[3].onActivate} badge={stats[3].badge} durationMs={1500} className="h-24 py-0" />
+                <AboutStatCard statId={stats[3].id} value={stats[3].value} label={stats[3].label} href={stats[3].href} onActivate={stats[3].onActivate} badge={stats[3].badge} durationMs={1500} className="h-32 py-0" />
               </ScrollReveal>
             </div>
   <ScrollReveal delay={0.2} direction="right" className="flex-1 min-h-0">
