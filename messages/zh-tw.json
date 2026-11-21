@@ -152,7 +152,8 @@
     "successAutoClose": "此對話框將在幾秒後自動關閉",
     "close": "關閉",
     "turnstileRequired": "送出前請先完成驗證。",
-    "error": "傳送失敗，請稍後再試。"
+    "error": "傳送失敗，請稍後再試。",
+    "copied": "已複製 {value}"
   },
   "Sponsors": {
     "heading": "Sponsors"

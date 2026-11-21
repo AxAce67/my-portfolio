@@ -152,7 +152,8 @@
     "successAutoClose": "This dialog will close in a few seconds",
     "close": "Close",
     "turnstileRequired": "Please complete the verification check before sending.",
-    "error": "Failed to send. Please try again."
+    "error": "Failed to send. Please try again.",
+    "copied": "Copied {value}"
   },
   "Sponsors": {
     "heading": "Sponsors"

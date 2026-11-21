@@ -414,19 +414,50 @@ function AboutStatCard({
   return <TiltCard className={tiltClassName}>{inner}</TiltCard>;
 }
 
-function LinkBubble({ handle, copy }: { handle: string; copy: boolean }) {
+function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' | 'regular' }) {
+  const contactT = useTranslations('Contact');
+  const pill = `flex w-full items-center justify-center rounded-full border text-foreground/90 hover:text-foreground [&_svg]:text-muted-foreground transition-[background,border-color,color] ${
+    size === 'compact' ? 'gap-1.5 px-2 py-2' : 'gap-2 px-2 py-1.5'
+  } ${linkAccent[link.id] ?? ''}`;
+  const label = <span className={`${size === 'compact' ? 'text-[12px]' : 'text-xs'} font-mono tracking-wide`}>{link.label}</span>;
+  const copy = (text: string, message: string) => {
+    void navigator.clipboard.writeText(text).then(() => toast.success(message));
+  };
+
   return (
-    <span
-      role="tooltip"
-      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 -translate-x-1/2 translate-y-1 scale-95 opacity-0 transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100"
-    >
-      <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-[12px] font-mono text-foreground shadow-lg">
-        {handle}
-        {copy && <Copy aria-hidden="true" className="size-3 text-muted-foreground" />}
-      </span>
-      {/* the little arrow pointing down at the button */}
-      <span aria-hidden className="absolute left-1/2 top-full -mt-[5px] size-2.5 -translate-x-1/2 rotate-45 border-b border-r border-border bg-card" />
-    </span>
+    <div className="group relative">
+      {link.copyText ? (
+        <button type="button" onClick={() => copy(link.copyText!, contactT('discordCopied'))} className={pill}>
+          <span>{link.icon}</span>
+          {label}
+        </button>
+      ) : (
+        <a
+          href={link.href}
+          className={pill}
+          target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+          rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
+        >
+          <span>{link.icon}</span>
+          {label}
+        </a>
+      )}
+
+      {/* Speech bubble. Its bottom padding bridges the gap to the pill, so the
+          pointer can travel up into it without the hover ending. */}
+      <div className="pointer-events-none absolute bottom-full left-1/2 z-20 -translate-x-1/2 pb-2.5 opacity-0 translate-y-1 scale-95 transition-all duration-200 ease-out group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100">
+        <button
+          type="button"
+          onClick={() => copy(link.handle, contactT('copied', { value: link.handle }))}
+          className="relative flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-[12px] font-mono text-foreground shadow-lg transition-colors hover:border-border-hover [&:hover_svg]:text-foreground"
+        >
+          {link.handle}
+          <Copy aria-hidden="true" className="size-3 text-muted-foreground transition-colors" />
+          {/* the little arrow pointing down at the pill */}
+          <span aria-hidden className="absolute left-1/2 top-full -mt-[5px] size-2.5 -translate-x-1/2 rotate-45 border-b border-r border-border bg-card" />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -681,7 +712,6 @@ function InterestSlides() {
 
 function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectCount: number }) {
   const t = useTranslations('About');
-  const contactT = useTranslations('Contact');
   const locale = useLocale();
   const stats: AboutStatItem[] = [
     { id: 'projects', value: projectCount, label: t('statsProjects'), href: '/projects' },
@@ -809,29 +839,8 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                       <span>{link.icon}</span>
                       <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
                     </span>
-                  ) : link.copyText ? (
-                    <button
-                      key={link.id}
-                      type="button"
-                      onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className={`group relative flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
-                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
-                    </button>
                   ) : (
-                    <a
-                      key={link.id}
-                      href={link.href}
-                      className={`group relative flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
-                      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-                      rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
-                    >
-                      <span>{link.icon}</span>
-                      <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
-                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
-                    </a>
+                    <ProfileLinkButton key={link.id} link={link} size="compact" />
                   )
                 )}
               </div>
@@ -913,29 +922,8 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                         <span>{link.icon}</span>
                         <span className="text-xs font-mono tracking-wide">{link.label}</span>
                       </span>
-                    ) : link.copyText ? (
-                      <button
-                        key={link.id}
-                        type="button"
-                        onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                        className={`group relative flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
-                      >
-                        <span>{link.icon}</span>
-                        <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
-                      </button>
                     ) : (
-                      <a
-                        key={link.id}
-                        href={link.href}
-                        className={`group relative flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
-                        target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-                        rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
-                      >
-                        <span>{link.icon}</span>
-                        <span className="text-xs font-mono tracking-wide">{link.label}</span>
-                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
-                      </a>
+                      <ProfileLinkButton key={link.id} link={link} size="regular" />
                     )
                   )}
                 </div>

@@ -152,7 +152,8 @@
     "successAutoClose": "Este cuadro se cerrará en unos segundos",
     "close": "Cerrar",
     "turnstileRequired": "Completa la verificación antes de enviar.",
-    "error": "No se pudo enviar. Inténtalo de nuevo."
+    "error": "No se pudo enviar. Inténtalo de nuevo.",
+    "copied": "{value} copiado"
   },
   "Sponsors": {
     "heading": "Sponsors"

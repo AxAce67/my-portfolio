@@ -152,7 +152,8 @@
     "successAutoClose": "Cette fenêtre se fermera dans quelques secondes",
     "close": "Fermer",
     "turnstileRequired": "Veuillez terminer la vérification avant d'envoyer.",
-    "error": "Échec de l'envoi. Veuillez réessayer."
+    "error": "Échec de l'envoi. Veuillez réessayer.",
+    "copied": "{value} copié"
   },
   "Sponsors": {
     "heading": "Sponsors"

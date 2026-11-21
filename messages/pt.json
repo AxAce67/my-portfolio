@@ -152,7 +152,8 @@
     "successAutoClose": "Esta janela será fechada em alguns segundos",
     "close": "Fechar",
     "turnstileRequired": "Conclua a verificação antes de enviar.",
-    "error": "Falha ao enviar. Tente novamente."
+    "error": "Falha ao enviar. Tente novamente.",
+    "copied": "{value} copiado"
   },
   "Sponsors": {
     "heading": "Sponsors"

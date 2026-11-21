@@ -152,7 +152,8 @@
     "successAutoClose": "この画面は数秒で閉じます",
     "close": "閉じる",
     "turnstileRequired": "送信前に確認チェックを完了してください。",
-    "error": "送信に失敗しました。もう一度お試しください。"
+    "error": "送信に失敗しました。もう一度お試しください。",
+    "copied": "{value} をコピーしました"
   },
   "Sponsors": {
     "heading": "Sponsors"
