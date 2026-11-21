@@ -96,15 +96,15 @@
     "subtitle": "擅長的技術與熟練度",
     "categories": {
       "languages": "語言",
-      "stack": "技術棧",
-      "ai": "AI 工具",
-      "creative": "創意工具"
+      "web": "Web",
+      "infra": "基礎設施",
+      "ai": "AI 工具"
     },
     "descriptions": {
-      "languages": "主要用於 Web 開發的程式語言",
-      "stack": "用於建構、部署與營運應用的平台與函式庫",
-      "ai": "我每天用於實作、設計與學習的 AI 工具",
-      "creative": "用於影片剪輯與內容創作的工具"
+      "languages": "日常使用的程式語言",
+      "web": "建構網站與應用時使用的框架與服務",
+      "infra": "營運自己的伺服器時使用的工具",
+      "ai": "我每天用於實作、設計與學習的 AI 工具"
     },
     "levels": {
       "main": "主力",

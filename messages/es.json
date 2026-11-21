@@ -96,15 +96,15 @@
     "subtitle": "Fortalezas y nivel de dominio",
     "categories": {
       "languages": "Lenguajes",
-      "stack": "Stack",
-      "ai": "Herramientas de IA",
-      "creative": "Creativo"
+      "web": "Web",
+      "infra": "Infra",
+      "ai": "Herramientas de IA"
     },
     "descriptions": {
-      "languages": "Lenguajes de programación que uso principalmente en desarrollo web",
-      "stack": "Plataformas y librerías que uso para crear, desplegar y operar aplicaciones",
-      "ai": "Herramientas de IA que uso a diario para implementar, diseñar y aprender",
-      "creative": "Herramientas para edición de video y creación de contenido"
+      "languages": "Lenguajes de programación que uso a diario",
+      "web": "Frameworks y servicios con los que creo sitios y apps",
+      "infra": "Lo que uso para operar mis propios servidores",
+      "ai": "Herramientas de IA que uso a diario para implementar, diseñar y aprender"
     },
     "levels": {
       "main": "Principal",

@@ -96,15 +96,15 @@
     "subtitle": "Strengths and proficiency level",
     "categories": {
       "languages": "Languages",
-      "stack": "Stack",
-      "ai": "AI Tools",
-      "creative": "Creative"
+      "web": "Web",
+      "infra": "Infra",
+      "ai": "AI Tools"
     },
     "descriptions": {
-      "languages": "Programming languages mainly used in web development",
-      "stack": "Platforms and libraries used to build, deploy, and operate apps",
-      "ai": "AI tools I use daily for implementation, design, and learning",
-      "creative": "Video editing and content creation tools"
+      "languages": "Programming languages I write day to day",
+      "web": "Frameworks and services I build websites and apps with",
+      "infra": "What I use to run my own servers",
+      "ai": "AI tools I use daily for implementation, design, and learning"
     },
     "levels": {
       "main": "Main",

@@ -96,15 +96,15 @@
     "subtitle": "Points forts et niveau de maîtrise",
     "categories": {
       "languages": "Langages",
-      "stack": "Stack",
-      "ai": "Outils IA",
-      "creative": "Créatif"
+      "web": "Web",
+      "infra": "Infra",
+      "ai": "Outils IA"
     },
     "descriptions": {
-      "languages": "Langages de programmation principalement utilisés pour le développement web",
-      "stack": "Plateformes et bibliothèques utilisées pour créer, déployer et exploiter des applications",
-      "ai": "Outils IA que j'utilise au quotidien pour développer, concevoir et apprendre",
-      "creative": "Outils de montage vidéo et de création de contenu"
+      "languages": "Langages de programmation que j'utilise au quotidien",
+      "web": "Frameworks et services pour créer sites et applications",
+      "infra": "Ce que j'utilise pour faire tourner mes propres serveurs",
+      "ai": "Outils IA que j'utilise au quotidien pour développer, concevoir et apprendre"
     },
     "levels": {
       "main": "Principal",

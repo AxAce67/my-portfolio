@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Sparkles, ChevronLeft, ChevronRight, Copy, Server } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -42,7 +42,7 @@ const BIRTH_DATE_JST = {
   day: 7,
 };
 
-type SkillCategory = 'Languages' | 'Stack' | 'AI' | 'Creative';
+type SkillCategory = 'Languages' | 'Web' | 'Infra' | 'AI';
 type SkillItem = {
   name: string;
   category: SkillCategory;
@@ -58,24 +58,27 @@ const brandLogo = (slug: string) => `/brands/stack/${slug}.svg`;
 const sampleSkills: SkillItem[] = [
   { name: 'TypeScript', category: 'Languages', featured: true, logo: brandLogo('typescript'), level: 'main' },
   { name: 'Python', category: 'Languages', featured: true, logo: brandLogo('python'), level: 'main' },
-  { name: 'JavaScript', category: 'Languages', logo: brandLogo('javascript'), level: 'familiar' },
-  { name: 'HTML', category: 'Languages', logo: brandLogo('html'), level: 'familiar' },
-  { name: 'CSS', category: 'Languages', logo: brandLogo('css'), level: 'familiar' },
+  { name: 'Bash', category: 'Languages', logo: brandLogo('bash'), hasDarkVariant: true, level: 'familiar' },
+  { name: 'SQL', category: 'Languages', logo: brandLogo('sql'), hasDarkVariant: true, level: 'familiar' },
+  { name: 'HTML / CSS', category: 'Languages', logo: brandLogo('html'), level: 'familiar' },
 
-  { name: 'Next.js', category: 'Stack', featured: true, logo: brandLogo('nextjs'), level: 'main' },
-  { name: 'React', category: 'Stack', featured: true, logo: brandLogo('react'), hasDarkVariant: true, level: 'main' },
-  { name: 'Tailwind CSS', category: 'Stack', logo: brandLogo('tailwindcss'), level: 'familiar' },
-  { name: 'Appwrite', category: 'Stack', logo: brandLogo('appwrite'), level: 'familiar' },
-  { name: 'Vercel', category: 'Stack', logo: brandLogo('vercel'), hasDarkVariant: true, level: 'familiar' },
+  { name: 'Next.js', category: 'Web', featured: true, logo: brandLogo('nextjs'), level: 'main' },
+  { name: 'React', category: 'Web', featured: true, logo: brandLogo('react'), hasDarkVariant: true, level: 'main' },
+  { name: 'Tailwind CSS', category: 'Web', logo: brandLogo('tailwindcss'), level: 'familiar' },
+  { name: 'Appwrite', category: 'Web', logo: brandLogo('appwrite'), level: 'familiar' },
+  { name: 'Framer Motion', category: 'Web', logo: brandLogo('motion'), hasDarkVariant: true, level: 'familiar' },
 
+  { name: 'Docker', category: 'Infra', featured: true, logo: brandLogo('docker'), level: 'main' },
+  { name: 'Linux', category: 'Infra', featured: true, logo: brandLogo('linux'), level: 'main' },
+  { name: 'Dokploy', category: 'Infra', logo: brandLogo('dokploy'), hasDarkVariant: true, level: 'familiar' },
+  { name: 'Cloudflare', category: 'Infra', logo: brandLogo('cloudflare'), level: 'familiar' },
+  { name: 'BIRD (dn42)', category: 'Infra', logo: brandLogo('bird'), hasDarkVariant: true, level: 'familiar' },
+
+  { name: 'Claude Code', category: 'AI', featured: true, logo: brandLogo('claude'), level: 'main' },
   { name: 'ChatGPT / Codex', category: 'AI', featured: true, logo: brandLogo('openai'), hasDarkVariant: true, level: 'main' },
-  { name: 'Claude / Claude Code', category: 'AI', featured: true, logo: brandLogo('claude'), level: 'main' },
   { name: 'Gemini', category: 'AI', logo: brandLogo('gemini'), level: 'familiar' },
-  { name: 'Manus', category: 'AI', logo: brandLogo('manus'), hasDarkVariant: true, level: 'familiar' },
-
-  { name: 'Adobe Premiere Pro', category: 'Creative', featured: true, logo: brandLogo('premiere'), level: 'main' },
-  { name: 'Wondershare Filmora', category: 'Creative', logo: brandLogo('filmora'), hasDarkVariant: true, level: 'familiar' },
-  { name: 'Canva', category: 'Creative', logo: brandLogo('canva'), level: 'familiar' },
+  { name: 'Cursor', category: 'AI', logo: brandLogo('cursor'), hasDarkVariant: true, level: 'familiar' },
+  { name: 'Antigravity', category: 'AI', logo: brandLogo('antigravity'), level: 'familiar' },
 ];
 
 type ProfileLink = {
@@ -1040,25 +1043,25 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
 function SkillsSection() {
   const t = useTranslations('Skills');
   const techT = useTranslations('TechStack');
-  const categories: SkillCategory[] = ['Languages', 'Stack', 'AI', 'Creative'];
+  const categories: SkillCategory[] = ['Languages', 'Web', 'Infra', 'AI'];
   const [selectedCategory, setSelectedCategory] = useState<SkillCategory>('Languages');
   const categoryLabels: Record<SkillCategory, string> = {
     Languages: t('categories.languages'),
-    Stack: t('categories.stack'),
+    Web: t('categories.web'),
+    Infra: t('categories.infra'),
     AI: t('categories.ai'),
-    Creative: t('categories.creative'),
   };
   const categoryDescriptions: Record<SkillCategory, string> = {
     Languages: t('descriptions.languages'),
-    Stack: t('descriptions.stack'),
+    Web: t('descriptions.web'),
+    Infra: t('descriptions.infra'),
     AI: t('descriptions.ai'),
-    Creative: t('descriptions.creative'),
   };
   const categoryIcons: Record<SkillCategory, ReactNode> = {
     Languages: <Code2 className="w-4 h-4" strokeWidth={1.5} />,
-    Stack: <Wrench className="w-4 h-4" strokeWidth={1.5} />,
+    Web: <Globe className="w-4 h-4" strokeWidth={1.5} />,
+    Infra: <Server className="w-4 h-4" strokeWidth={1.5} />,
     AI: <Sparkles className="w-4 h-4" strokeWidth={1.5} />,
-    Creative: <Film className="w-4 h-4" strokeWidth={1.5} />,
   };
   const levelLabels: Record<string, string> = {
     main: t('levels.main'),

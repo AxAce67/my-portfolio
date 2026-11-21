@@ -96,15 +96,15 @@
     "subtitle": "Pontos fortes e nível de domínio",
     "categories": {
       "languages": "Linguagens",
-      "stack": "Stack",
-      "ai": "Ferramentas de IA",
-      "creative": "Criativo"
+      "web": "Web",
+      "infra": "Infra",
+      "ai": "Ferramentas de IA"
     },
     "descriptions": {
-      "languages": "Linguagens de programação usadas principalmente em desenvolvimento web",
-      "stack": "Plataformas e bibliotecas que uso para criar, implantar e operar apps",
-      "ai": "Ferramentas de IA que uso todos os dias para implementar, desenhar e aprender",
-      "creative": "Ferramentas para edição de vídeo e criação de conteúdo"
+      "languages": "Linguagens de programação que uso no dia a dia",
+      "web": "Frameworks e serviços com que crio sites e apps",
+      "infra": "O que uso para operar meus próprios servidores",
+      "ai": "Ferramentas de IA que uso todos os dias para implementar, desenhar e aprender"
     },
     "levels": {
       "main": "Principal",
