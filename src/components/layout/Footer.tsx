@@ -63,7 +63,7 @@ export function Footer() {
 
     return (
         <footer className="relative mt-20 overflow-hidden border-t border-border/40 bg-card">
-            <div className="mx-auto max-w-6xl px-6 pt-14">
+            <div className="mx-auto max-w-6xl px-6 pt-14 pb-4">
                 {/* top: who + link columns */}
                 <div className="grid gap-10 md:grid-cols-12">
                     <div className="md:col-span-5">
@@ -95,6 +95,23 @@ export function Footer() {
                                 ),
                             )}
                         </div>
+                        {/* clock synced to the site's own NTP server, then the small print */}
+                        <div className="mt-6 [&>*]:justify-start">
+                            <NtpClock />
+                        </div>
+                        <div className="mt-3 flex items-center gap-3">
+                            <p className="text-xs font-mono text-muted-foreground">&copy; {year} Aki</p>
+                            <Image
+                    src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
+                    alt="Web counter"
+                    width={180}
+                    height={60}
+                    unoptimized
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-auto w-[72px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0"
+                />
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
@@ -121,24 +138,6 @@ export function Footer() {
                     </div>
                 </div>
 
-                {/* bottom bar */}
-                <div className="mt-12 flex flex-col gap-4 border-t border-border/60 py-6 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs font-mono text-muted-foreground">&copy; {year} Aki</p>
-                    <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end [&>*:first-child]:justify-start">
-                        {/* clock synced to the site's own NTP server */}
-                        <NtpClock />
-                        <Image
-                            src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
-                            alt="Web counter"
-                            width={180}
-                            height={60}
-                            unoptimized
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                            className="h-auto w-[72px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0"
-                        />
-                    </div>
-                </div>
             </div>
 
             {/* the big wordmark along the bottom edge; it sizes itself to the
