@@ -118,7 +118,7 @@ const profileLinks: ProfileLink[] = [
     label: 'Discord',
     href: '',
     copyText: '@xaki67',
-    icon: <SiDiscord className="w-4 h-4" />,
+    icon: <SiDiscord className="size-[13px]" />,
   },
   {
     id: 'email',
@@ -414,6 +414,14 @@ function AboutStatCard({
   return <TiltCard className={tiltClassName}>{inner}</TiltCard>;
 }
 
+// Each icon set draws with different side bearings, so the same gap looks
+// different. These slots even out the visible space between icon and label
+// (about 9px of air for every pill).
+const iconSlot: Record<string, string> = {
+  default: 'flex size-4 items-center justify-center',
+  github: 'flex size-4 items-center justify-center -mr-[1.5px]',
+};
+
 function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' | 'regular' }) {
   const contactT = useTranslations('Contact');
   const pill = `flex w-full items-center justify-center rounded-full border text-foreground/90 hover:text-foreground [&_svg]:text-muted-foreground transition-[background,border-color,color] ${
@@ -428,7 +436,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
     <div className="group relative">
       {link.copyText ? (
         <button type="button" onClick={() => copy(link.copyText!, contactT('discordCopied'))} className={pill}>
-          <span>{link.icon}</span>
+          <span className={iconSlot[link.id] ?? iconSlot.default}>{link.icon}</span>
           {label}
         </button>
       ) : (
@@ -438,7 +446,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
           target={link.href.startsWith('mailto:') ? undefined : '_blank'}
           rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
         >
-          <span>{link.icon}</span>
+          <span className={iconSlot[link.id] ?? iconSlot.default}>{link.icon}</span>
           {label}
         </a>
       )}
