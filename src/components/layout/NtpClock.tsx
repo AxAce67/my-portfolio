@@ -78,13 +78,20 @@ export function NtpClock() {
       href={`https://${SERVER_LABEL}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-      title={t('ntpAccuracy', { accuracy: Math.round(sync.accuracyMs) })}
+      className="group relative inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+      <span className="relative flex size-1.5" aria-hidden="true">
+        <span className="absolute inset-0 rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
+        <span className="relative size-1.5 rounded-full bg-emerald-500" />
+      </span>
       <span className="tabular-nums text-foreground">{formatJst(now)} JST</span>
-      <span>{t('ntpSynced', { server: SERVER_LABEL })}</span>
-      <span className="text-muted-foreground/70">{t('ntpDeviceOffset', { offset: offsetLabel })}</span>
+      {/* where the time comes from: a small bubble above, so the line never changes length */}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 translate-y-1 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] text-muted-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+      >
+        {t('ntpSynced', { server: SERVER_LABEL })} · {offsetLabel}
+      </span>
     </a>
   );
 }

@@ -58,6 +58,7 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
 export function Footer() {
     const t = useTranslations('Footer');
     const aboutT = useTranslations('About');
+    const heroT = useTranslations('Hero');
     const contactT = useTranslations('Contact');
     const year = new Date().getFullYear();
 
@@ -66,10 +67,14 @@ export function Footer() {
             <div className="mx-auto max-w-6xl px-6 pt-14 pb-4">
                 {/* top: who + link columns */}
                 <div className="grid gap-10 md:grid-cols-12">
-                    <div className="md:col-span-5">
-                        <p className="text-lg font-bold tracking-tight">Aki</p>
-                        <p className="mt-1.5 text-[13px] text-muted-foreground">{aboutT('role')} · Tokyo</p>
-                        <div className="mt-5 flex items-center gap-1">
+                    <div className="flex flex-col md:col-span-5">
+                        <p className="flex items-baseline gap-2">
+                            <span className="text-lg font-bold tracking-tight">Aki</span>
+                            <span className="text-[13px] text-muted-foreground">{aboutT('role')} · Tokyo</span>
+                        </p>
+                        <p className="mt-2 text-[13px] text-muted-foreground">{heroT('subtitle')}</p>
+                        {/* -ml pulls the first icon's glyph onto the text's left edge */}
+                        <div className="mt-4 -ml-2.5 flex items-center gap-0.5">
                             {socialLinks.map(({ icon: Icon, href, label, copyText }) =>
                                 copyText ? (
                                     <button
@@ -96,21 +101,20 @@ export function Footer() {
                             )}
                         </div>
                         {/* clock synced to the site's own NTP server, then the small print */}
-                        <div className="mt-6 [&>*]:justify-start">
+                        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-auto">
                             <NtpClock />
-                        </div>
-                        <div className="mt-3 flex items-center gap-3">
+                            <span className="text-muted-foreground/40" aria-hidden="true">·</span>
                             <p className="text-xs font-mono text-muted-foreground">&copy; {year} Aki</p>
                             <Image
-                    src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
-                    alt="Web counter"
-                    width={180}
-                    height={60}
-                    unoptimized
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="h-auto w-[72px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0"
-                />
+                                src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
+                                alt="Web counter"
+                                width={180}
+                                height={60}
+                                unoptimized
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="h-auto w-[72px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0"
+                            />
                         </div>
                     </div>
 
