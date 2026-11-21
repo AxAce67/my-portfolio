@@ -611,8 +611,8 @@
   z-index: 2;
 
   @media (min-width: 640px) {
-    width: 160px;
-    min-width: 160px;
+    width: 240px;
+    min-width: 240px;
   }
 
   @media (max-width: 640px) {

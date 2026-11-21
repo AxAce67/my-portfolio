@@ -405,7 +405,9 @@
     "stageDevelopment": "開發",
     "stageTesting": "測試",
     "stageCompleted": "已完成",
-    "loading": "載入中…"
+    "loading": "載入中…",
+    "showMore": "顯示另外 {count} 個",
+    "showLess": "收起"
   },
   "ProjectList": {
     "backToTop": "← 返回專案",

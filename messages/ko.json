@@ -405,7 +405,9 @@
     "stageDevelopment": "개발",
     "stageTesting": "테스트",
     "stageCompleted": "완료",
-    "loading": "불러오는 중…"
+    "loading": "불러오는 중…",
+    "showMore": "{count}개 더 보기",
+    "showLess": "접기"
   },
   "ProjectList": {
     "backToTop": "← 프로젝트로 돌아가기",

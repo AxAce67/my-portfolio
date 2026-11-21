@@ -405,7 +405,9 @@
     "stageDevelopment": "Development",
     "stageTesting": "Testing",
     "stageCompleted": "Completed",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "showMore": "Show {count} more",
+    "showLess": "Show less"
   },
   "ProjectList": {
     "backToTop": "← Back to Projects",

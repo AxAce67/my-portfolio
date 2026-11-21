@@ -405,7 +405,9 @@
     "stageDevelopment": "実装",
     "stageTesting": "テスト",
     "stageCompleted": "完了",
-    "loading": "読み込み中…"
+    "loading": "読み込み中…",
+    "showMore": "+ {count}件を表示",
+    "showLess": "閉じる"
   },
   "ProjectList": {
     "backToTop": "← Projectsへ戻る",

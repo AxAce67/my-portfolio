@@ -1510,7 +1510,7 @@ function ActiveProjectsSection({
                   onClick={() => setShowAll(!showAll)}
                   className="w-full py-2.5 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors border border-border rounded-xl hover:border-foreground/20"
                 >
-                  {showAll ? '閉じる ↑' : `+ ${hiddenCount}件を表示 ↓`}
+                  {showAll ? `${text('showLess', 'Show less')} ↑` : `${t('showMore', { count: hiddenCount })} ↓`}
                 </button>
               )}
             </>
@@ -1539,7 +1539,7 @@ function ActiveProjectsSection({
             return (
               <div key={project.id} className="gantt-row group">
                 <div className="gantt-label-col">
-                  <span className="text-sm font-medium group-hover:text-foreground transition-colors">{project.name}</span>
+                  <span className="truncate text-sm font-medium group-hover:text-foreground transition-colors" title={project.name}>{project.name}</span>
                 </div>
                 <div className="gantt-stages-area">
                   <div className="gantt-bg-line" />
@@ -1558,8 +1558,9 @@ function ActiveProjectsSection({
                   />
 
                   {stages.map((_, i) => {
-                    const isCompleted = i < project.stage;
-                    const isCurrentArrow = i === project.stage;
+                    const isDone = project.stage >= stages.length - 1;
+                    const isCompleted = i < project.stage || (isDone && i === project.stage);
+                    const isCurrentArrow = !isDone && i === project.stage;
                     return (
                       <div key={i} className="gantt-stage-cell">
                         {isCurrentArrow && (
@@ -1606,7 +1607,7 @@ function ActiveProjectsSection({
               onClick={() => setShowAll(!showAll)}
               className="w-full py-3 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors border-t border-border hover:bg-muted/50"
             >
-              {showAll ? '閉じる ↑' : `+ ${hiddenCount}件を表示 ↓`}
+              {showAll ? `${text('showLess', 'Show less')} ↑` : `${t('showMore', { count: hiddenCount })} ↓`}
             </button>
           )}
 
