@@ -77,9 +77,10 @@ export function Footer() {
                                 ))}
                             </span>
                         </p>
-                        <p className="mt-2 text-[13px] text-muted-foreground">{heroT('subtitle')}</p>
-                        {/* -ml pulls the first icon's glyph onto the text's left edge */}
-                        <div className="mt-4 -ml-2.5 flex items-center gap-0.5">
+                        <p className="mt-1.5 text-[13px] text-muted-foreground">{heroT('subtitle')}</p>
+                        {/* -ml pulls the first icon's glyph onto the text's left edge; no top margin
+                            because the 36px buttons already pad the icons */}
+                        <div className="-ml-2.5 flex items-center gap-0.5">
                             {socialLinks.map(({ icon: Icon, href, label, copyText }) =>
                                 copyText ? (
                                     <button
