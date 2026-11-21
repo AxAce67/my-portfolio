@@ -648,11 +648,11 @@ function InterestSlides() {
       transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
       className="flex h-full flex-col"
     >
-      <span className="flex size-11 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
-        <Icon aria-hidden="true" className={`size-5 ${item.tint}`} strokeWidth={1.75} />
+      <span className="flex size-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 backdrop-blur-md">
+        <Icon aria-hidden="true" className="size-[18px] text-white" strokeWidth={1.75} />
       </span>
-      <p className="mt-auto pt-6 text-xl font-bold tracking-tight">{t(`interests.${item.id}.title`)}</p>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t(`interests.${item.id}.body`)}</p>
+      <p className="mt-auto pt-6 text-xl font-bold tracking-tight text-white">{t(`interests.${item.id}.title`)}</p>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">{t(`interests.${item.id}.body`)}</p>
     </motion.div>
   );
 
@@ -664,12 +664,24 @@ function InterestSlides() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div
-        className="relative min-h-40 md:min-h-32 flex-1 overflow-hidden rounded-xl border border-border p-5 transition-[background-image] duration-500"
-        style={{
-          backgroundImage: `radial-gradient(120% 80% at 50% -25%, rgba(${item.rgb},0.14), transparent 60%), radial-gradient(120% 90% at 50% 125%, rgba(${item.rgb},0.18), transparent 60%)`,
-        }}
-      >
+      <div className="relative isolate min-h-40 md:min-h-32 flex-1 overflow-hidden rounded-xl border border-border bg-neutral-900 p-5">
+        {/* every photo stays mounted and only the current one is visible, so
+            switching is a cross-fade without waiting for a download */}
+        {interests.map((it, i) => (
+          <img
+            key={it.id}
+            src={it.photo}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 -z-20 size-full object-cover transition-[opacity,transform] duration-700 ease-out ${
+              i === index ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
+            }`}
+          />
+        ))}
+        {/* the dark filter: deep at the bottom where the text sits */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 to-black/30" />
         <AnimatePresence mode="wait" initial={false}>
           {item.href ? (
             <Link
@@ -679,7 +691,7 @@ function InterestSlides() {
               className="group block h-full"
             >
               {body}
-              <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 size-4 text-white/80 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           ) : (
             <div key={item.id} className="h-full">{body}</div>
