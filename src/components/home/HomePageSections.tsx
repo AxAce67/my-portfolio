@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Film, Sparkles, Wrench, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -85,6 +85,8 @@ type ProfileLink = {
   icon: ReactNode;
   disabled?: boolean;
   copyText?: string;
+  /** shown in the speech bubble on hover */
+  handle: string;
 };
 
 // A soft glow of each brand's colour inside its button; the icons stay neutral.
@@ -98,18 +100,21 @@ const linkAccent: Record<string, string> = {
 const profileLinks: ProfileLink[] = [
   {
     id: 'github',
+    handle: '@AxAce67',
     label: 'GitHub',
     href: 'https://github.com/AxAce67',
     icon: <Github className="w-4 h-4" strokeWidth={1.5} />,
   },
   {
     id: 'x',
+    handle: '@real_Aki',
     label: 'X',
     href: 'https://x.com/real_Aki',
     icon: <Twitter className="w-4 h-4" strokeWidth={1.5} />,
   },
   {
     id: 'discord',
+    handle: '@xaki67',
     label: 'Discord',
     href: '',
     copyText: '@xaki67',
@@ -117,6 +122,7 @@ const profileLinks: ProfileLink[] = [
   },
   {
     id: 'email',
+    handle: 'hello@aki.sh',
     label: 'Email',
     href: 'mailto:hello@aki.sh',
     icon: <Mail className="w-4 h-4" strokeWidth={1.5} />,
@@ -406,6 +412,22 @@ function AboutStatCard({
   }
 
   return <TiltCard className={tiltClassName}>{inner}</TiltCard>;
+}
+
+function LinkBubble({ handle, copy }: { handle: string; copy: boolean }) {
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 -translate-x-1/2 translate-y-1 scale-95 opacity-0 transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+    >
+      <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-[12px] font-mono text-foreground shadow-lg">
+        {handle}
+        {copy && <Copy aria-hidden="true" className="size-3 text-muted-foreground" />}
+      </span>
+      {/* the little arrow pointing down at the button */}
+      <span aria-hidden className="absolute left-1/2 top-full -mt-[5px] size-2.5 -translate-x-1/2 rotate-45 border-b border-r border-border bg-card" />
+    </span>
+  );
 }
 
 function MomentumCard({
@@ -792,21 +814,23 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                       key={link.id}
                       type="button"
                       onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                      className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
+                      className={`group relative flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                     >
                       <span>{link.icon}</span>
                       <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
+                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
                     </button>
                   ) : (
                     <a
                       key={link.id}
                       href={link.href}
-                      className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
+                      className={`group relative flex items-center justify-center gap-1.5 px-2 py-2 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                       target={link.href.startsWith('mailto:') ? undefined : '_blank'}
                       rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
                     >
                       <span>{link.icon}</span>
                       <span className="text-[12px] font-mono tracking-wide">{link.label}</span>
+                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
                     </a>
                   )
                 )}
@@ -894,21 +918,23 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                         key={link.id}
                         type="button"
                         onClick={() => navigator.clipboard.writeText(link.copyText!).then(() => toast.success(contactT('discordCopied')))}
-                        className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
+                        className={`group relative flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                       >
                         <span>{link.icon}</span>
                         <span className="text-xs font-mono tracking-wide">{link.label}</span>
+                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
                       </button>
                     ) : (
                       <a
                         key={link.id}
                         href={link.href}
-                        className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
+                        className={`group relative flex items-center justify-center gap-2 px-2 py-1.5 rounded-full border text-foreground/90 hover:text-foreground transition-colors [&_svg]:text-muted-foreground transition-[background,border-color] ${linkAccent[link.id] ?? ''}`}
                         target={link.href.startsWith('mailto:') ? undefined : '_blank'}
                         rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
                       >
                         <span>{link.icon}</span>
                         <span className="text-xs font-mono tracking-wide">{link.label}</span>
+                      <LinkBubble handle={link.handle} copy={Boolean(link.copyText)} />
                       </a>
                     )
                   )}
