@@ -469,6 +469,15 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
   );
 }
 
+// Bar colours by how busy the day was compared with the week's best day
+// (1 = light, 3 = busiest), like the levels of GitHub's contribution graph.
+// Each bar fades from a softer green at the base to a bright top edge.
+const barLevel: Record<number, string> = {
+  1: 'bg-gradient-to-t from-emerald-500/15 to-emerald-400/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]',
+  2: 'bg-gradient-to-t from-emerald-500/25 to-emerald-400/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_24px_-12px_rgba(16,185,129,0.55)]',
+  3: 'bg-gradient-to-t from-emerald-600/40 via-emerald-500 to-teal-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_10px_30px_-10px_rgba(16,185,129,0.7)]',
+};
+
 function MomentumCard({
   days,
   username,
@@ -533,11 +542,7 @@ function MomentumCard({
                   </span>
                   <div
                     className={`w-full max-w-10 rounded-md transition-[height] duration-700 ${
-                      day.commits === 0
-                        ? 'bg-foreground/10'
-                        : today
-                          ? 'bg-emerald-500'
-                          : 'bg-emerald-500/35 dark:bg-emerald-400/30'
+                      day.commits === 0 ? 'bg-foreground/10' : barLevel[Math.min(3, Math.ceil((day.commits / max) * 3))]
                     }`}
                     style={{ height: `${height}%` }}
                   />
