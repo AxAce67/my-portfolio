@@ -445,7 +445,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
 
       {/* Speech bubble. Its bottom padding bridges the gap to the pill, so the
           pointer can travel up into it without the hover ending. */}
-      <div className="pointer-events-none absolute bottom-full left-1/2 z-20 -translate-x-1/2 pb-2.5 opacity-0 translate-y-1 scale-95 transition-all duration-200 ease-out group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100">
+      <div className="pointer-events-none absolute bottom-full left-1/2 z-20 -translate-x-1/2 pb-2.5 opacity-0 translate-y-1 scale-95 transition-all duration-200 ease-out group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:scale-100">
         <button
           type="button"
           onClick={() => copy(link.handle, contactT('copied', { value: link.handle }))}
