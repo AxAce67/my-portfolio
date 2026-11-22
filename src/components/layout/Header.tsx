@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
 import { Menu, X } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LanguageToggle } from '@/components/ui/LanguageToggle';
 import { isAppLocale, usePathname, useRouter } from '@/i18n/routing';
@@ -177,10 +178,10 @@ export function Header() {
     return (
         <>
             <header
-                className={`site-header fixed left-0 right-0 z-50 ${shouldShowSolidHeader ? 'is-scrolled' : ''}`}
+                className={`site-header fixed left-0 right-0 z-50 px-3 pt-3 sm:pt-4 ${shouldShowSolidHeader ? 'is-scrolled' : ''}`}
             >
-                <nav className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-14 sm:h-16">
+                <nav className="site-header-bar mx-auto max-w-4xl rounded-full backdrop-blur-xl backdrop-saturate-150">
+                    <div className="flex h-12 items-center justify-between pl-4 pr-1.5 sm:h-[52px] sm:pl-5 sm:pr-2">
                         {/* Logo */}
                         <button
                             onClick={() => {
@@ -200,17 +201,25 @@ export function Header() {
                             <img src="/favicon.svg" alt="" width={28} height={28} className="w-7 h-7" />
                         </button>
 
-                        <div className="hidden md:flex items-center gap-8">
+                        <div className="hidden md:flex items-center gap-0.5">
                             {navItems.map((item) =>
                                 isHomePage ? (
                                     <button
                                         key={item}
                                         onClick={() => scrollToSection(sectionIds[item])}
-                                        className={`nav-link text-[13px] tracking-wide uppercase transition-colors ${activeSection === sectionIds[item]
-                                            ? 'text-foreground active'
+                                        className={`relative rounded-full px-3 py-1.5 text-[12px] tracking-wide uppercase transition-colors ${activeSection === sectionIds[item]
+                                            ? 'text-foreground'
                                             : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                     >
+                                        {/* the section you are in: a soft pill that slides between items */}
+                                        {activeSection === sectionIds[item] && (
+                                            <motion.span
+                                                layoutId="header-active-pill"
+                                                className="absolute inset-0 -z-10 rounded-full bg-foreground/[0.08] ring-1 ring-foreground/[0.06]"
+                                                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                                            />
+                                        )}
                                         {t(item)}
                                     </button>
                                 ) : (
@@ -223,7 +232,7 @@ export function Header() {
                                                 router.push('/');
                                             }, { direction: 'backward' });
                                         }}
-                                        className="nav-link text-[13px] tracking-wide uppercase transition-colors text-muted-foreground hover:text-foreground"
+                                        className="rounded-full px-3 py-1.5 text-[12px] tracking-wide uppercase transition-colors text-muted-foreground hover:text-foreground hover:bg-muted/60"
                                     >
                                         {t(item)}
                                     </button>
