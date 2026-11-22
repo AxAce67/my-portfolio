@@ -20,6 +20,18 @@ export type SelfHostedServer = {
    * when omitted.
    */
   beszelName?: string;
+  /** where it runs, for the pin on the map (city level only) */
+  city: ServerCity;
+};
+
+export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'phoenix';
+
+// City centres, not the machines' real addresses (the home ones are just "Tokyo").
+export const serverCities: Record<ServerCity, { name: string; lat: number; lon: number }> = {
+  tokyo: { name: 'Tokyo', lat: 35.68, lon: 139.69 },
+  osaka: { name: 'Osaka', lat: 34.69, lon: 135.5 },
+  singapore: { name: 'Singapore', lat: 1.35, lon: 103.82 },
+  phoenix: { name: 'Phoenix', lat: 33.45, lon: -112.07 },
 };
 
 // `status` below is the fallback shown if /api/server-status is
@@ -28,6 +40,7 @@ export type SelfHostedServer = {
 export const selfHostedServers: SelfHostedServer[] = [
   {
     id: 'home-server',
+    city: 'tokyo',
     name: 'Home Server',
     description: '自宅環境でアプリケーションを運用しているサーバー。',
     category: 'infra',
@@ -37,6 +50,7 @@ export const selfHostedServers: SelfHostedServer[] = [
   },
   {
     id: 'home-nas',
+    city: 'tokyo',
     name: 'Home NAS',
     description: '自宅環境のストレージを担うNASサーバー。',
     category: 'infra',
@@ -46,6 +60,7 @@ export const selfHostedServers: SelfHostedServer[] = [
   },
   {
     id: 'jp-server',
+    city: 'osaka',
     name: 'JP Server',
     description: '日本リージョンで運用しているサーバー。',
     category: 'infra',
@@ -55,6 +70,7 @@ export const selfHostedServers: SelfHostedServer[] = [
   },
   {
     id: 'jp-server-2',
+    city: 'tokyo',
     name: 'JP Server 2',
     description: '日本リージョンで運用している2台目のサーバー。',
     category: 'infra',
@@ -64,6 +80,7 @@ export const selfHostedServers: SelfHostedServer[] = [
   },
   {
     id: 'sg-server',
+    city: 'singapore',
     name: 'SG Server',
     description: 'シンガポールリージョンで運用しているサーバー。',
     category: 'infra',
@@ -73,15 +90,17 @@ export const selfHostedServers: SelfHostedServer[] = [
   },
   {
     id: 'sg-server-2',
+    city: 'singapore',
     name: 'SG Server 2',
     description: 'シンガポールリージョンで運用している2台目のサーバー。',
     category: 'infra',
     status: 'online',
-    // not on the tailnet: only Beszel knows this one (status above is the fallback)
+    tailscaleHostname: 'altare-sg',
     beszelName: 'sg-server-altare',
   },
   {
     id: 'us-server',
+    city: 'phoenix',
     name: 'US Server',
     description: '米国リージョンで運用しているサーバー。',
     category: 'infra',

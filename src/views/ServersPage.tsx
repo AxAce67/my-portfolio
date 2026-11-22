@@ -9,6 +9,7 @@ import { selfHostedServers, type ServerStatus } from '@/lib/selfHostedServers';
 import { RefreshCw } from 'lucide-react';
 import { navigationStateKeys, readSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { TransitionLink } from '@/components/ui/TransitionLink';
+import { ServerMap } from '@/components/servers/ServerMap';
 
 const STATUS_DOT_CLASS: Record<ServerStatus, string> = {
   online: 'bg-emerald-500',
@@ -368,6 +369,26 @@ export default function ServersPage() {
             </TiltCard>
           );
         })}
+      </div>
+
+      {/* where they run: one pin per city, coloured by how many there are up */}
+      <div className="bento-card bento-card--static mt-4 p-5 hover:border-border">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">Locations</span>
+          <span className="flex items-center gap-3 text-[11px] font-mono text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald-500" />{t('statusOnline')}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-red-500" />{t('statusOffline')}</span>
+          </span>
+        </div>
+        <ServerMap
+          servers={selfHostedServers.map((server) => ({
+            id: server.id,
+            name: server.name,
+            city: server.city,
+            status: resolveStatus(server, findLiveDevice(server), findLiveMetrics(server)),
+          }))}
+          statusLabels={{ online: t('statusOnline'), offline: t('statusOffline'), maintenance: t('statusMaintenance') }}
+        />
       </div>
     </section>
   );
