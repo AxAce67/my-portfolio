@@ -1,8 +1,7 @@
 'use client';
 
-import type { ComponentType, ReactNode } from 'react';
+import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
-import Image from '@/components/ui/Image';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { SiDiscord } from 'react-icons/si';
@@ -70,6 +69,13 @@ export function Footer() {
     const heroT = useTranslations('Hero');
     const contactT = useTranslations('Contact');
     const year = new Date().getFullYear();
+    // The counter is a third-party image. If it fails, hide it instead of showing a
+    // broken icon - also when it failed before React attached onError.
+    const counterRef = useRef<HTMLImageElement>(null);
+    useEffect(() => {
+        const img = counterRef.current;
+        if (img && img.complete && img.naturalWidth === 0) img.style.visibility = 'hidden';
+    }, []);
 
     return (
         <footer className="relative mt-20 overflow-hidden border-t border-border/40 bg-card">
@@ -132,15 +138,14 @@ export function Footer() {
                                 <span className="text-muted-foreground/40" aria-hidden="true">·</span>
                                 <FadeLink href="/license" variant="document" className="hover:text-foreground transition-colors" onClick={rememberHomeScroll}>{t('license')}</FadeLink>
                             </p>
-                            <Image
+                            <img
                                 src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
                                 alt="Web counter"
                                 width={180}
                                 height={60}
-                                unoptimized
                                 loading="lazy"
                                 referrerPolicy="no-referrer"
-                                // the counter is a third-party image: if it fails, show nothing rather than a broken icon
+                                ref={counterRef}
                                 onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
                                 className="h-6 w-[72px] overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-2 max-md:ml-auto"
                             />
