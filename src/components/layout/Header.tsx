@@ -179,7 +179,8 @@ export function Header() {
     return (
         <>
             <header
-                className={`site-header fixed left-0 right-0 z-50 px-3 ${shouldShowSolidHeader ? 'is-scrolled' : ''}`}
+                // above the phone menu sheet (z 90) while it is open, so the × stays tappable
+                className={`site-header fixed left-0 right-0 ${isMenuOpen ? 'z-[100]' : 'z-50'} px-3 ${shouldShowSolidHeader ? 'is-scrolled' : ''}`}
             >
                 <nav className={`site-header-bar mx-auto ${shouldShowSolidHeader ? 'backdrop-blur-xl backdrop-saturate-150' : ''}`}>
                     <div className="flex h-14 items-center justify-between pl-4 pr-1.5 sm:pl-5 sm:pr-2">
