@@ -153,9 +153,7 @@
     "close": "Close",
     "turnstileRequired": "Please complete the verification check before sending.",
     "error": "Failed to send. Please try again.",
-    "copied": "Copied {value}",
-    "privateNote": "Messages from the form reach only me",
-    "spamNote": "Spam is filtered with Cloudflare Turnstile"
+    "copied": "Copied {value}"
   },
   "Sponsors": {
     "heading": "Sponsors"

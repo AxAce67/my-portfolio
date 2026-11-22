@@ -4,7 +4,7 @@ import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { CheckCircle2, Send, Lock, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Send } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { ContactMethods } from '@/components/home/ContactMethods';
 
@@ -279,11 +279,6 @@ export default function ContactSection() {
 
             <ContactMethods className="lg:grid-cols-1" thirdMethod="email" />
 
-            {/* small print at the bottom of the column: where the form goes */}
-            <ul className="mt-6 space-y-1.5 text-[12px] text-muted-foreground lg:mt-auto">
-              <li className="flex items-center gap-2"><Lock aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.5} />{t('privateNote')}</li>
-              <li className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.5} />{t('spamNote')}</li>
-            </ul>
           </div>
 
           <div id="contact-form" className="bento-card bento-card--static scroll-mt-24 p-5 sm:p-8">

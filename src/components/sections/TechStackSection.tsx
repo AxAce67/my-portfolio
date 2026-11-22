@@ -124,8 +124,9 @@ function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: n
     <div
       key={`${prefix}-${idx}`}
       className={`tech-card group transition-all duration-300 hover:transform-none ${fluid ? 'w-full' : 'shrink-0 w-[104px] sm:w-[120px]'}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      // mouse only: on phones a tap would light the card and then it scrolls away still lit
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsHovered(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsHovered(false); }}
       style={{
         borderColor: isHovered && item.brandColor ? `${item.brandColor}40` : undefined,
         boxShadow: isHovered && item.brandColor ? `0 0 20px ${item.brandColor}15, inset 0 0 20px ${item.brandColor}08` : undefined,

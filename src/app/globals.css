@@ -334,6 +334,7 @@
       transform: none;
       box-shadow: none;
       opacity: 1;
+      border-color: var(--border);
     }
     scroll-snap-align: start;
   }
@@ -1372,9 +1373,16 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  /* Text fields draw their own focus border/ring, so they are left out here
+     (both together read as a double ring). */
+  :where(a, button, select, [tabindex]):focus-visible {
     outline: 2px solid rgb(var(--foreground-rgb) / 0.85);
     outline-offset: 3px;
+  }
+
+  /* Phones: no grey flash on tap */
+  html {
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Keep Japanese punctuation at its full em width. Chromium's default
