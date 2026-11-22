@@ -9,6 +9,7 @@ import { SiDiscord } from 'react-icons/si';
 import { FadeLink } from '@/components/ui/FadeLink';
 import { toast } from 'sonner';
 import { NtpClock } from '@/components/layout/NtpClock';
+import { navigationStateKeys, writeSessionValue } from '@/lib/navigationState';
 
 type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
 
@@ -53,6 +54,14 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
             <ArrowUpRight aria-hidden="true" className="size-3 opacity-0 -translate-x-0.5 transition-all group-hover:opacity-70 group-hover:translate-x-0" />
         </a>
     );
+}
+
+// Opening the legal pages from the home page keeps the reader's place, so
+// their back link returns to the footer instead of the top of the page.
+function rememberHomeScroll() {
+    if (/^\/[a-z-]+\/?$/.test(window.location.pathname)) {
+        writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY));
+    }
 }
 
 export function Footer() {
@@ -139,10 +148,10 @@ export function Footer() {
                         </Column>
                         <Column title="Legal">
                             <li>
-                                <FadeLink href="/terms" variant="document" className={linkClass}>{t('terms')}</FadeLink>
+                                <FadeLink href="/terms" variant="document" className={linkClass} onClick={rememberHomeScroll}>{t('terms')}</FadeLink>
                             </li>
                             <li>
-                                <FadeLink href="/license" variant="document" className={linkClass}>{t('license')}</FadeLink>
+                                <FadeLink href="/license" variant="document" className={linkClass} onClick={rememberHomeScroll}>{t('license')}</FadeLink>
                             </li>
                         </Column>
                     </div>
