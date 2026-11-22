@@ -153,7 +153,9 @@
     "close": "关闭",
     "turnstileRequired": "发送前请完成验证。",
     "error": "发送失败，请稍后重试。",
-    "copied": "已复制 {value}"
+    "copied": "已复制 {value}",
+    "privateNote": "表单内容只会发送给我本人",
+    "spamNote": "使用 Cloudflare Turnstile 防止垃圾信息"
   },
   "Sponsors": {
     "heading": "Sponsors"

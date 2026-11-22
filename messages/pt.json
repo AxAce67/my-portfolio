@@ -153,7 +153,9 @@
     "close": "Fechar",
     "turnstileRequired": "Conclua a verificação antes de enviar.",
     "error": "Falha ao enviar. Tente novamente.",
-    "copied": "{value} copiado"
+    "copied": "{value} copiado",
+    "privateNote": "As mensagens do formulário chegam só para mim",
+    "spamNote": "O spam é filtrado com o Cloudflare Turnstile"
   },
   "Sponsors": {
     "heading": "Sponsors"

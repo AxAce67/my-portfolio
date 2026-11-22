@@ -4,7 +4,7 @@ import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
+import { CheckCircle2, Send, Lock, ShieldCheck } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { ContactMethods } from '@/components/home/ContactMethods';
 
@@ -27,6 +27,7 @@ function getFocusableElements(container: HTMLElement) {
 export default function ContactSection() {
   const t = useTranslations('Contact');
   const locale = useLocale();
+  const [messageLength, setMessageLength] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<'idle' | 'success' | 'error' | 'turnstile'>('idle');
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -206,6 +207,7 @@ export default function ContactSection() {
     // Honeypot tripped — pretend it worked without actually sending anything.
     if (pendingPayload.honeypot) {
       formRef.current?.reset();
+      setMessageLength(0);
       window.turnstile?.reset();
       setTurnstileToken('');
       setSubmitState('success');
@@ -238,6 +240,7 @@ export default function ContactSection() {
 
       if (response.ok && result?.ok) {
         formRef.current?.reset();
+        setMessageLength(0);
         window.turnstile?.reset();
         setTurnstileToken('');
         setSubmitState('success');
@@ -268,13 +271,19 @@ export default function ContactSection() {
           <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
         ) : null}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
-          <div>
+          <div className="flex flex-col">
             <ScrollReveal delay={0.1}>
               <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2 sm:mb-3">{t('heading')}</h2>
               <p className="text-sm text-muted-foreground mb-5 sm:mb-6">{t('description')}</p>
             </ScrollReveal>
 
             <ContactMethods className="lg:grid-cols-1" thirdMethod="email" />
+
+            {/* small print at the bottom of the column: where the form goes */}
+            <ul className="mt-6 space-y-1.5 text-[12px] text-muted-foreground lg:mt-auto">
+              <li className="flex items-center gap-2"><Lock aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.5} />{t('privateNote')}</li>
+              <li className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.5} />{t('spamNote')}</li>
+            </ul>
           </div>
 
           <div id="contact-form" className="bento-card bento-card--static scroll-mt-24 p-5 sm:p-8">
@@ -293,7 +302,6 @@ export default function ContactSection() {
                 <div>
                   <label htmlFor="contact-name" className="block text-xs font-mono text-muted-foreground mb-2 uppercase tracking-wider">
                     {t('name')}
-                    <span className="ml-1 text-red-500" aria-hidden="true">*</span>
                   </label>
                   <input
                     id="contact-name"
@@ -303,7 +311,7 @@ export default function ContactSection() {
                     maxLength={80}
                     placeholder={t('namePlaceholder')}
                     autoComplete="name"
-                    className="w-full bg-muted/50 border border-border rounded-lg px-3.5 py-2.5 text-sm transition-[border-color,background-color] focus:border-foreground focus:bg-transparent placeholder:text-muted-foreground/40"
+                    className="w-full bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-[border-color,background-color,box-shadow] focus:border-border-hover focus:bg-transparent focus:ring-4 focus:ring-foreground/[0.06] placeholder:text-muted-foreground/40"
                   />
                 </div>
 
@@ -321,7 +329,7 @@ export default function ContactSection() {
                     autoComplete="email"
                     inputMode="email"
                     spellCheck={false}
-                    className="w-full bg-muted/50 border border-border rounded-lg px-3.5 py-2.5 text-sm transition-[border-color,background-color] focus:border-foreground focus:bg-transparent placeholder:text-muted-foreground/40"
+                    className="w-full bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-[border-color,background-color,box-shadow] focus:border-border-hover focus:bg-transparent focus:ring-4 focus:ring-foreground/[0.06] placeholder:text-muted-foreground/40"
                   />
                 </div>
               </div>
@@ -329,7 +337,6 @@ export default function ContactSection() {
               <div>
                 <label htmlFor="contact-subject" className="block text-xs font-mono text-muted-foreground mb-2 uppercase tracking-wider">
                   {t('subject')}
-                  <span className="ml-1 text-red-500" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="contact-subject"
@@ -339,14 +346,13 @@ export default function ContactSection() {
                   maxLength={160}
                   placeholder={t('subjectPlaceholder')}
                   autoComplete="off"
-                  className="w-full bg-muted/50 border border-border rounded-lg px-3.5 py-2.5 text-sm transition-[border-color,background-color] focus:border-foreground focus:bg-transparent placeholder:text-muted-foreground/40"
+                  className="w-full bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-[border-color,background-color,box-shadow] focus:border-border-hover focus:bg-transparent focus:ring-4 focus:ring-foreground/[0.06] placeholder:text-muted-foreground/40"
                 />
               </div>
 
               <div>
                 <label htmlFor="contact-message" className="block text-xs font-mono text-muted-foreground mb-2 uppercase tracking-wider">
                   {t('message')}
-                  <span className="ml-1 text-red-500" aria-hidden="true">*</span>
                 </label>
                 <textarea
                   id="contact-message"
@@ -356,8 +362,10 @@ export default function ContactSection() {
                   maxLength={5000}
                   placeholder={t('messagePlaceholder')}
                   autoComplete="off"
-                  className="w-full bg-muted/50 border border-border rounded-lg px-3.5 py-2.5 text-sm transition-[border-color,background-color] focus:border-foreground focus:bg-transparent resize-none placeholder:text-muted-foreground/40"
+                  className="w-full bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-[border-color,background-color,box-shadow] focus:border-border-hover focus:bg-transparent focus:ring-4 focus:ring-foreground/[0.06] resize-none placeholder:text-muted-foreground/40"
+                  onChange={(event) => setMessageLength(event.target.value.length)}
                 />
+                <p className="mt-1.5 text-right text-[11px] font-mono tabular-nums text-muted-foreground/70">{messageLength} / 5000</p>
               </div>
 
               {turnstileSiteKey && shouldLoadTurnstile ? (
