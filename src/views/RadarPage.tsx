@@ -30,7 +30,11 @@ export default function RadarPage() {
           direction="backward"
           className="back-link"
           onClick={() => {
-            writeSessionValue(navigationStateKeys.returnToProjects, '1');
+            // Only when the reader came from the home page (it saved a scroll
+            // position). Opened from a direct link, home starts at the top.
+            if (readSessionValue(navigationStateKeys.homeScrollY) !== null) {
+              writeSessionValue(navigationStateKeys.returnToProjects, '1');
+            }
           }}
         >
           {backLabel ?? serversT('backHome')}
