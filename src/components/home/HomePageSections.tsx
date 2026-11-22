@@ -913,7 +913,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           </ScrollReveal>
 
           <ScrollReveal delay={0.2}>
-            <StaggerContainer className="grid grid-cols-2 gap-2" staggerDelay={0.04}>
+            <StaggerContainer className="grid grid-cols-2 auto-rows-fr gap-2" staggerDelay={0.04}>
               {stats.map(({ id, value, suffix, label, href, onActivate, badge }, idx) => (
                 <StaggerItem key={id} className="h-full">
                   <AboutStatCard statId={id} value={value} suffix={suffix} label={label} href={href} onActivate={onActivate} badge={badge} durationMs={900 + idx * 80} className="h-full py-4" />
