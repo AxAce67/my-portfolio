@@ -52,6 +52,8 @@ async function waitForCardImage(card: HTMLElement | null) {
   await waitForNextFrame();
 }
 
+let homeMountedInThisDocument = false;
+
 export function useHomeNavigationRestoration(returningProjectId: string | null, dataReady: boolean) {
   const scrollRestoredRef = useRef(false);
 
@@ -125,7 +127,14 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
 
   useEffect(() => {
     const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    const isReload = navigationEntry?.type === 'reload';
+    // The navigation entry describes how the *document* was loaded, so after a
+    // reload it keeps saying 'reload' for every later in-app visit to home.
+    // Only the first home mount of that document is the actual reload.
+    const isReload = navigationEntry?.type === 'reload' && !homeMountedInThisDocument;
+    // set on the next task so React's dev double-run of this effect sees the same answer
+    window.setTimeout(() => {
+      homeMountedInThisDocument = true;
+    }, 0);
     const shouldRestoreProjects = readSessionValue(navigationStateKeys.returnToProjects) === '1';
 
     let hash = window.location.hash?.replace('#', '') || '';
