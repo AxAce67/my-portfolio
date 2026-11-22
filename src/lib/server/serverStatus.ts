@@ -255,6 +255,7 @@ export async function getServerStatusSnapshot(): Promise<ServerStatusSnapshot> {
   if ('error' in tailscaleValue) console.error('[serverStatus] Tailscale:', tailscaleValue.error);
   if (tailscaleResult.status === 'rejected') console.error('[serverStatus] Tailscale request failed:', tailscaleResult.reason);
   if ('error' in beszelValue) console.error('[serverStatus] Beszel:', beszelValue.error);
+  if (beszelResult.status === 'rejected') console.error('[serverStatus] Beszel request failed:', beszelResult.reason);
 
   return {
     devices: tailscaleDevices,
