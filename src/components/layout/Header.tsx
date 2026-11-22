@@ -34,7 +34,8 @@ export function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('');
     const [scrolled, setScrolled] = useState(false);
-    const shouldShowSolidHeader = scrolled || !isHomePage;
+    // Every page starts with the flat header and turns into the floating pill once scrolled.
+    const shouldShowSolidHeader = scrolled;
 
     useEffect(() => {
         setIsMenuOpen(false);

@@ -27,11 +27,11 @@ export type SelfHostedServer = {
 export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'phoenix';
 
 // City centres, not the machines' real addresses (the home ones are just "Tokyo").
-export const serverCities: Record<ServerCity, { name: string; lat: number; lon: number }> = {
-  tokyo: { name: 'Tokyo', lat: 35.68, lon: 139.69 },
-  osaka: { name: 'Osaka', lat: 34.69, lon: 135.5 },
-  singapore: { name: 'Singapore', lat: 1.35, lon: 103.82 },
-  phoenix: { name: 'Phoenix', lat: 33.45, lon: -112.07 },
+export const serverCities: Record<ServerCity, { name: string; flag: string; lat: number; lon: number }> = {
+  tokyo: { name: 'Tokyo', flag: '🇯🇵', lat: 35.68, lon: 139.69 },
+  osaka: { name: 'Osaka', flag: '🇯🇵', lat: 34.69, lon: 135.5 },
+  singapore: { name: 'Singapore', flag: '🇸🇬', lat: 1.35, lon: 103.82 },
+  phoenix: { name: 'Phoenix', flag: '🇺🇸', lat: 33.45, lon: -112.07 },
 };
 
 // `status` below is the fallback shown if /api/server-status is

@@ -5,7 +5,7 @@ import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
 import { getLocaleMeta } from '@/i18n/routing';
 import { TiltCard } from '@/components/ui/TiltCard';
-import { selfHostedServers, type ServerStatus } from '@/lib/selfHostedServers';
+import { selfHostedServers, serverCities, type ServerStatus } from '@/lib/selfHostedServers';
 import { RefreshCw } from 'lucide-react';
 import { navigationStateKeys, readSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { TransitionLink } from '@/components/ui/TransitionLink';
@@ -297,7 +297,12 @@ export default function ServersPage() {
                   {statusLabel(status)}
                 </span>
               </div>
-              <p className="text-base font-semibold tracking-tight">{server.name}</p>
+              <p className="flex items-center gap-2 text-base font-semibold tracking-tight">
+                <span aria-hidden="true" title={serverCities[server.city].name} className="text-[15px] leading-none">
+                  {serverCities[server.city].flag}
+                </span>
+                {server.name}
+              </p>
               <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">{server.description}</p>
 
               {(hasSystemDetails || hasMetricDetails) && (
