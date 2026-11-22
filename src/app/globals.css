@@ -679,8 +679,9 @@
   top: 50%;
   left: 0;
   right: 0;
-  height: 3px;
-  background: var(--border);
+  height: 1px;
+  /* the stages still to come: a faint dotted line */
+  background: repeating-linear-gradient(to right, var(--border-hover) 0 3px, transparent 3px 7px);
   transform: translateY(-50%);
   z-index: 1;
 }
@@ -690,8 +691,9 @@
   position: absolute;
   top: 50%;
   left: 0;
-  height: 3px;
-  background: var(--foreground);
+  height: 2px;
+  /* mixed with the card colour (not transparent) so the dotted line below never shows through */
+  background: color-mix(in oklab, var(--foreground) 55%, var(--card));
   transform: translateY(-50%);
   z-index: 2;
 }
@@ -744,8 +746,8 @@
 @utility gantt-check {
   position: relative;
   z-index: 3;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--foreground);
   color: var(--background);

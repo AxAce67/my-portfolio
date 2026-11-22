@@ -1472,8 +1472,10 @@ function ActiveProjectsSection({
                         />
                         <div className="relative flex justify-between">
                           {stages.map((stage, i) => {
-                            const isCompleted = i < currentStage;
-                            const isCurrent = i === currentStage;
+                            // a project at the last stage is finished: every step, the last one too, is a check
+                            const isDone = currentStage === stages.length - 1;
+                            const isCompleted = i < currentStage || (isDone && i === currentStage);
+                            const isCurrent = !isDone && i === currentStage;
                             return (
                               <div key={stage} className="flex flex-col items-center" style={{ width: `${100 / stages.length}%` }}>
                                 <div
@@ -1565,14 +1567,15 @@ function ActiveProjectsSection({
                       <div key={i} className="gantt-stage-cell">
                         {isCurrentArrow && (
                           <motion.div
-                            className="gantt-arrow"
+                            className="relative z-[3] flex size-[18px] items-center justify-center"
                             initial={{ opacity: 0, scale: 0.5 }}
                             animate={isGanttInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
                             transition={{ duration: 0.3, delay: animationDelay + 1.2 }}
+                            aria-label={stages[i]}
                           >
-                            <svg width="10" height="14" viewBox="0 0 10 14" fill="none">
-                              <path d="M0 0L10 7L0 14Z" fill="currentColor" />
-                            </svg>
+                            {/* the stage it is in now: a solid dot with a slow pulse */}
+                            <span className="absolute inset-0 rounded-full bg-foreground/25 motion-safe:animate-ping [animation-duration:2s]" />
+                            <span className="relative size-2.5 rounded-full bg-foreground ring-4 ring-card" />
                           </motion.div>
                         )}
 
