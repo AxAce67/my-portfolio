@@ -121,23 +121,42 @@
 }
 
 @utility site-header-bar {
+  /* At the top of the page the header is flat and wide; once the page is
+     scrolled (.is-scrolled on the header) it shrinks into a floating pill.
+     The blur comes from a class on the element (this CSS pipeline drops
+     backdrop-filter in here). */
   pointer-events: auto;
-  /* the blur is the backdrop-blur class on the element: this CSS pipeline drops backdrop-filter here */
-  background: rgb(var(--background-rgb) / 0.72);
-  border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  max-width: 64rem;
+  margin-top: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   transition:
+    max-width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 420ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 280ms ease,
-    box-shadow 280ms ease,
-    border-color 280ms ease;
+    border-color 280ms ease,
+    box-shadow 280ms ease;
 
   .is-scrolled & {
+    max-width: 56rem;
+    margin-top: 0.75rem;
+    border-color: var(--border);
+    border-radius: 9999px;
     background: rgb(var(--background-rgb) / 0.85);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -14px rgba(0, 0, 0, 0.28);
   }
 
   @media (hover: none) and (pointer: coarse) {
-    background: rgb(var(--background-rgb) / 0.94);
+    .is-scrolled & {
+      background: rgb(var(--background-rgb) / 0.94);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 

@@ -178,10 +178,10 @@ export function Header() {
     return (
         <>
             <header
-                className={`site-header fixed left-0 right-0 z-50 px-3 pt-3 sm:pt-4 ${shouldShowSolidHeader ? 'is-scrolled' : ''}`}
+                className={`site-header fixed left-0 right-0 z-50 px-3 ${shouldShowSolidHeader ? 'is-scrolled' : ''}`}
             >
-                <nav className="site-header-bar mx-auto max-w-4xl rounded-full backdrop-blur-xl backdrop-saturate-150">
-                    <div className="flex h-12 items-center justify-between pl-4 pr-1.5 sm:h-[52px] sm:pl-5 sm:pr-2">
+                <nav className={`site-header-bar mx-auto ${shouldShowSolidHeader ? 'backdrop-blur-xl backdrop-saturate-150' : ''}`}>
+                    <div className="flex h-14 items-center justify-between pl-4 pr-1.5 sm:pl-5 sm:pr-2">
                         {/* Logo */}
                         <button
                             onClick={() => {
