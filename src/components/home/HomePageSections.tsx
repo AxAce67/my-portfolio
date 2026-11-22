@@ -781,7 +781,8 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
       id: 'technologies',
       value: techStackCount,
       label: t('statsTechnologies'),
-      onActivate: () => document.getElementById('tech-stack')?.scrollIntoView({ behavior: 'smooth' }),
+      // same target as the header's TECH STACK link: the top of the section, heading included
+      onActivate: () => document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' }),
     },
     { id: 'years', value: 2, suffix: '+', label: t('statsYears') },
     {
