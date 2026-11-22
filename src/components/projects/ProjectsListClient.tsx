@@ -9,9 +9,8 @@ import { Link, useRouter } from '@/i18n/routing';
 import { useRouter as useTransitionRouter } from '@/i18n/routing';
 import { StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
 import { canUseSharedElementTransitions, isPlainLeftClick, runRouteTransition, runViewTransition, shouldUseMobileRouteTransitions } from '@/lib/viewTransitions';
-import { areSameCalendarDate, formatLocaleDate } from '@/lib/dates';
 import { navigationStateKeys, readSessionNumber, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
-import { ProjectBadges, TagChip } from '@/components/projects/ProjectBadges';
+import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import type { ProjectKind } from '@/lib/content/publicContent';
 
 const PAGE_SIZE = 12;
@@ -38,6 +37,7 @@ type Props = {
 export default function ProjectsListClient({ projects }: Props) {
   const t = useTranslations('ProjectList');
   const tKind = useTranslations('ProjectKind');
+  const statusT = useTranslations('ProjectStatus');
   const locale = useLocale();
   const router = useRouter();
   const transitionRouter = useTransitionRouter();
@@ -120,7 +120,7 @@ export default function ProjectsListClient({ projects }: Props) {
   });
 
   return (
-    <section className="max-w-5xl mx-auto px-6 lg:px-8 py-16 sm:py-20">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
       <div className="mb-8">
         <Link
           href={backHref}
@@ -206,18 +206,17 @@ export default function ProjectsListClient({ projects }: Props) {
 
       <StaggerContainer
         key={`${keyword}-${kindFilter}-${tagFilter}-${normalizedPage}`}
-        className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-4"
+        className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
         staggerDelay={0.08}
         forceVisible={forceCardVisible}
       >
         {currentItems.map((project) => {
-          const showUpdatedAt = !!project.updatedAt && !areSameCalendarDate(project.createdAt, project.updatedAt);
           return (
             <StaggerItem key={project.id}>
               <Link
                 href={`/projects/${project.id}`}
                 prefetch
-                className="block project-card group"
+                className="block project-card group h-full p-2.5 sm:p-3 rounded-[1.25rem]!"
                 onClick={(e) => {
                   if (!isPlainLeftClick(e)) {
                     return;
@@ -241,15 +240,16 @@ export default function ProjectsListClient({ projects }: Props) {
                   }
                 }}
               >
-                <div className="flex flex-col sm:flex-row sm:h-44 sm:overflow-hidden">
-                  <div className="aspect-video w-full sm:aspect-auto sm:w-[313px] sm:min-w-[313px] bg-muted overflow-hidden rounded-t-xl sm:rounded-l-xl sm:rounded-tr-none shrink-0 relative">
+                {/* same card as the home grid: framed 16:9 picture, title, two lines, status */}
+                <div className="flex h-full flex-col">
+                  <div className="relative aspect-video overflow-hidden rounded-xl bg-muted">
                     {project.thumbnailUrl ? (
                       <Image
                         src={project.thumbnailUrl}
                         alt={`${project.title} thumbnail`}
                         fill
-                        sizes="(max-width: 640px) 50vw, 313px"
-                        className="absolute inset-0 object-cover rounded-t-xl sm:rounded-l-xl sm:rounded-tr-none"
+                        sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="absolute inset-0 rounded-xl object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                         loading="lazy"
                         style={{ viewTransitionName: `proj-${project.id}`, viewTransitionClass: 'project-media' }}
                       />
@@ -258,32 +258,22 @@ export default function ProjectsListClient({ projects }: Props) {
                         <Box className="w-10 h-10 text-muted-foreground/30" strokeWidth={1} />
                       </div>
                     )}
+                    <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-foreground/8" />
                   </div>
-                  <div className="p-2.5 sm:p-4 flex-1 flex flex-col sm:justify-center overflow-hidden">
-                    <h2 className="text-sm sm:text-xl font-semibold tracking-tight mb-1 sm:mb-2 line-clamp-2">{project.title}</h2>
-                    <div className="hidden sm:flex mb-2 flex-wrap gap-3">
-                      <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
-                        {t('createdAt')}: {formatLocaleDate(project.createdAt, locale)}
-                      </p>
-                      {showUpdatedAt && (
-                        <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wide">
-                          {t('updatedAt')}: {formatLocaleDate(project.updatedAt, locale)}
-                        </p>
+                  <div className="flex min-w-0 flex-1 flex-col px-1.5 pb-2 pt-4 sm:px-2">
+                    <h2 className="mb-1.5 truncate text-[15px] font-semibold leading-snug tracking-tight sm:text-base">{project.title}</h2>
+                    <p className="mb-4 line-clamp-2 min-h-[3.25em] text-[13px] leading-relaxed text-muted-foreground">{project.description}</p>
+                    <div className="mt-auto flex items-center gap-2 text-[12px] text-muted-foreground">
+                      {isProjectStatus(project.status) && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className={`size-1.5 rounded-full ${PROJECT_STATUS_DOT_CLASS[project.status]}`} />
+                          {statusT(project.status)}
+                        </span>
                       )}
-                    </div>
-                    <p className="hidden sm:block text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2">{project.description}</p>
-                    <div className="flex flex-wrap gap-1 sm:gap-2">
-                      <ProjectBadges kind={project.kind} status={project.status} />
-                      {project.tags.slice(0, 2).map((tag) => (
-                        <TagChip
-                          key={tag}
-                          tag={tag}
-                          onSelect={(selected) => {
-                            setTagFilter(selected);
-                            setPage(1);
-                          }}
-                        />
-                      ))}
+                      {isProjectStatus(project.status) && project.createdAt && <span className="text-muted-foreground/50">·</span>}
+                      {project.createdAt && (
+                        <span className="font-mono tabular-nums">{project.createdAt.slice(0, 7).replace('-', '.')}</span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -292,7 +282,7 @@ export default function ProjectsListClient({ projects }: Props) {
           );
         })}
         {filtered.length === 0 && (
-          <p className="col-span-1 min-[420px]:col-span-2 sm:col-span-1 text-sm text-muted-foreground">
+          <p className="col-span-full text-sm text-muted-foreground">
             {keyword.trim() || tagFilter || kindFilter !== 'all' ? t('noResults') : t('empty')}
           </p>
         )}
