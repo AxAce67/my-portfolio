@@ -676,6 +676,14 @@ function InterestSlides() {
     return () => window.clearInterval(id);
   }, [paused, reduceMotion, count]);
 
+  // Load only the photo on screen and the next one; once a photo has been
+  // shown it stays mounted so going back still cross-fades.
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1 % count]));
+  const next = (index + 1) % count;
+  if (!loaded.has(index) || !loaded.has(next)) {
+    setLoaded(new Set([...loaded, index, next]));
+  }
+
   const item = interests[index];
   const Icon = item.icon;
   const body = (
@@ -706,13 +714,12 @@ function InterestSlides() {
       <div className="relative isolate min-h-40 md:min-h-32 flex-1 overflow-hidden rounded-xl border border-border bg-neutral-900 p-5">
         {/* every photo stays mounted and only the current one is visible, so
             switching is a cross-fade without waiting for a download */}
-        {interests.map((it, i) => (
+        {interests.map((it, i) => loaded.has(i) && (
           <img
             key={it.id}
             src={it.photo}
             alt=""
             aria-hidden="true"
-            loading="lazy"
             decoding="async"
             className={`absolute inset-0 -z-20 size-full object-cover saturate-[0.7] transition-[opacity,transform] duration-700 ease-out ${
               i === index ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
