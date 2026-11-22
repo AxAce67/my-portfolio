@@ -467,7 +467,8 @@
     "brandDescription": "Les noms de services, logos, icônes et marques de tiers utilisés sur ce site restent la propriété de leurs détenteurs respectifs. Ils sont utilisés uniquement à des fins d'identification et de référence, et restent soumis aux directives et conditions d'utilisation applicables à chaque marque.",
     "thirdPartyTitle": "Bibliothèques tierces",
     "thirdPartyDescription": "Ce site utilise les bibliothèques et frameworks open source suivants. Chaque bibliothèque est régie par sa propre licence, et les détails peuvent être consultés dans les dépôts correspondants. Les droits d'auteur de ces bibliothèques appartiennent à leurs développeurs ou organisations respectifs.",
-    "backHome": "Retour à l'accueil"
+    "backHome": "Retour à l'accueil",
+    "back": "Retour"
   },
   "Terms": {
     "title": "Conditions d'utilisation",
@@ -490,7 +491,8 @@
     "changesDescription": "L'exploitant peut réviser les présentes Conditions sans préavis lorsque cela est jugé nécessaire. Les Conditions révisées entrent en vigueur dès leur publication sur le Site. Bien que l'exploitant s'efforce d'annoncer les changements importants sur le Site, il appartient aux utilisateurs de consulter régulièrement les présentes Conditions. L'utilisation continue du Site après une révision vaut acceptation des Conditions modifiées.",
     "contactTitle": "Contact",
     "contactDescription": "Pour toute question ou remarque concernant les présentes Conditions, ou pour toute demande relative à la licence du contenu, veuillez utiliser le formulaire de contact du Site. Selon la nature de la demande, un certain délai de réponse peut être nécessaire.",
-    "backHome": "Retour à l'accueil"
+    "backHome": "Retour à l'accueil",
+    "back": "Retour"
   },
   "Servers": {
     "backHome": "← Retour à l'accueil",

@@ -15,6 +15,7 @@ export function TransitionLink({
     onFocus,
     onMouseEnter,
     replace,
+    scroll,
     direction = 'forward',
     variant = 'default',
     target,
@@ -47,7 +48,7 @@ export function TransitionLink({
                 router.replace(href);
                 return;
             }
-            router.push(href);
+            router.push(href, scroll === false ? { scroll: false } : undefined);
         }, { direction, variant });
     };
 
@@ -68,6 +69,7 @@ export function TransitionLink({
             onMouseEnter={handleMouseEnter}
             onFocus={handleFocus}
             replace={replace}
+            scroll={scroll}
             target={target}
             {...props}
         />

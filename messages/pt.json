@@ -467,7 +467,8 @@
     "brandDescription": "Os nomes de serviços, logotipos, ícones e marcas de terceiros usados neste site continuam sendo propriedade de seus respectivos titulares. Eles são usados apenas para identificação e referência e permanecem sujeitos às diretrizes e condições de uso aplicáveis de cada marca.",
     "thirdPartyTitle": "Bibliotecas de terceiros",
     "thirdPartyDescription": "Este site utiliza as seguintes bibliotecas e frameworks de código aberto. Cada biblioteca é regida por sua própria licença, e os detalhes podem ser encontrados nos respectivos repositórios. Os direitos autorais dessas bibliotecas pertencem a seus desenvolvedores ou organizações.",
-    "backHome": "Voltar ao início"
+    "backHome": "Voltar ao início",
+    "back": "Voltar"
   },
   "Terms": {
     "title": "Termos de uso",
@@ -490,7 +491,8 @@
     "changesDescription": "O operador pode revisar estes Termos sem aviso prévio quando considerar necessário. Os Termos revisados entram em vigor quando publicados no Site. Embora se procure informar no Site sobre alterações importantes, os usuários são responsáveis por revisar periodicamente estes Termos. O uso continuado do Site após uma revisão constitui aceitação dos Termos atualizados.",
     "contactTitle": "Contato",
     "contactDescription": "Para perguntas ou comentários sobre estes Termos, ou consultas sobre licenciamento de conteúdo, use o formulário de contato do Site. Dependendo da natureza da solicitação, a resposta pode levar algum tempo.",
-    "backHome": "Voltar ao início"
+    "backHome": "Voltar ao início",
+    "back": "Voltar"
   },
   "Servers": {
     "backHome": "← Voltar para o início",

@@ -1,5 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { navigationStateKeys, readSessionValue } from '@/lib/navigationState';
+
 import { useTranslations } from '@/hooks/useTranslations';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 
@@ -24,6 +27,12 @@ const libraries = [
 
 export default function LicensePage() {
   const t = useTranslations('License');
+  // Opened from the home page footer (it saved the scroll position): go back
+  // to that place instead of the top. Read after mount to match the server HTML.
+  const [cameFromHome, setCameFromHome] = useState(false);
+  useEffect(() => {
+    setCameFromHome(readSessionValue(navigationStateKeys.homeScrollY) !== null);
+  }, []);
   const sections = [
     ['contentTitle', 'contentDescription'],
     ['brandTitle', 'brandDescription'],
@@ -33,8 +42,8 @@ export default function LicensePage() {
   return (
     <div className="legal-page">
       <div className="legal-document">
-        <TransitionLink href="/" direction="backward" variant="document" className="legal-doc-back">
-          ← {t('backHome')}
+        <TransitionLink href="/" direction="backward" variant="document" className="legal-doc-back" scroll={cameFromHome ? false : undefined}>
+          ← {cameFromHome ? t('back') : t('backHome')}
         </TransitionLink>
 
         <header className="legal-doc-header">

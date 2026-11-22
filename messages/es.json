@@ -467,7 +467,8 @@
     "brandDescription": "Los nombres de servicios, logotipos, iconos y marcas registradas de terceros utilizados en este sitio siguen siendo propiedad de sus respectivos titulares. Se usan únicamente con fines de identificación y referencia, y continúan sujetos a las directrices y condiciones aplicables de cada marca.",
     "thirdPartyTitle": "Librerías de terceros",
     "thirdPartyDescription": "Este sitio utiliza las siguientes librerías y frameworks de código abierto. Cada una se rige por su propia licencia, y los detalles pueden consultarse en sus respectivos repositorios. Los derechos de autor pertenecen a sus desarrolladores u organizaciones correspondientes.",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "back": "Volver"
   },
   "Terms": {
     "title": "Términos de uso",
@@ -490,7 +491,8 @@
     "changesDescription": "El operador puede revisar estos Términos sin previo aviso cuando lo considere necesario. Los Términos revisados entran en vigor al publicarse en el Sitio. Aunque se procurará avisar en el Sitio de los cambios importantes, los usuarios son responsables de revisar periódicamente estos Términos. El uso continuado del Sitio después de cualquier cambio constituye la aceptación de los Términos revisados.",
     "contactTitle": "Contacto",
     "contactDescription": "Para preguntas o comentarios sobre estos Términos, o consultas sobre licencias de contenido, utiliza el formulario de contacto del Sitio. Dependiendo del tipo de consulta, la respuesta puede tardar un tiempo.",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "back": "Volver"
   },
   "Servers": {
     "backHome": "← Volver al inicio",
