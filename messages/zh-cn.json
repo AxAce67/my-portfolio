@@ -532,7 +532,8 @@
     "empty": "如希望交换链接，欢迎通过 X、Discord 或联系表单与我联系！",
     "visitSite": "访问网站",
     "discordCopied": "已复制 Discord 用户名",
-    "ctaContact": "前往联系"
+    "ctaContact": "前往联系",
+    "siteInfo": "用于链接的信息"
   },
   "Seo": {
     "homeDescription": "独立开发者 Aki 的作品集，介绍我做的网站、Discord 机器人和自己运维的服务器。"

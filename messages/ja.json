@@ -532,7 +532,8 @@
     "empty": "掲載をご希望の方は、X・Discord・お問い合わせフォームから気軽にご連絡ください！",
     "visitSite": "サイトを見る",
     "discordCopied": "Discordユーザー名をコピーしました",
-    "ctaContact": "お問い合わせへ"
+    "ctaContact": "お問い合わせへ",
+    "siteInfo": "掲載用の情報"
   },
   "Seo": {
     "homeDescription": "個人開発者 Aki のポートフォリオ。作った Web サイトや Discord Bot、運用しているサーバーを紹介しています。"

@@ -532,7 +532,8 @@
     "empty": "Vous souhaitez échanger des liens ? Contactez-moi via X, Discord ou le formulaire.",
     "visitSite": "Visiter le site",
     "discordCopied": "Nom d'utilisateur Discord copié",
-    "ctaContact": "Aller au contact"
+    "ctaContact": "Aller au contact",
+    "siteInfo": "Pour votre lien"
   },
   "Seo": {
     "homeDescription": "Portfolio d'Aki, développeur indépendant : sites web, bots Discord et les serveurs que je gère."

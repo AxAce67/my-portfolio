@@ -1637,6 +1637,7 @@ function ActiveProjectsSection({
 
 function MutualLinksSection({ links }: { links: MutualLink[] }) {
   const t = useTranslations('MutualLinks');
+  const contactT = useTranslations('Contact');
 
   return (
     <section id="links" className="py-10 sm:py-12 lg:py-16">
@@ -1654,14 +1655,14 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block h-full overflow-hidden rounded-xl border border-border bg-card/65 transition-[border-color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-border-hover hover:bg-card"
+                  className="project-card group block h-full p-2.5 sm:p-3 rounded-[1.25rem]!"
                 >
-                  <div className="relative aspect-3/1 w-full overflow-hidden border-b border-border bg-muted">
+                  <div className="relative aspect-3/1 w-full overflow-hidden rounded-xl bg-muted">
                     {link.banner_url ? (
                       <img
                         src={link.banner_url}
                         alt=""
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                         loading="lazy"
                       />
                     ) : (
@@ -1669,8 +1670,9 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
                         {link.name}
                       </div>
                     )}
+                    <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-foreground/8" />
                   </div>
-                  <div className="flex min-h-[64px] items-start gap-3 p-3.5">
+                  <div className="flex min-h-[64px] items-start gap-3 px-1.5 pb-1 pt-4 sm:px-2">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold tracking-tight">{link.name}</p>
                       {link.description ? (
@@ -1690,25 +1692,46 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
         ) : null}
 
         <ScrollReveal delay={links.length > 0 ? 0.22 : 0.15}>
-          <div className={`bento-card bento-card--static p-4 sm:p-5 ${links.length > 0 ? 'mt-5' : ''}`}>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="max-w-md">
-                <p className="text-sm font-semibold">{t('ctaTitle')}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('empty')}</p>
+          {/* an open slot: invites a swap and hands over this site's details */}
+          <div className={`rounded-[1.25rem] border border-dashed border-border-hover/70 p-5 sm:p-6 ${links.length > 0 ? 'mt-5' : ''}`}>
+            <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-center md:gap-10">
+              <div>
+                <p className="text-[15px] font-semibold tracking-tight">{t('ctaTitle')}</p>
+                <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">{t('empty')}</p>
+                {/* The contact options themselves live in the Contact section
+                    right below; repeating them here doubled the same buttons. */}
+                <a
+                  href="#contact"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="btn-outline mt-4 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs"
+                >
+                  {t('ctaContact')}
+                  <ArrowUpRight className="h-3.5 w-3.5 rotate-90" strokeWidth={1.7} />
+                </a>
               </div>
-              {/* The contact options themselves live in the Contact section
-                  right below; repeating them here doubled the same buttons. */}
-              <a
-                href="#contact"
-                onClick={(event) => {
-                  event.preventDefault();
-                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="btn-outline inline-flex shrink-0 items-center justify-center gap-1.5 px-4 py-2 text-xs"
-              >
-                {t('ctaContact')}
-                <ArrowUpRight className="h-3.5 w-3.5 rotate-90" strokeWidth={1.7} />
-              </a>
+              <div className="rounded-xl border border-border bg-card p-4">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80">{t('siteInfo')}</p>
+                <dl className="mt-3 space-y-2 text-[13px]">
+                  {([['Name', 'Aki'], ['URL', 'https://aki.sh']] as const).map(([label, value]) => (
+                    <div key={label} className="flex items-center gap-3">
+                      <dt className="w-10 shrink-0 font-mono text-[11px] text-muted-foreground">{label}</dt>
+                      <dd className="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() => void navigator.clipboard.writeText(value).then(() => toast.success(contactT('copied', { value })))}
+                          className="group/copy flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 font-mono text-[12px] transition-colors hover:border-border-hover"
+                        >
+                          <span className="truncate">{value}</span>
+                          <Copy aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover/copy:text-foreground" />
+                        </button>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
           </div>
         </ScrollReveal>
