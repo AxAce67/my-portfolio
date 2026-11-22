@@ -27,6 +27,8 @@ type BeszelAuthResponse = {
 type BeszelSystem = {
   id: string;
   name: string;
+  /** 'up' | 'down' | 'paused' | 'pending' */
+  status?: string;
   info?: {
     t?: number;
     cpu?: number;
@@ -50,6 +52,8 @@ type BeszelStatsRecord = {
 };
 
 type ServerMetrics = {
+  /** Beszel's own view of the system: 'up' | 'down' | 'paused' | 'pending' */
+  status: string | null;
   id: string;
   name: string;
   cpuPercent: number | null;
@@ -223,6 +227,7 @@ async function getBeszelServerMetrics(): Promise<{ metrics: ServerMetrics[] } | 
     return {
       id: system.id,
       name: system.name,
+      status: system.status ?? null,
       cpuPercent: asNumber(stats?.cpu ?? system.info?.cpu),
       // Beszel's stats.s is total swap space in GB, not a CPU count.
       // Thread count lives in the system snapshot (info.t); the

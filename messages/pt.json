@@ -19,7 +19,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "Sou {grade} e moro em Tóquio. Crio sites e bots de Discord e mantenho meus próprios servidores.",
     "profileParagraph2": "Comecei a programar no 6º ano, quando conheci o ChatGPT. Perguntando à IA sempre que travava, fui conseguindo criar cada vez mais coisas.",
-    "profileParagraph3": "Gosto de mexer com servidores e redes, e hoje mantenho seis servidores entre VPS e máquinas em casa. Também tenho meu próprio AS na dn42, ofereço um servidor de horário público que qualquer pessoa pode usar e recebo a posição de aviões com uma antena em casa.",
+    "profileParagraph3": "Gosto de mexer com servidores e redes, e hoje mantenho sete servidores entre VPS e máquinas em casa. Também tenho meu próprio AS na dn42, ofereço um servidor de horário público que qualquer pessoa pode usar e recebo a posição de aviões com uma antena em casa.",
     "profileParagraph4": "Quando crio algo, começo com uma versão pequena que funcione e vou melhorando enquanto uso.",
     "statsProjects": "Projetos publicados",
     "statsTechnologies": "Tecnologias usadas",
@@ -71,7 +71,7 @@
       },
       "servers": {
         "title": "Servidores e redes",
-        "body": "Seis servidores próprios e meu próprio AS na dn42",
+        "body": "Sete servidores próprios e meu próprio AS na dn42",
         "short": "Servidores"
       },
       "ai": {

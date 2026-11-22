@@ -9,6 +9,7 @@ import type { SelfHostedServer } from '@/lib/selfHostedServers';
 export type LiveServerDevice = { name: string; online: boolean };
 export type LiveServerMetrics = {
   name: string;
+  status?: string | null;
   cpuPercent: number | null;
   memoryPercent: number | null;
   diskPercent: number | null;

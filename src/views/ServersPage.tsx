@@ -34,6 +34,8 @@ type LiveDevice = {
 
 type LiveMetrics = {
   name: string;
+  /** Beszel: 'up' | 'down' | 'paused' | 'pending' */
+  status?: string | null;
   cpuPercent: number | null;
   cpuThreads: number | null;
   memoryUsedGb: number | null;
@@ -170,9 +172,17 @@ export default function ServersPage() {
     return liveMetrics.find((metrics) => shortName(metrics.name) === target) ?? null;
   };
 
-  const resolveStatus = (server: (typeof selfHostedServers)[number], live: LiveDevice | null): ServerStatus => {
-    if (!live) return server.status;
-    return live.online ? 'online' : 'offline';
+  const resolveStatus = (
+    server: (typeof selfHostedServers)[number],
+    live: LiveDevice | null,
+    metrics: ReturnType<typeof findLiveMetrics>,
+  ): ServerStatus => {
+    if (live) return live.online ? 'online' : 'offline';
+    // servers outside the tailnet: Beszel knows whether they are up
+    if (metrics?.status === 'up') return 'online';
+    if (metrics?.status === 'down') return 'offline';
+    if (metrics?.status === 'paused') return 'maintenance';
+    return server.status;
   };
 
   const statusLabel = (status: ServerStatus) => {
@@ -262,7 +272,7 @@ export default function ServersPage() {
         {selfHostedServers.map((server) => {
           const live = findLiveDevice(server);
           const metrics = findLiveMetrics(server);
-          const status = resolveStatus(server, live);
+          const status = resolveStatus(server, live, metrics);
           const os = live?.os ? OS_LABEL[live.os] ?? live.os : null;
           const cpuMetric = metrics?.cpuPercent === null || metrics?.cpuPercent === undefined
             ? null

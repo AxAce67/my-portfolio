@@ -63,15 +63,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     beszelName: 'jp-server-2',
   },
   {
-    id: 'us-server',
-    name: 'US Server',
-    description: '米国リージョンで運用しているサーバー。',
-    category: 'infra',
-    status: 'online',
-    tailscaleHostname: 'us-server',
-    beszelName: 'us-server',
-  },
-  {
     id: 'sg-server',
     name: 'SG Server',
     description: 'シンガポールリージョンで運用しているサーバー。',
@@ -79,5 +70,23 @@ export const selfHostedServers: SelfHostedServer[] = [
     status: 'online',
     tailscaleHostname: 'sg-server',
     beszelName: 'sg-server',
+  },
+  {
+    id: 'sg-server-2',
+    name: 'SG Server 2',
+    description: 'シンガポールリージョンで運用している2台目のサーバー。',
+    category: 'infra',
+    status: 'online',
+    // not on the tailnet: only Beszel knows this one (status above is the fallback)
+    beszelName: 'sg-server-altare',
+  },
+  {
+    id: 'us-server',
+    name: 'US Server',
+    description: '米国リージョンで運用しているサーバー。',
+    category: 'infra',
+    status: 'online',
+    tailscaleHostname: 'us-server',
+    beszelName: 'us-server',
   },
 ];
