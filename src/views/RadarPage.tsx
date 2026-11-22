@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useTranslations } from '@/hooks/useTranslations';
-import { Link } from '@/i18n/routing';
 import { navigationStateKeys, readSessionValue, writeSessionValue } from '@/lib/navigationState';
+import { TransitionLink } from '@/components/ui/TransitionLink';
 
 const RADAR_URL = 'https://tar1090.aki.sh/tar1090/';
 
@@ -22,15 +22,16 @@ export default function RadarPage() {
   return (
     <section className="max-w-5xl mx-auto px-6 lg:px-8 py-16 sm:py-20">
       <div className="mb-3 sm:mb-4">
-        <Link
+        <TransitionLink
           href="/"
+          direction="backward"
           className="text-xs font-mono text-muted-foreground transition-colors hover:text-foreground"
           onClick={() => {
             writeSessionValue(navigationStateKeys.returnToProjects, '1');
           }}
         >
           {backLabel ?? serversT('backHome')}
-        </Link>
+        </TransitionLink>
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>

@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
-import { Link, getLocaleMeta } from '@/i18n/routing';
+import { getLocaleMeta } from '@/i18n/routing';
 import { TiltCard } from '@/components/ui/TiltCard';
 import { selfHostedServers, type ServerStatus } from '@/lib/selfHostedServers';
 import { RefreshCw } from 'lucide-react';
 import { navigationStateKeys, readSessionValue, writeSessionValue } from '@/lib/navigationState';
+import { TransitionLink } from '@/components/ui/TransitionLink';
 
 const STATUS_DOT_CLASS: Record<ServerStatus, string> = {
   online: 'bg-emerald-500',
@@ -229,15 +230,16 @@ export default function ServersPage() {
   return (
     <section className="max-w-5xl mx-auto px-6 lg:px-8 py-16 sm:py-20">
       <div className="mb-6 sm:mb-8">
-        <Link
+        <TransitionLink
           href="/"
+          direction="backward"
           className="back-link"
           onClick={() => {
             writeSessionValue(navigationStateKeys.returnToProjects, '1');
           }}
         >
           {backLabel ?? t('backHome')}
-        </Link>
+        </TransitionLink>
         <div className="flex flex-wrap items-end justify-between gap-3 mt-4">
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('heading')}</h1>

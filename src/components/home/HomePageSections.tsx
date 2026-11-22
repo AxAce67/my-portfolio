@@ -393,16 +393,17 @@ function AboutStatCard({
 
   if (href) {
     return (
-      <Link 
-        href={href} 
-        className="contents" 
+      <TransitionLink
+        href={href}
+        prefetch
+        className="contents"
         onClick={() => {
           writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY));
           writeSessionValue(navigationStateKeys.homeReferrerHash, 'about');
         }}
       >
         <TiltCard className={tiltClassName}>{inner}</TiltCard>
-      </Link>
+      </TransitionLink>
     );
   }
 
@@ -730,15 +731,16 @@ function InterestSlides() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/75 to-black/60" />
         <AnimatePresence mode="wait" initial={false}>
           {item.href ? (
-            <Link
+            <TransitionLink
               key={item.id}
               href={item.href}
+              prefetch
               onClick={() => writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY))}
               className="group block h-full"
             >
               {body}
               <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 size-4 text-white/80 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
+            </TransitionLink>
           ) : (
             <div key={item.id} className="h-full">{body}</div>
           )}

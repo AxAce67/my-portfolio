@@ -2,7 +2,7 @@
 
 import { ArrowLeft, FolderGit2 } from 'lucide-react';
 import { useTranslations } from '@/hooks/useTranslations';
-import { Link } from '@/i18n/routing';
+import { TransitionLink } from '@/components/ui/TransitionLink';
 
 export default function NotFoundPage() {
   const t = useTranslations('NotFound');
@@ -16,14 +16,14 @@ export default function NotFoundPage() {
         <p className="text-sm text-muted-foreground mb-8">{t('description')}</p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Link href="/" className="btn-primary inline-flex items-center gap-2">
+          <TransitionLink href="/" direction="backward" className="btn-primary inline-flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
             {t('backHome')}
-          </Link>
-          <Link href="/projects" className="btn-outline inline-flex items-center gap-2">
+          </TransitionLink>
+          <TransitionLink href="/projects" className="btn-outline inline-flex items-center gap-2">
             <FolderGit2 className="w-4 h-4" strokeWidth={1.5} />
             {t('goProjects')}
-          </Link>
+          </TransitionLink>
         </div>
       </div>
     </section>

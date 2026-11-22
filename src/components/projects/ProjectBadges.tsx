@@ -2,6 +2,7 @@
 
 import { useTranslations } from '@/hooks/useTranslations';
 import { useRouter } from '@/i18n/routing';
+import { runRouteTransition } from '@/lib/viewTransitions';
 import { PROJECT_STATUS_BADGE_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import type { ProjectKind } from '@/lib/content/publicContent';
 
@@ -35,7 +36,7 @@ export function TagChip({ tag, onSelect, className = '' }: { tag: string; onSele
         event.preventDefault();
         event.stopPropagation();
         if (onSelect) onSelect(tag);
-        else router.push(`/projects?tag=${encodeURIComponent(tag)}`);
+        else runRouteTransition(() => router.push(`/projects?tag=${encodeURIComponent(tag)}`));
       }}
       className={`text-[10px] sm:text-[11px] font-mono text-muted-foreground bg-muted px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-sm hover:text-foreground hover:bg-muted/70 transition-colors ${className}`}
     >

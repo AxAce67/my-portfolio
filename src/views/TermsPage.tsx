@@ -1,7 +1,7 @@
 'use client';
 
-import { Link } from '@/i18n/routing';
 import { useTranslations } from '@/hooks/useTranslations';
+import { TransitionLink } from '@/components/ui/TransitionLink';
 
 const sections = [
   ['acceptanceTitle', 'acceptanceDescription'],
@@ -20,9 +20,9 @@ export default function TermsPage() {
   return (
     <div className="legal-page">
       <div className="legal-document">
-        <Link href="/" className="legal-doc-back">
+        <TransitionLink href="/" direction="backward" variant="document" className="legal-doc-back">
           ← {t('backHome')}
-        </Link>
+        </TransitionLink>
 
         <header className="legal-doc-header">
           <h1 className="legal-doc-title">{t('title')}</h1>
