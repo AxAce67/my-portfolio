@@ -20,12 +20,12 @@ export default function RadarPage() {
   }, [serversT]);
 
   return (
-    <section className="max-w-5xl mx-auto px-6 lg:px-8 py-16 sm:py-20">
-      <div className="mb-3 sm:mb-4">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div className="mb-8">
         <TransitionLink
           href="/"
           direction="backward"
-          className="text-xs font-mono text-muted-foreground transition-colors hover:text-foreground"
+          className="back-link"
           onClick={() => {
             writeSessionValue(navigationStateKeys.returnToProjects, '1');
           }}
@@ -33,9 +33,9 @@ export default function RadarPage() {
           {backLabel ?? serversT('backHome')}
         </TransitionLink>
 
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('heading')}</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('heading')}</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground leading-relaxed">
               {t('description')}
             </p>

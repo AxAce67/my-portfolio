@@ -228,8 +228,8 @@ export default function ServersPage() {
   const isInitialLoading = liveDevices === null && liveMetrics === null;
 
   return (
-    <section className="max-w-5xl mx-auto px-6 lg:px-8 py-16 sm:py-20">
-      <div className="mb-6 sm:mb-8">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div className="mb-8">
         <TransitionLink
           href="/"
           direction="backward"
@@ -240,7 +240,7 @@ export default function ServersPage() {
         >
           {backLabel ?? t('backHome')}
         </TransitionLink>
-        <div className="flex flex-wrap items-end justify-between gap-3 mt-4">
+        <div className="flex flex-wrap items-end justify-between gap-3 mt-5">
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('heading')}</h1>
             <p className="text-sm text-muted-foreground mt-2">{t('description')}</p>
