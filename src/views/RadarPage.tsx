@@ -6,7 +6,10 @@ import { useTranslations } from '@/hooks/useTranslations';
 import { navigationStateKeys, readSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 
-const RADAR_URL = 'https://tar1090.aki.sh/tar1090/';
+// tar1090 has no default centre configured, so first-time visitors would get
+// its built-in fallback (somewhere over New York). Open it over Tokyo Bay
+// instead: wide enough to show the Kanto area, without pinpointing the receiver.
+const RADAR_URL = 'https://tar1090.aki.sh/tar1090/?lat=35.5&lon=139.8&zoom=8';
 
 export default function RadarPage() {
   const t = useTranslations('Radar');
