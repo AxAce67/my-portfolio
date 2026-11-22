@@ -305,24 +305,23 @@
     background-color 0.35s ease,
     color 0.35s ease;
 
-  &:hover {
-    border-color: var(--border-hover);
-    transform: translateY(-4px);
-  }
-
   /* Tech Stack Card */
   cursor: default;
 
-  &:hover {
-    box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
-  }
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+    }
 
-  .dark &:hover {
-    box-shadow: 0 8px 25px -5px rgba(255, 255, 255, 0.05);
-  }
+    .dark &:hover {
+      box-shadow: 0 8px 25px -5px rgba(255, 255, 255, 0.05);
+    }
 
-  &:hover .tech-icon-wrapper {
-    background: transparent;
+    &:hover .tech-icon-wrapper {
+      background: transparent;
+    }
   }
 
   @media (max-width: 640px) {
@@ -330,12 +329,6 @@
   }
 
   @media (hover: none) and (pointer: coarse) {
-    &:hover {
-      transform: none;
-      box-shadow: none;
-      opacity: 1;
-      border-color: var(--border);
-    }
     scroll-snap-align: start;
   }
 }
@@ -351,27 +344,20 @@
     background-color 0.35s ease,
     color 0.35s ease;
 
-  &:hover {
-    border-color: var(--border-hover);
-    transform: translateY(-4px);
-  }
-
   /* Project Card */
   overflow: hidden;
 
-  &:hover {
-    box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.12);
-  }
-
-  .dark &:hover {
-    box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.05);
-  }
-
-  @media (hover: none) and (pointer: coarse) {
+  /* hover looks only where there is a real hover (a mouse); on phones a tap
+     would otherwise leave the card lit until the next tap */
+  @media (hover: hover) {
     &:hover {
-      transform: none;
-      box-shadow: none;
-      opacity: 1;
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.12);
+    }
+
+    .dark &:hover {
+      box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.05);
     }
   }
 }
@@ -425,26 +411,20 @@
     transition: opacity 0.4s ease;
   }
 
-  &:hover::before {
-    opacity: 1;
-  }
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
 
-  &:hover {
-    border-color: var(--border-hover);
-    transform: translateY(-2px);
+    &:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
   }
 
   @media (max-width: 640px) {
     padding: 1rem;
     border-radius: 0.85rem;
-  }
-
-  @media (hover: none) and (pointer: coarse) {
-    &:hover {
-      transform: none;
-      box-shadow: none;
-      opacity: 1;
-    }
   }
 }
 
@@ -469,25 +449,19 @@
   /* About section card motion */
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  &:hover {
-    transform: translateY(-4px) scale(1.01);
-    border-color: var(--border-hover);
-    box-shadow:
-      0 14px 34px -18px rgba(0, 0, 0, 0.45),
-      0 0 0 1px rgb(from var(--border-hover) r g b / 0.2);
-  }
-
-  .dark &:hover {
-    box-shadow:
-      0 16px 36px -20px rgba(255, 255, 255, 0.14),
-      0 0 0 1px rgb(from var(--border-hover) r g b / 0.25);
-  }
-
-  @media (hover: none) and (pointer: coarse) {
+  @media (hover: hover) {
     &:hover {
-      transform: none;
-      box-shadow: none;
-      opacity: 1;
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--border-hover);
+      box-shadow:
+        0 14px 34px -18px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgb(from var(--border-hover) r g b / 0.2);
+    }
+
+    .dark &:hover {
+      box-shadow:
+        0 16px 36px -20px rgba(255, 255, 255, 0.14),
+        0 0 0 1px rgb(from var(--border-hover) r g b / 0.25);
     }
   }
 
@@ -503,18 +477,21 @@
 }
 
 @utility dark {
-  & .about-card-motion:hover {
-    box-shadow:
-      0 16px 36px -20px rgba(255, 255, 255, 0.14),
-      0 0 0 1px rgb(from var(--border-hover) r g b / 0.25);
-  }
+  /* mouse only, like the hover rules on the cards themselves */
+  @media (hover: hover) {
+    & .about-card-motion:hover {
+      box-shadow:
+        0 16px 36px -20px rgba(255, 255, 255, 0.14),
+        0 0 0 1px rgb(from var(--border-hover) r g b / 0.25);
+    }
 
-  & .tech-card:hover {
-    box-shadow: 0 8px 25px -5px rgba(255, 255, 255, 0.05);
-  }
+    & .tech-card:hover {
+      box-shadow: 0 8px 25px -5px rgba(255, 255, 255, 0.05);
+    }
 
-  & .project-card:hover {
-    box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.05);
+    & .project-card:hover {
+      box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.05);
+    }
   }
 }
 
