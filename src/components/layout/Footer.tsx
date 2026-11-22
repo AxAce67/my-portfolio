@@ -38,9 +38,9 @@ const serviceLinks = [
 
 const linkClass = 'group inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground transition-colors';
 
-function Column({ title, children }: { title: string; children: ReactNode }) {
+function Column({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
     return (
-        <div>
+        <div className={className}>
             <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/70">{title}</p>
             <ul className="mt-4 space-y-2.5">{children}</ul>
         </div>
@@ -73,10 +73,11 @@ export function Footer() {
 
     return (
         <footer className="relative mt-20 overflow-hidden border-t border-border/40 bg-card">
-            <div className="mx-auto max-w-6xl px-6 pt-14 pb-4">
+            <div className="mx-auto max-w-6xl px-6 pt-10 pb-4 md:pt-14">
                 {/* top: who + link columns */}
                 <div className="grid gap-10 md:grid-cols-12">
-                    <div className="flex flex-col md:col-span-5">
+                    <div className="contents md:col-span-5 md:flex md:flex-col">
+                        <div>
                         <p className="flex items-baseline gap-2">
                             <span className="text-lg font-bold tracking-tight">Aki</span>
                             <span className="inline-flex items-center gap-1 text-[11px] font-mono tracking-wide text-muted-foreground">
@@ -89,14 +90,15 @@ export function Footer() {
                         <p className="mt-1.5 text-[13px] text-muted-foreground">{heroT('subtitle')}</p>
                         {/* -ml pulls the first icon's glyph onto the text's left edge; no top margin
                             because the 36px buttons already pad the icons */}
-                        <div className="-ml-2.5 flex items-center gap-0.5">
+                        {/* phones: outlined 40px buttons, easier to hit */}
+                        <div className="mt-4 flex items-center gap-2 md:mt-0 md:-ml-2.5 md:gap-0.5">
                             {socialLinks.map(({ icon: Icon, href, label, copyText }) =>
                                 copyText ? (
                                     <button
                                         key={label}
                                         type="button"
                                         onClick={() => navigator.clipboard.writeText(copyText).then(() => toast.success(contactT('discordCopied')))}
-                                        className="flex size-9 items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+                                        className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-border hover:text-foreground md:size-9 md:border-transparent"
                                         aria-label={`${label} ${copyText}`}
                                     >
                                         <Icon className="size-4" />
@@ -107,7 +109,7 @@ export function Footer() {
                                         href={href}
                                         target={href.startsWith('mailto:') ? undefined : '_blank'}
                                         rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-                                        className="flex size-9 items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+                                        className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-border hover:text-foreground md:size-9 md:border-transparent"
                                         aria-label={label}
                                     >
                                         <Icon className="size-4" strokeWidth={1.5} />
@@ -115,11 +117,21 @@ export function Footer() {
                                 ),
                             )}
                         </div>
-                        {/* clock synced to the site's own NTP server, then the small print */}
-                        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-auto">
-                            <NtpClock />
-                            <span className="text-muted-foreground/40" aria-hidden="true">·</span>
-                            <p className="text-xs font-mono text-muted-foreground">&copy; {year} Aki</p>
+                        </div>
+                        {/* clock synced to the site's own NTP server, then the small print.
+                            Phones: a bottom bar under a rule - clock and counter on one line,
+                            copyright and the legal links on the next. */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 max-md:order-last max-md:border-t max-md:border-border/60 max-md:pt-5 md:mt-auto">
+                            <div className="max-md:order-1"><NtpClock /></div>
+                            <span className="text-muted-foreground/40 max-md:hidden" aria-hidden="true">·</span>
+                            <span className="h-0 basis-full max-md:order-3 md:hidden" aria-hidden="true" />
+                            <p className="text-xs font-mono text-muted-foreground max-md:order-4">&copy; {year} Aki</p>
+                            <p className="flex items-center gap-3 text-xs text-muted-foreground max-md:order-5 sm:hidden">
+                                <span className="text-muted-foreground/40" aria-hidden="true">·</span>
+                                <FadeLink href="/terms" variant="document" className="hover:text-foreground transition-colors" onClick={rememberHomeScroll}>{t('terms')}</FadeLink>
+                                <span className="text-muted-foreground/40" aria-hidden="true">·</span>
+                                <FadeLink href="/license" variant="document" className="hover:text-foreground transition-colors" onClick={rememberHomeScroll}>{t('license')}</FadeLink>
+                            </p>
                             <Image
                                 src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
                                 alt="Web counter"
@@ -128,7 +140,9 @@ export function Footer() {
                                 unoptimized
                                 loading="lazy"
                                 referrerPolicy="no-referrer"
-                                className="h-auto w-[72px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0"
+                                // the counter is a third-party image: if it fails, show nothing rather than a broken icon
+                                onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                                className="h-6 w-[72px] overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-2 max-md:ml-auto"
                             />
                         </div>
                     </div>
@@ -146,7 +160,7 @@ export function Footer() {
                                 <li key={link.href}><ExternalLink {...link} /></li>
                             ))}
                         </Column>
-                        <Column title="Legal">
+                        <Column title="Legal" className="hidden sm:block">
                             <li>
                                 <FadeLink href="/terms" variant="document" className={linkClass} onClick={rememberHomeScroll}>{t('terms')}</FadeLink>
                             </li>
