@@ -14,7 +14,7 @@
   --color-accent: var(--accent);
   --color-accent-muted: var(--accent-muted);
 
-  --font-sans: var(--font-geist-sans), 'Noto Sans JP Variable', system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 
   --animate-blink: blink 0.7s step-end infinite;
@@ -1243,8 +1243,7 @@
 
 @layer utilities {
   :root {
-    --font-geist-sans: 'Geist Sans Latin';
-    --font-geist-mono: 'Geist Mono Latin';
+    /* --font-geist-sans / --font-geist-mono come from next/font (app/fonts.ts) */
 
     --background: #0f0f0f;
     --background-rgb: 15 15 15;
@@ -1331,16 +1330,18 @@
        container (clip then computes to hidden), and position: sticky stops
        working. html's scrollbar-gutter keeps the layout from shifting. */
     overflow-x: clip;
-    /* Geist Sans only covers Latin glyphs. Noto Sans JP (self-hosted, see
-     main.tsx) covers Japanese with correctly-designed glyphs (including
-     fullwidth punctuation spacing, e.g. "。") instead of leaving it to
-     whatever the OS substitutes in; the rest are just a safety net. */
+    /* Geist Sans only covers Latin glyphs; Japanese uses the device's own
+       Japanese font (Hiragino on Apple, Noto Sans CJK on Android/Linux, Yu
+       Gothic on Windows). A Japanese web font was ~25 files / 550KB on every
+       first load and held back the first paint on phones (2026-11-23). */
     font-family:
       var(--font-geist-sans),
-      'Noto Sans JP Variable',
       -apple-system,
       'Hiragino Sans',
       'Hiragino Kaku Gothic ProN',
+      'Noto Sans JP',
+      'Noto Sans CJK JP',
+      'Yu Gothic UI',
       'Yu Gothic',
       'Meiryo',
       system-ui,

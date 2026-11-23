@@ -40,7 +40,7 @@ const linkClass = 'group inline-flex items-center gap-1 text-[13px] text-muted-f
 function Column({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
     return (
         <div className={className}>
-            <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/70">{title}</p>
+            <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">{title}</p>
             <ul className="mt-4 space-y-2.5">{children}</ul>
         </div>
     );
@@ -141,13 +141,13 @@ export function Footer() {
                             <img
                                 src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
                                 alt="Web counter"
-                                width={180}
-                                height={60}
+                                width={322}
+                                height={64}
                                 loading="lazy"
                                 referrerPolicy="no-referrer"
                                 ref={counterRef}
                                 onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                                className="h-6 w-[72px] overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-2 max-md:ml-auto"
+                                className="h-4 w-20 overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-2 max-md:ml-auto"
                             />
                         </div>
                     </div>

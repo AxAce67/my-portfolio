@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { cookies } from 'next/headers';
 import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from '@/lib/seo';
-import '@fontsource-variable/noto-sans-jp';
-import './fonts.css';
+import { geistMono, geistSans } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -73,7 +72,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const initialTheme = cookieTheme === 'light' || cookieTheme === 'dark' ? cookieTheme : undefined;
 
   return (
-    <html lang="ja" className={initialTheme} data-theme={initialTheme} suppressHydrationWarning>
+    <html lang="ja" className={[initialTheme, geistSans.variable, geistMono.variable].filter(Boolean).join(' ')} data-theme={initialTheme} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
         <Script

@@ -747,7 +747,8 @@ function InterestSlides() {
         </AnimatePresence>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5" role="tablist" aria-label={t('interestsLabel')}>
+        {/* each dot sits in a 24px button so it is easy to tap; the dot itself stays small */}
+        <div className="-ml-2 flex items-center" role="tablist" aria-label={t('interestsLabel')}>
           {interests.map((it, i) => (
             <button
               key={it.id}
@@ -756,8 +757,13 @@ function InterestSlides() {
               aria-selected={i === index}
               aria-label={t(`interests.${it.id}.title`)}
               onClick={() => setIndex(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-foreground/70' : 'w-1.5 bg-foreground/20 hover:bg-foreground/40'}`}
-            />
+              className="group flex h-6 min-w-6 items-center justify-center px-1"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-foreground/70' : 'w-1.5 bg-foreground/20 group-hover:bg-foreground/40'}`}
+              />
+            </button>
           ))}
         </div>
         <div className="flex items-center gap-1">
@@ -1581,6 +1587,7 @@ function ActiveProjectsSection({
                             initial={{ opacity: 0, scale: 0.5 }}
                             animate={isGanttInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
                             transition={{ duration: 0.3, delay: animationDelay + 1.2 }}
+                            role="img"
                             aria-label={stages[i]}
                           >
                             {/* the stage it is in now: a solid dot with a slow pulse */}

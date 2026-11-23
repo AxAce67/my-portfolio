@@ -102,7 +102,7 @@ export function LanguageToggle() {
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
                 aria-controls={menuId}
-                aria-label={`${t('label')}: ${currentLocaleMeta.label}`}
+                aria-label={`${currentLocaleMeta.shortLabel} - ${t('label')}: ${currentLocaleMeta.label}`}
                 onKeyDown={(event) => {
                     if (isPending) {
                         return;

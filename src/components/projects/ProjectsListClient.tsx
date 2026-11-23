@@ -210,7 +210,7 @@ export default function ProjectsListClient({ projects }: Props) {
         staggerDelay={0.08}
         forceVisible={forceCardVisible}
       >
-        {currentItems.map((project) => {
+        {currentItems.map((project, index) => {
           return (
             <StaggerItem key={project.id}>
               <Link
@@ -250,7 +250,8 @@ export default function ProjectsListClient({ projects }: Props) {
                         fill
                         sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="absolute inset-0 rounded-xl object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        loading="lazy"
+                        // the first card is the largest thing on screen at load: fetch it right away
+                        priority={index === 0}
                         style={{ viewTransitionName: `proj-${project.id}`, viewTransitionClass: 'project-media' }}
                       />
                     ) : (

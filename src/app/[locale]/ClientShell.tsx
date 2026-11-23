@@ -13,17 +13,18 @@ import { LocaleProvider, useAppLocale } from '@/i18n/LocaleProvider';
 type Props = {
   children: ReactNode;
   locale: AppLocale;
+  messages: Record<string, unknown>;
 };
 
-export default function ClientShell({ children, locale }: Props) {
+export default function ClientShell({ children, locale, messages }: Props) {
   return (
-    <LocaleProvider initialLocale={locale}>
+    <LocaleProvider initialLocale={locale} messages={messages}>
       <ClientShellContent>{children}</ClientShellContent>
     </LocaleProvider>
   );
 }
 
-function ClientShellContent({ children }: Pick<Props, 'children'>) {
+function ClientShellContent({ children }: { children: ReactNode }) {
   const locale = useAppLocale();
   return (
     <ThemeProvider>

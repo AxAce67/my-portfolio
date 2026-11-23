@@ -22,6 +22,10 @@ const toXY = (lat: number, lon: number) => ({
   y: ((WORLD_DOTS.latTop - lat) / DEG) * CELL,
 });
 
+// Tokyo and Osaka are 4-12px apart on the map (phone to desktop), so their 24px tap
+// targets would overlap: nudge the pins apart a little on screen (px).
+const PIN_NUDGE_X: Partial<Record<ServerCity, number>> = { tokyo: 10, osaka: -10 };
+
 // Tokyo and Osaka sit next to each other, so their labels go to opposite sides.
 const LABEL_SIDE: Record<ServerCity, 'left' | 'right'> = {
   tokyo: 'right',
@@ -81,15 +85,16 @@ export function ServerMap({ servers, statusLabels }: Props) {
           <div
             key={city}
             className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 hover:z-20 focus-within:z-20"
-            style={{ left: `${left}%`, top: `${top}%` }}
+            style={{ left: `calc(${left}% + ${PIN_NUDGE_X[city] ?? 0}px)`, top: `${top}%` }}
           >
             <button
               type="button"
-              className="relative flex size-4 items-center justify-center rounded-full outline-none"
+              // 24px to tap; the drawn pin stays 16px (inset-1 below)
+              className="relative flex size-6 items-center justify-center rounded-full outline-none"
               aria-label={`${serverCities[city].name}: ${list.map((s) => `${s.name} ${statusLabels[s.status]}`).join(', ')}`}
             >
               {health === 'up' && (
-                <span className={`absolute inset-0 rounded-full ${DOT_CLASS[health]} opacity-50 motion-safe:animate-ping [animation-duration:2.4s]`} />
+                <span className={`absolute inset-1 rounded-full ${DOT_CLASS[health]} opacity-50 motion-safe:animate-ping [animation-duration:2.4s]`} />
               )}
               <span className={`relative size-2.5 rounded-full ${DOT_CLASS[health]} ring-[3px] ring-card`} />
             </button>

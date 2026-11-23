@@ -22,7 +22,6 @@ const libraries = [
   { name: 'react-easy-crop', license: 'MIT', url: 'https://github.com/ValentinH/react-easy-crop' },
   { name: 'COBE', license: 'MIT', url: 'https://github.com/shuding/cobe' },
   { name: 'Geist', license: 'OFL-1.1', url: 'https://github.com/vercel/geist-font' },
-  { name: 'Noto Sans JP', license: 'OFL-1.1', url: 'https://github.com/notofonts/noto-cjk' },
 ];
 
 export default function LicensePage() {
