@@ -103,7 +103,7 @@ export const selfHostedServers: SelfHostedServer[] = [
     id: 'us-server',
     city: 'phoenix',
     name: 'US Server',
-    description: '米国リージョンで運用しているサーバー。',
+    description: '米国（フェニックス）リージョンで運用しているサーバー。',
     category: 'infra',
     status: 'online',
     tailscaleHostname: 'us-server',

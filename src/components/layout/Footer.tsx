@@ -81,7 +81,7 @@ export function Footer() {
         <footer className="relative mt-20 overflow-hidden border-t border-border/40 bg-card">
             <div className="mx-auto max-w-6xl px-6 pt-10 pb-4 md:pt-14">
                 {/* top: who + link columns */}
-                <div className="grid gap-10 md:grid-cols-12">
+                <div className="grid gap-9 md:grid-cols-12 md:gap-10">
                     <div className="contents md:col-span-5 md:flex md:flex-col">
                         <div>
                         <p className="flex items-baseline gap-2">
@@ -125,9 +125,9 @@ export function Footer() {
                         </div>
                         </div>
                         {/* clock synced to the site's own NTP server, then the small print.
-                            Phones: a bottom bar under a rule - clock and counter on one line,
+                            Phones: a small card at the end - clock and counter on one line,
                             copyright and the legal links on the next. */}
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 max-md:order-last max-md:border-t max-md:border-border/60 max-md:pt-5 md:mt-auto">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 max-md:order-last max-md:rounded-2xl max-md:border max-md:border-border/60 max-md:bg-foreground/[0.03] max-md:px-4 max-md:py-3.5 md:mt-auto">
                             <div className="max-md:order-1"><NtpClock /></div>
                             <span className="text-muted-foreground/40 max-md:hidden" aria-hidden="true">·</span>
                             <span className="h-0 basis-full max-md:order-3 md:hidden" aria-hidden="true" />
@@ -147,7 +147,7 @@ export function Footer() {
                                 referrerPolicy="no-referrer"
                                 ref={counterRef}
                                 onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                                className="h-4 w-20 overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-2 max-md:ml-auto"
+                                className="h-4 w-20 overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-2 max-md:ml-auto max-md:translate-y-0.5"
                             />
                         </div>
                     </div>
