@@ -363,14 +363,21 @@ export default function ContactSection() {
                 <p className="mt-1.5 text-right text-[11px] font-mono tabular-nums text-muted-foreground/70">{messageLength} / 5000</p>
               </div>
 
-              {turnstileSiteKey && shouldLoadTurnstile ? (
-                <div
-                  className="cf-turnstile"
-                  data-sitekey={turnstileSiteKey}
-                  data-callback="onTurnstileSuccess"
-                  data-expired-callback="onTurnstileExpired"
-                  data-error-callback="onTurnstileError"
-                />
+              {/* The widget loads only once the form is near the screen. Keep its
+                  73px slot from the start, so loading it never pushes the page
+                  (that jolted the scroll when coming back to the bottom of home). */}
+              {turnstileSiteKey ? (
+                <div className="min-h-[73px]">
+                  {shouldLoadTurnstile ? (
+                    <div
+                      className="cf-turnstile"
+                      data-sitekey={turnstileSiteKey}
+                      data-callback="onTurnstileSuccess"
+                      data-expired-callback="onTurnstileExpired"
+                      data-error-callback="onTurnstileError"
+                    />
+                  ) : null}
+                </div>
               ) : null}
 
               <button

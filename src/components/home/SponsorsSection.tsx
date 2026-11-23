@@ -27,10 +27,23 @@ function AdringWidget({ onContentChange }: { onContentChange: (hasContent: boole
 
     // The ad network adds its host element even when it has nothing to
     // show, so judge by size: anything taller than a sliver is real content.
-    // It can also be briefly tall while loading and then collapse, so follow
-    // the size both ways instead of latching on the first measurement.
+    // While loading it is briefly tall and then collapses; opening the section
+    // for that blip pushed the whole page down and back up (a visible jolt when
+    // returning to the bottom of home). So only open once it has stayed tall
+    // for a moment, and close right away when it shrinks.
+    let openTimer: number | undefined;
     const sizeObserver = new ResizeObserver(() => {
-      onContentChange(container.getBoundingClientRect().height > 80);
+      const tall = container.getBoundingClientRect().height > 80;
+      if (!tall) {
+        window.clearTimeout(openTimer);
+        openTimer = undefined;
+        onContentChange(false);
+      } else if (openTimer === undefined) {
+        openTimer = window.setTimeout(() => {
+          if (container.getBoundingClientRect().height > 80) onContentChange(true);
+          openTimer = undefined;
+        }, 800);
+      }
     });
     sizeObserver.observe(container);
 
@@ -50,6 +63,7 @@ function AdringWidget({ onContentChange }: { onContentChange: (hasContent: boole
     container.append(script);
 
     return () => {
+      window.clearTimeout(openTimer);
       observer.disconnect();
       sizeObserver.disconnect();
       container.replaceChildren();
