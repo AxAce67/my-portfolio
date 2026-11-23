@@ -20,6 +20,7 @@ type ClickLikeEvent = {
 
 const ROUTE_TRANSITION_CLASS = 'route-transition-active';
 const ROUTE_TRANSITION_DOCUMENT_CLASS = 'route-transition-document';
+const ROUTE_ENTER_FALLBACK_CLASS = 'route-enter-fallback';
 
 declare global {
   interface Window {
@@ -117,7 +118,6 @@ export function runRouteTransition(
   }
 
   const reduceMotion = prefersReducedMotion();
-  const compactMotion = prefersCompactMotion();
   const transitionDocument = document as TransitionCapableDocument;
   const root = document.documentElement;
   const cleanup = () => {
@@ -127,16 +127,6 @@ export function runRouteTransition(
 
   if (reduceMotion) {
     window.__routeTransitionFinished = Promise.resolve();
-    action();
-    cleanup();
-    return;
-  }
-
-  if (compactMotion) {
-    // No view transition here, but the destination page still plays its
-    // own ~180ms CSS enter animation (.mobile-page-motion) — give that a
-    // moment too instead of resolving immediately.
-    window.__routeTransitionFinished = new Promise((resolve) => window.setTimeout(resolve, 200));
     action();
     cleanup();
     return;
@@ -152,9 +142,19 @@ export function runRouteTransition(
   root.classList.toggle(ROUTE_TRANSITION_DOCUMENT_CLASS, options?.variant === 'document');
 
   if (!transitionDocument.startViewTransition) {
-    window.__routeTransitionFinished = Promise.resolve();
-    action();
-    scheduleCleanup();
+    // Browsers without view transitions (e.g. iOS 17 and older): swap the page,
+    // then fade the new one in with a plain CSS animation (.route-enter-fallback).
+    root.classList.remove(ROUTE_TRANSITION_CLASS, ROUTE_TRANSITION_DOCUMENT_CLASS);
+    window.__routeTransitionFinished = navigateAndWait(action).then(
+      () =>
+        new Promise<void>((resolve) => {
+          root.classList.add(ROUTE_ENTER_FALLBACK_CLASS);
+          window.setTimeout(() => {
+            root.classList.remove(ROUTE_ENTER_FALLBACK_CLASS);
+            resolve();
+          }, 320);
+        }),
+    );
     return;
   }
 
