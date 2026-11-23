@@ -125,19 +125,19 @@ export function Footer() {
                         </div>
                         </div>
                         {/* clock synced to the site's own NTP server, then the small print.
-                            Phones: a small card at the end - clock and counter on one line,
-                            copyright and the legal links on the next. */}
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 max-md:order-last max-md:rounded-2xl max-md:border max-md:border-border/60 max-md:bg-foreground/[0.03] max-md:px-4 max-md:py-3.5 md:mt-auto">
-                            <div className="max-md:order-1"><NtpClock /></div>
+                            Phones: centred and stacked at the end - the clock, then
+                            copyright and the legal links, then the counter. */}
+                        <div className="flex flex-wrap items-center gap-x-3 max-md:order-last max-md:mt-4 max-md:justify-center max-md:gap-y-4 md:mt-auto md:gap-y-2">
+                            <div className="max-md:order-1 max-md:flex max-md:basis-full max-md:justify-center"><NtpClock /></div>
                             <span className="text-muted-foreground/40 max-md:hidden" aria-hidden="true">·</span>
-                            <span className="h-0 basis-full max-md:order-3 md:hidden" aria-hidden="true" />
-                            <p className="text-xs font-mono text-muted-foreground max-md:order-4">&copy; {year} Aki</p>
-                            <p className="flex items-center gap-3 text-xs text-muted-foreground max-md:order-5 sm:hidden">
+                            <p className="text-xs font-mono text-muted-foreground max-md:order-2">&copy; {year} Aki</p>
+                            <p className="flex items-center gap-3 text-xs text-muted-foreground max-md:order-3 sm:hidden">
                                 <span className="text-muted-foreground/40" aria-hidden="true">·</span>
                                 <FadeLink href="/terms" variant="document" className="hover:text-foreground transition-colors" onClick={rememberHomeScroll}>{t('terms')}</FadeLink>
                                 <span className="text-muted-foreground/40" aria-hidden="true">·</span>
                                 <FadeLink href="/license" variant="document" className="hover:text-foreground transition-colors" onClick={rememberHomeScroll}>{t('license')}</FadeLink>
                             </p>
+                            <span className="h-0 basis-full max-md:order-4 md:hidden" aria-hidden="true" />
                             <img
                                 src="https://count.getloli.com/@portfolio_Aki?name=portfolio_Aki&theme=3d-num&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
                                 alt="Web counter"
@@ -147,7 +147,7 @@ export function Footer() {
                                 referrerPolicy="no-referrer"
                                 ref={counterRef}
                                 onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                                className="h-4 w-20 overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-2 max-md:ml-auto max-md:translate-y-0.5"
+                                className="h-4 w-20 overflow-hidden text-[0px] opacity-70 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0 max-md:order-5"
                             />
                         </div>
                     </div>
