@@ -24,13 +24,14 @@ export type SelfHostedServer = {
   city: ServerCity;
 };
 
-export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'phoenix';
+export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'frankfurt' | 'phoenix';
 
 // City centres, not the machines' real addresses (the home ones are just "Tokyo").
 export const serverCities: Record<ServerCity, { name: string; flag: string; lat: number; lon: number }> = {
   tokyo: { name: 'Tokyo', flag: '🇯🇵', lat: 35.68, lon: 139.69 },
   osaka: { name: 'Osaka', flag: '🇯🇵', lat: 34.69, lon: 135.5 },
   singapore: { name: 'Singapore', flag: '🇸🇬', lat: 1.35, lon: 103.82 },
+  frankfurt: { name: 'Frankfurt', flag: '🇩🇪', lat: 50.11, lon: 8.68 },
   phoenix: { name: 'Phoenix', flag: '🇺🇸', lat: 33.45, lon: -112.07 },
 };
 
@@ -89,14 +90,14 @@ export const selfHostedServers: SelfHostedServer[] = [
     beszelName: 'sg-server',
   },
   {
-    id: 'sg-server-2',
-    city: 'singapore',
-    name: 'SG Server 2',
-    description: 'シンガポールリージョンで運用している2台目のサーバー。',
+    id: 'de-server',
+    city: 'frankfurt',
+    name: 'DE Server',
+    description: 'ドイツ（フランクフルト）で運用しているサーバー。',
     category: 'infra',
     status: 'online',
-    tailscaleHostname: 'altare-sg',
-    beszelName: 'sg-server-altare',
+    tailscaleHostname: 'de-server',
+    beszelName: 'de-server',
   },
   {
     id: 'us-server',
