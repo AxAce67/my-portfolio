@@ -81,6 +81,16 @@ export const selfHostedServers: SelfHostedServer[] = [
     beszelName: 'jp-server-2',
   },
   {
+    id: 'jp-server-3',
+    city: 'tokyo',
+    name: 'JP Server 3',
+    description: '日本（東京）リージョンで運用している3台目のサーバー。',
+    category: 'infra',
+    status: 'online',
+    tailscaleHostname: 'jp-server-3',
+    beszelName: 'jp-server-3',
+  },
+  {
     id: 'sg-server',
     city: 'singapore',
     name: 'SG Server',

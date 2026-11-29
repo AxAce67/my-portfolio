@@ -1,6 +1,4 @@
 version: STSv1
 mode: testing
-mx: mx.zoho.jp
-mx: mx2.zoho.jp
-mx: mx3.zoho.jp
+mx: mail.aki.sh
 max_age: 604800

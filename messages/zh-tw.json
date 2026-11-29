@@ -19,7 +19,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "我是住在東京的{grade}學生，平常做網站和 Discord 機器人，也自己維運伺服器。",
     "profileParagraph2": "國小六年級時接觸到 ChatGPT，從那時開始寫程式。遇到不懂的地方就問 AI，邊問邊做，能做出來的東西越來越多。",
-    "profileParagraph3": "我喜歡折騰伺服器和網路，現在在 VPS 和家裡的電腦上維運 8 台伺服器。我也在 dn42 上經營自己的 AS，公開了一台誰都能用的時間伺服器，並用家裡的天線接收飛機的位置資訊。",
+    "profileParagraph3": "我喜歡折騰伺服器和網路，現在在 VPS 和家裡的電腦上維運 9 台伺服器。我也在 dn42 上經營自己的 AS，公開了一台誰都能用的時間伺服器，並用家裡的天線接收飛機的位置資訊。",
     "profileParagraph4": "做東西時，我會先做出一個能動的小版本，再一邊用一邊改。",
     "statsProjects": "已發布專案",
     "statsTechnologies": "使用技術",
@@ -71,7 +71,7 @@
       },
       "servers": {
         "title": "伺服器・網路",
-        "body": "運行 8 台伺服器，在 dn42 擁有自己的 AS",
+        "body": "運行 9 台伺服器，在 dn42 擁有自己的 AS",
         "short": "伺服器"
       },
       "ai": {
