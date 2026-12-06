@@ -66,27 +66,27 @@
     "interests": {
       "aviation": {
         "title": "飞机・航空",
-        "body": "用家里的天线接收头顶飞机的信号",
+        "body": "把在家接收到的飞机位置做成实时雷达公开",
         "short": "飞机"
       },
       "servers": {
         "title": "服务器・网络",
-        "body": "运行 9 台服务器，在 dn42 拥有自己的 AS",
+        "body": "在一个页面上查看 8 台服务器的实时状态",
         "short": "服务器"
       },
       "ai": {
         "title": "AI",
-        "body": "一边向 AI 请教不懂的地方，一边做出越来越多的东西",
+        "body": "一边问 AI 一边动手，做出了一个人做不出来的东西",
         "short": "AI"
       },
       "games": {
         "title": "游戏（Minecraft）",
-        "body": "自己运行游戏服务器",
+        "body": "自己搭建 Minecraft 服务器，并一直自己运营",
         "short": "游戏"
       },
       "web": {
         "title": "网站开发",
-        "body": "用 Next.js 制作本网站、Atlas、net.aki.sh 等",
+        "body": "汇总了本站、Atlas、net.aki.sh 等用 Next.js 做的作品",
         "short": "Web"
       }
     }

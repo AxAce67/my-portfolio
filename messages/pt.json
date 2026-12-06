@@ -66,27 +66,27 @@
     "interests": {
       "aviation": {
         "title": "Aviação",
-        "body": "Uma antena em casa recebe os sinais dos aviões que passam",
+        "body": "Os aviões que capto em casa, compartilhados como um radar ao vivo",
         "short": "Aviação"
       },
       "servers": {
         "title": "Servidores e redes",
-        "body": "Nove servidores próprios e meu próprio AS na dn42",
+        "body": "O status ao vivo dos meus oito servidores, em uma só página",
         "short": "Servidores"
       },
       "ai": {
         "title": "IA",
-        "body": "Perguntando à IA o que não sei, consegui criar cada vez mais",
+        "body": "Trabalhar com IA me deixa criar o que eu não conseguiria sozinho",
         "short": "IA"
       },
       "games": {
         "title": "Jogos (Minecraft)",
-        "body": "Mantenho meus próprios servidores de jogos",
+        "body": "Monto e administro meu próprio servidor de Minecraft",
         "short": "Jogos"
       },
       "web": {
         "title": "Desenvolvimento web",
-        "body": "Com Next.js faço este site, o Atlas, o net.aki.sh e mais",
+        "body": "Este site, Atlas, net.aki.sh e mais, feitos com Next.js",
         "short": "Web"
       }
     }

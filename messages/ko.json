@@ -66,27 +66,27 @@
     "interests": {
       "aviation": {
         "title": "비행기・항공",
-        "body": "집 안테나로 머리 위를 나는 비행기의 전파를 받고 있어요",
+        "body": "집에서 수신한 비행기 위치를 실시간 레이더로 공개하고 있어요",
         "short": "비행기"
       },
       "servers": {
         "title": "서버・네트워크",
-        "body": "서버 9대를 운영하고, dn42에서 제 AS도 가지고 있어요",
+        "body": "서버 8대의 현재 상태를 한 페이지에서 볼 수 있게 했어요",
         "short": "서버"
       },
       "ai": {
         "title": "AI",
-        "body": "모르는 것을 AI에게 물어보며 만들 수 있는 것을 늘려 왔어요",
+        "body": "AI에게 물어 가며 혼자서는 못 만들던 것도 만들고 있어요",
         "short": "AI"
       },
       "games": {
         "title": "게임 (Minecraft)",
-        "body": "게임 서버를 직접 운영하고 있어요",
+        "body": "Minecraft 서버를 직접 세우고 운영까지 하고 있어요",
         "short": "게임"
       },
       "web": {
         "title": "웹사이트 개발",
-        "body": "Next.js로 이 사이트와 Atlas, net.aki.sh 등을 만들고 있어요",
+        "body": "이 사이트와 Atlas, net.aki.sh 등 Next.js로 만든 것들을 모아 두었어요",
         "short": "Web"
       }
     }
