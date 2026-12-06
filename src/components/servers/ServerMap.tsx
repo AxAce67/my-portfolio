@@ -31,8 +31,6 @@ const LABEL_SIDE: Record<ServerCity, 'left' | 'right'> = {
   tokyo: 'right',
   osaka: 'left',
   singapore: 'right',
-  stockholm: 'right',
-  bishkek: 'right',
   phoenix: 'right',
 };
 

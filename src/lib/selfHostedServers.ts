@@ -24,15 +24,13 @@ export type SelfHostedServer = {
   city: ServerCity;
 };
 
-export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'stockholm' | 'bishkek' | 'phoenix';
+export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'phoenix';
 
 // City centres, not the machines' real addresses (the home ones are just "Tokyo").
 export const serverCities: Record<ServerCity, { name: string; flag: string; lat: number; lon: number }> = {
   tokyo: { name: 'Tokyo', flag: '🇯🇵', lat: 35.68, lon: 139.69 },
   osaka: { name: 'Osaka', flag: '🇯🇵', lat: 34.69, lon: 135.5 },
   singapore: { name: 'Singapore', flag: '🇸🇬', lat: 1.35, lon: 103.82 },
-  stockholm: { name: 'Stockholm', flag: '🇸🇪', lat: 59.33, lon: 18.07 },
-  bishkek: { name: 'Bishkek', flag: '🇰🇬', lat: 42.87, lon: 74.59 },
   phoenix: { name: 'Phoenix', flag: '🇺🇸', lat: 33.45, lon: -112.07 },
 };
 
@@ -101,24 +99,14 @@ export const selfHostedServers: SelfHostedServer[] = [
     beszelName: 'sg-server',
   },
   {
-    id: 'se-server',
-    city: 'stockholm',
-    name: 'SE Server',
-    description: 'スウェーデン（ストックホルム）リージョンで運用しているサーバー。',
+    id: 'sg-server-2',
+    city: 'singapore',
+    name: 'SG Server 2',
+    description: 'シンガポールリージョンで運用している2台目のサーバー。',
     category: 'infra',
     status: 'online',
-    tailscaleHostname: 'se-server',
-    beszelName: 'se-server',
-  },
-  {
-    id: 'kg-server',
-    city: 'bishkek',
-    name: 'KG Server',
-    description: 'キルギス（ビシュケク）リージョンで運用しているサーバー。',
-    category: 'infra',
-    status: 'online',
-    tailscaleHostname: 'kg-server',
-    beszelName: 'kg-server',
+    tailscaleHostname: 'sg-server-2',
+    beszelName: 'sg-server-2',
   },
   {
     id: 'us-server',
