@@ -1722,9 +1722,9 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
               <div className="rounded-xl border border-border bg-card p-4">
                 <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80">{t('siteInfo')}</p>
                 <dl className="mt-3 space-y-2 text-[13px]">
-                  {([['Name', 'Aki'], ['URL', 'https://aki.sh']] as const).map(([label, value]) => (
+                  {([['Name', 'Aki'], ['URL', 'https://aki.sh'], ['Banner', 'https://aki.sh/banner.png']] as const).map(([label, value]) => (
                     <div key={label} className="flex items-center gap-3">
-                      <dt className="w-10 shrink-0 font-mono text-[11px] text-muted-foreground">{label}</dt>
+                      <dt className="w-12 shrink-0 font-mono text-[11px] text-muted-foreground">{label}</dt>
                       <dd className="min-w-0 flex-1">
                         <button
                           type="button"
@@ -1738,6 +1738,8 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
                     </div>
                   ))}
                 </dl>
+                {/* 200x40 link banner, shown at its real size so it looks the same as on other sites */}
+                <img src="/banner.png" alt="aki.sh — Aki's Portfolio" width={200} height={40} className="mt-3 ml-[3.75rem] block h-10 w-[200px] rounded-[3px]" />
               </div>
             </div>
           </div>

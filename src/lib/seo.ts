@@ -7,7 +7,7 @@ export function getSiteUrl(): string {
   return configured.replace(/\/+$/, '');
 }
 
-export const DEFAULT_OG_IMAGE_PATH = '/og-default.png';
+export const DEFAULT_OG_IMAGE_PATH = '/og-default.png?v=20261207';
 
 function buildLocalePath(locale: AppLocale, path = ''): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
