@@ -7,9 +7,9 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
-  title: 'Aki Portfolio',
+  title: "Aki's Portfolio",
   description: 'Portfolio of indie developer Aki featuring web projects and development work.',
-  applicationName: 'Aki Portfolio',
+  applicationName: "Aki's Portfolio",
   authors: [{ name: 'Aki' }],
   creator: 'Aki',
   publisher: 'Aki',
@@ -19,21 +19,21 @@ export const metadata: Metadata = {
     apple: '/favicon.svg',
   },
   openGraph: {
-    title: 'Aki Portfolio',
+    title: "Aki's Portfolio",
     description: 'Portfolio of indie developer Aki featuring web projects and development work.',
-    siteName: 'Aki Portfolio',
+    siteName: "Aki's Portfolio",
     images: [
       {
         url: DEFAULT_OG_IMAGE_PATH,
         width: 1200,
         height: 630,
-        alt: 'Aki Portfolio',
+        alt: "Aki's Portfolio",
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Aki Portfolio',
+    title: "Aki's Portfolio",
     description: 'Portfolio of indie developer Aki featuring web projects and development work.',
     images: [DEFAULT_OG_IMAGE_PATH],
   },

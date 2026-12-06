@@ -22,67 +22,67 @@ export function getLocaleSeo(locale: AppLocale) {
   switch (locale) {
     case 'ja':
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: 'Projects Archive | Aki Portfolio',
+        projectsTitle: "Projects Archive | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
     case 'zh-cn':
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: '项目归档 | Aki Portfolio',
+        projectsTitle: "项目归档 | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
     case 'zh-tw':
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: '專案列表 | Aki Portfolio',
+        projectsTitle: "專案列表 | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
     case 'ko':
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: '프로젝트 아카이브 | Aki Portfolio',
+        projectsTitle: "프로젝트 아카이브 | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
     case 'es':
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: 'Archivo de proyectos | Aki Portfolio',
+        projectsTitle: "Archivo de proyectos | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
     case 'fr':
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: 'Archives des projets | Aki Portfolio',
+        projectsTitle: "Archives des projets | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
     case 'pt':
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: 'Arquivo de projetos | Aki Portfolio',
+        projectsTitle: "Arquivo de projetos | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
     case 'en':
     default:
       return {
-        siteName: 'Aki Portfolio',
-        homeTitle: 'Aki Portfolio',
+        siteName: "Aki's Portfolio",
+        homeTitle: "Aki's Portfolio",
         homeDescription: getMessages(locale).Seo.homeDescription,
-        projectsTitle: 'Projects Archive | Aki Portfolio',
+        projectsTitle: "Projects Archive | Aki's Portfolio",
         projectsDescription: getMessages(locale).ProjectList.description,
       };
   }

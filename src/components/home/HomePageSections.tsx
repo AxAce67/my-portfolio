@@ -1722,7 +1722,7 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
               <div className="rounded-xl border border-border bg-card p-4">
                 <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80">{t('siteInfo')}</p>
                 <dl className="mt-3 space-y-2 text-[13px]">
-                  {([['Name', 'Aki'], ['URL', 'https://aki.sh'], ['Banner', 'https://aki.sh/banner.png']] as const).map(([label, value]) => (
+                  {([['Name', "Aki's Portfolio"], ['URL', 'https://aki.sh'], ['Banner', 'https://aki.sh/banner.png']] as const).map(([label, value]) => (
                     <div key={label} className="flex items-center gap-3">
                       <dt className="w-12 shrink-0 font-mono text-[11px] text-muted-foreground">{label}</dt>
                       <dd className="min-w-0 flex-1">
