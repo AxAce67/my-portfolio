@@ -56,10 +56,10 @@ function AdringWidget({ onContentChange }: { onContentChange: (hasContent: boole
     });
 
     const script = document.createElement('script');
-    script.src = 'https://adring.net/widget/v1.js';
+    script.src = 'https://ar-cdn.net/widget/v2.js';
     script.async = true;
-    script.dataset.siteId = 'fbc71748-a5a2-4a85-aa93-a9207450ff08';
-    script.dataset.variant = 'carousel';
+    script.referrerPolicy = 'origin';
+    script.dataset.widget = 'wWaLzRRO48-F9';
     container.append(script);
 
     return () => {
