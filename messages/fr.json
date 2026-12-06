@@ -330,13 +330,18 @@
       "empty": "Aucun lien mutuel pour le moment.",
       "fields": {
         "banner": "Bannière",
-        "bannerHint": "Format 3:1 (300×100px minimum, 600×200px recommandé)",
+        "bannerHint": "La norme est 200×40. Collez l’URL de la bannière ou importez une image.",
         "name": "Nom",
         "namePlaceholder": "Nom du site",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "Description",
-        "descriptionPlaceholder": "Courte description"
+        "descriptionPlaceholder": "Courte description",
+        "bannerUrl": "URL de l’image de la bannière",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "Importer une image",
+        "bannerRemove": "Retirer la bannière",
+        "bannerLoadError": "Impossible de charger l’image à cette URL"
       },
       "createModal": {
         "title": "Créer un lien mutuel"

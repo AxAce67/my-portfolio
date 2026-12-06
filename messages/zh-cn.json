@@ -330,13 +330,18 @@
       "empty": "暂无友情链接。",
       "fields": {
         "banner": "横幅图片",
-        "bannerHint": "3:1 比例（最低300×100px，推荐600×200px）",
+        "bannerHint": "一般为 200×40。可粘贴对方横幅的 URL，或上传图片。",
         "name": "名称",
         "namePlaceholder": "网站名称",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "简介",
-        "descriptionPlaceholder": "简短介绍"
+        "descriptionPlaceholder": "简短介绍",
+        "bannerUrl": "横幅图片 URL",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "上传图片",
+        "bannerRemove": "移除横幅",
+        "bannerLoadError": "无法加载该 URL 的图片"
       },
       "createModal": {
         "title": "新增友情链接"

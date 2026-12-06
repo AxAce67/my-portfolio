@@ -330,13 +330,18 @@
       "empty": "まだ相互リンクがありません。",
       "fields": {
         "banner": "バナー画像",
-        "bannerHint": "3:1（最低300×100px・推奨600×200px）",
+        "bannerHint": "200×40 が基本です。相手のバナーの URL を貼るか、画像を上げてください。",
         "name": "名前",
         "namePlaceholder": "サイト名",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "一言紹介",
-        "descriptionPlaceholder": "一言紹介"
+        "descriptionPlaceholder": "一言紹介",
+        "bannerUrl": "バナー画像の URL",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "画像を上げる",
+        "bannerRemove": "バナーを外す",
+        "bannerLoadError": "この URL の画像を読み込めませんでした"
       },
       "createModal": {
         "title": "相互リンクを追加"

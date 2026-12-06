@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ExternalLink, GripVertical, ImageOff, ImagePlus, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, GripVertical, ImageOff, Loader2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import {
   DndContext,
   DragOverlay,
@@ -33,7 +33,6 @@ import {
   type MutualLinkInput,
 } from '@/lib/content/adminContent';
 import { uploadImage, UploadValidationError } from '@/lib/appwrite/upload';
-import ThumbnailCropModal from './ThumbnailCropModal';
 import {
   AdminModal,
   ConfirmDeleteModal,
@@ -45,8 +44,6 @@ import {
   ROW_CLASS,
   RowSkeleton,
 } from './adminUi';
-
-const BANNER_ASPECT = 3 / 1;
 
 type FormState = { id: string | null; name: string; url: string; description: string; banner_url: string | null };
 
@@ -79,9 +76,9 @@ function MutualLinkRowContent({ link, labels, dragHandleProps, onEdit, onDelete 
       </button>
       <button type="button" onClick={() => onEdit?.(link.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         {link.banner_url ? (
-          <img src={link.banner_url} alt="" className="h-8 w-24 shrink-0 rounded-sm border border-border object-cover" />
+          <img src={link.banner_url} alt="" className="h-6 w-[120px] shrink-0 rounded-[2px] border border-border bg-muted object-contain" />
         ) : (
-          <span className="flex h-8 w-24 shrink-0 items-center justify-center rounded-sm border border-border bg-muted">
+          <span className="flex h-6 w-[120px] shrink-0 items-center justify-center rounded-[2px] border border-border bg-muted">
             <ImageOff className="h-3.5 w-3.5 text-muted-foreground" />
           </span>
         )}
@@ -120,45 +117,68 @@ const SortableMutualLinkRow = memo(function SortableMutualLinkRow(props: Sortabl
   );
 });
 
-type BannerPickerProps = {
-  label: string;
+type BannerFieldProps = {
+  name: string;
   bannerUrl: string | null;
   uploading: boolean;
+  labels: { url: string; urlPlaceholder: string; upload: string; remove: string; hint: string; loadError: string };
+  onUrlChange: (url: string | null) => void;
   onPick: (file: File) => void;
 };
 
-function BannerPicker({ label, bannerUrl, uploading, onPick }: BannerPickerProps) {
+// Partners usually hand over a hosted 200x40 banner URL; uploading a copy is the fallback.
+function BannerField({ name, bannerUrl, uploading, labels, onUrlChange, onPick }: BannerFieldProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const failed = !!bannerUrl && failedUrl === bannerUrl;
+
   return (
-    <label className="group relative block aspect-3/1 w-full cursor-pointer overflow-hidden rounded-lg border border-dashed border-border bg-muted transition-colors hover:border-foreground/40">
-      {bannerUrl ? (
-        <img src={bannerUrl} alt="" className="h-full w-full object-cover" />
-      ) : (
-        <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-muted-foreground">
-          <ImagePlus className="h-5 w-5" />
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 px-3 py-5">
+        <span className="relative flex h-10 w-[200px] items-center justify-center overflow-hidden rounded-[3px] bg-muted ring-1 ring-inset ring-foreground/8">
+          {bannerUrl && !failed ? (
+            <img src={bannerUrl} alt="" width={200} height={40} className="h-10 w-[200px] object-contain" onError={() => setFailedUrl(bannerUrl)} />
+          ) : (
+            <span className="truncate px-3 font-mono text-[11px] text-muted-foreground">{name || 'banner'}</span>
+          )}
+          {uploading && (
+            <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+              <Loader2 className="h-4 w-4 animate-spin text-white" />
+            </span>
+          )}
         </span>
-      )}
-      <span
-        className={`absolute inset-0 flex items-center justify-center transition-colors ${uploading ? 'bg-black/40' : 'bg-black/0 group-hover:bg-black/40'}`}
-      >
-        {uploading ? (
-          <Loader2 className="h-5 w-5 animate-spin text-white" />
-        ) : (
-          bannerUrl && <ImagePlus className="h-5 w-5 text-white opacity-0 transition-opacity group-hover:opacity-100" />
+      </div>
+      {failed && <p className="text-[11px] text-red-500">{labels.loadError}</p>}
+      <div className="flex gap-2">
+        <input
+          type="url"
+          value={bannerUrl ?? ''}
+          onChange={(event) => onUrlChange(event.target.value.trim() || null)}
+          placeholder={labels.urlPlaceholder}
+          aria-label={labels.url}
+          className={`${INPUT_CLASS} min-w-0 flex-1`}
+        />
+        <label className={`${ICON_BUTTON_CLASS} h-10! w-10! cursor-pointer`} title={labels.upload} aria-label={labels.upload}>
+          <Upload className="h-3.5 w-3.5" />
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/avif"
+            className="sr-only"
+            disabled={uploading}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) onPick(file);
+              event.target.value = '';
+            }}
+          />
+        </label>
+        {bannerUrl && (
+          <button type="button" onClick={() => onUrlChange(null)} className={`${ICON_BUTTON_CLASS} h-10! w-10!`} title={labels.remove} aria-label={labels.remove}>
+            <X className="h-3.5 w-3.5" />
+          </button>
         )}
-      </span>
-      <input
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/avif"
-        className="sr-only"
-        aria-label={label}
-        disabled={uploading}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) onPick(file);
-          event.target.value = '';
-        }}
-      />
-    </label>
+      </div>
+      <p className="text-[11px] text-muted-foreground">{labels.hint}</p>
+    </div>
   );
 }
 
@@ -172,7 +192,6 @@ export default function MutualLinksManager() {
   const [deletingLinkId, setDeletingLinkId] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
-  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   // A banner uploaded in the open form that no saved row points at yet.
   const [unsavedBanner, setUnsavedBanner] = useState<string | null>(null);
@@ -215,8 +234,15 @@ export default function MutualLinksManager() {
   );
   const handleDeleteRequest = useCallback((id: string) => setDeletingLinkId(id), []);
 
-  async function handleCropConfirm(file: File) {
-    setCropSrc(null);
+  function handleBannerUrlChange(url: string | null) {
+    if (unsavedBanner && url !== unsavedBanner) {
+      void discardUploadedImage(unsavedBanner);
+      setUnsavedBanner(null);
+    }
+    setForm((current) => (current ? { ...current, banner_url: url } : current));
+  }
+
+  async function handleBannerUpload(file: File) {
     setUploading(true);
     try {
       const url = await uploadImage(file);
@@ -344,8 +370,21 @@ export default function MutualLinksManager() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <span className={FIELD_LABEL_CLASS}>{t('fields.banner')}</span>
-              <BannerPicker label={t('fields.banner')} bannerUrl={form.banner_url} uploading={uploading} onPick={(file) => setCropSrc(URL.createObjectURL(file))} />
-              <p className="mt-1.5 text-[11px] text-muted-foreground">{t('fields.bannerHint')}</p>
+              <BannerField
+                name={form.name}
+                bannerUrl={form.banner_url}
+                uploading={uploading}
+                labels={{
+                  url: t('fields.bannerUrl'),
+                  urlPlaceholder: t('fields.bannerUrlPlaceholder'),
+                  upload: t('fields.bannerUpload'),
+                  remove: t('fields.bannerRemove'),
+                  hint: t('fields.bannerHint'),
+                  loadError: t('fields.bannerLoadError'),
+                }}
+                onUrlChange={handleBannerUrlChange}
+                onPick={(file) => void handleBannerUpload(file)}
+              />
             </div>
             <div>
               <label htmlFor="link-name" className={FIELD_LABEL_CLASS}>
@@ -408,15 +447,6 @@ export default function MutualLinksManager() {
         />
       )}
 
-      {cropSrc && (
-        <ThumbnailCropModal
-          imageSrc={cropSrc}
-          aspect={BANNER_ASPECT}
-          fileName="banner.jpg"
-          onConfirm={handleCropConfirm}
-          onCancel={() => setCropSrc(null)}
-        />
-      )}
     </div>
   );
 }

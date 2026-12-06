@@ -330,13 +330,18 @@
       "empty": "아직 상호 링크가 없습니다.",
       "fields": {
         "banner": "배너 이미지",
-        "bannerHint": "3:1 비율 (최소 300×100px, 권장 600×200px)",
+        "bannerHint": "보통 200×40입니다. 상대 배너의 URL을 붙여 넣거나 이미지를 올려 주세요.",
         "name": "이름",
         "namePlaceholder": "사이트 이름",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "한줄 소개",
-        "descriptionPlaceholder": "짧은 소개"
+        "descriptionPlaceholder": "짧은 소개",
+        "bannerUrl": "배너 이미지 URL",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "이미지 올리기",
+        "bannerRemove": "배너 빼기",
+        "bannerLoadError": "이 URL의 이미지를 불러오지 못했습니다"
       },
       "createModal": {
         "title": "상호 링크 추가"

@@ -330,13 +330,18 @@
       "empty": "Aún no hay enlaces mutuos.",
       "fields": {
         "banner": "Banner",
-        "bannerHint": "Proporción 3:1 (mínimo 300×100px, recomendado 600×200px)",
+        "bannerHint": "Lo habitual es 200×40. Pega la URL del banner o sube una imagen.",
         "name": "Nombre",
         "namePlaceholder": "Nombre del sitio",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "Descripción",
-        "descriptionPlaceholder": "Descripción breve"
+        "descriptionPlaceholder": "Descripción breve",
+        "bannerUrl": "URL de la imagen del banner",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "Subir imagen",
+        "bannerRemove": "Quitar banner",
+        "bannerLoadError": "No se pudo cargar la imagen de esta URL"
       },
       "createModal": {
         "title": "Crear enlace mutuo"

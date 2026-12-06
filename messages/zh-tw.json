@@ -330,13 +330,18 @@
       "empty": "尚無友情連結。",
       "fields": {
         "banner": "橫幅圖片",
-        "bannerHint": "3:1 比例（最低300×100px，建議600×200px）",
+        "bannerHint": "一般為 200×40。可貼上對方橫幅的 URL，或上傳圖片。",
         "name": "名稱",
         "namePlaceholder": "網站名稱",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "簡介",
-        "descriptionPlaceholder": "簡短介紹"
+        "descriptionPlaceholder": "簡短介紹",
+        "bannerUrl": "橫幅圖片 URL",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "上傳圖片",
+        "bannerRemove": "移除橫幅",
+        "bannerLoadError": "無法載入該 URL 的圖片"
       },
       "createModal": {
         "title": "新增友情連結"

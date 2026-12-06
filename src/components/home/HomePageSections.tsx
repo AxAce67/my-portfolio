@@ -1655,43 +1655,33 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
         </ScrollReveal>
 
         {links.length > 0 ? (
-          <StaggerContainer className="grid grid-cols-1 min-[520px]:grid-cols-2 lg:grid-cols-3 gap-3" staggerDelay={0.06}>
+          <StaggerContainer className="grid grid-cols-1 gap-2.5 md:grid-cols-2" staggerDelay={0.04}>
             {links.map((link) => (
               <StaggerItem key={link.id} className="h-full">
                 <a
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="project-card group block h-full p-2.5 sm:p-3 rounded-[1.25rem]!"
+                  className="group flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:border-border-hover min-[420px]:flex-row min-[420px]:items-center"
                 >
-                  <div className="relative aspect-3/1 w-full overflow-hidden rounded-xl bg-muted">
+                  {/* link banners are 200x40 by convention; show them at that size so they stay sharp */}
+                  <span className="relative flex h-10 w-[200px] shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-muted">
                     {link.banner_url ? (
-                      <img
-                        src={link.banner_url}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        loading="lazy"
-                      />
+                      <img src={link.banner_url} alt={link.name} width={200} height={40} className="h-10 w-[200px] object-contain" loading="lazy" />
                     ) : (
-                      <div className="absolute inset-0 flex items-center justify-center px-4 text-center font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                        {link.name}
-                      </div>
+                      <span className="truncate px-3 font-mono text-[11px] text-muted-foreground">{link.name}</span>
                     )}
-                    <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-foreground/8" />
-                  </div>
-                  <div className="flex min-h-[64px] items-start gap-3 px-1.5 pb-1 pt-4 sm:px-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold tracking-tight">{link.name}</p>
-                      {link.description ? (
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{link.description}</p>
-                      ) : (
-                        <p className="mt-1 text-[11px] font-mono text-muted-foreground">{t('visitSite')}</p>
-                      )}
-                    </div>
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-border-hover group-hover:text-foreground">
-                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <span className="pointer-events-none absolute inset-0 rounded-[3px] ring-1 ring-inset ring-foreground/8" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold tracking-tight">{link.name}</span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        {link.description || link.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      </span>
                     </span>
-                  </div>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" strokeWidth={1.7} />
+                  </span>
                 </a>
               </StaggerItem>
             ))}

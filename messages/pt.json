@@ -330,13 +330,18 @@
       "empty": "Ainda não há links mútuos.",
       "fields": {
         "banner": "Banner",
-        "bannerHint": "Proporção 3:1 (mínimo 300×100px, recomendado 600×200px)",
+        "bannerHint": "O padrão é 200×40. Cole a URL do banner ou envie uma imagem.",
         "name": "Nome",
         "namePlaceholder": "Nome do site",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "Descrição",
-        "descriptionPlaceholder": "Descrição curta"
+        "descriptionPlaceholder": "Descrição curta",
+        "bannerUrl": "URL da imagem do banner",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "Enviar imagem",
+        "bannerRemove": "Remover banner",
+        "bannerLoadError": "Não foi possível carregar a imagem desta URL"
       },
       "createModal": {
         "title": "Criar link mútuo"

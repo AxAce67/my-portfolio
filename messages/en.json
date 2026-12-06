@@ -330,13 +330,18 @@
       "empty": "No mutual links yet.",
       "fields": {
         "banner": "Banner",
-        "bannerHint": "3:1 ratio (300×100px minimum, 600×200px recommended)",
+        "bannerHint": "200×40 is the norm. Paste the partner’s banner URL or upload an image.",
         "name": "Name",
         "namePlaceholder": "Site name",
         "url": "URL",
         "urlPlaceholder": "https://example.com",
         "description": "Description",
-        "descriptionPlaceholder": "Short description"
+        "descriptionPlaceholder": "Short description",
+        "bannerUrl": "Banner image URL",
+        "bannerUrlPlaceholder": "https://example.com/banner.png",
+        "bannerUpload": "Upload an image",
+        "bannerRemove": "Remove banner",
+        "bannerLoadError": "Couldn’t load the image at this URL"
       },
       "createModal": {
         "title": "Create Mutual Link"

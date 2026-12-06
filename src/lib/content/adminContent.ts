@@ -247,7 +247,10 @@ export async function updateProject(id: string, input: ProjectInput): Promise<vo
 }
 
 function extractFileIdFromUrl(url: string): string | null {
-  const match = url.match(/\/buckets\/[^/]+\/files\/([^/]+)\//);
+  // Only our own bucket: mutual-link banners may point at other sites.
+  const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT?.replace(/\/+$/, '');
+  if (endpoint && !url.startsWith(`${endpoint}/`)) return null;
+  const match = url.match(new RegExp(`/buckets/${ASSETS_BUCKET_ID}/files/([^/]+)/`));
   return match ? match[1] : null;
 }
 
