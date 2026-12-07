@@ -1125,8 +1125,9 @@ function SkillsSection() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
-              className="bento-card bento-card--static p-4 hover:border-border"
             >
+              {/* motion は外側の箱で動かす。bento-card の transform の transition と重なると二重に動いて見える */}
+              <div className="bento-card bento-card--static p-4 hover:border-border">
               <p className="text-[11px] text-muted-foreground font-mono mb-4">{categoryDescriptions[selectedCategory]}</p>
               <div className="space-y-2">
                 {selectedSkills.map(({ name, logo, hasDarkVariant, featured }) => (
@@ -1148,6 +1149,7 @@ function SkillsSection() {
                         )}
                   </div>
                 ))}
+              </div>
               </div>
             </motion.div>
           </AnimatePresence>
