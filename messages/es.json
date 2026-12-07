@@ -9,8 +9,7 @@
     "links": "Links"
   },
   "Hero": {
-    "subtitle": "Construyo lo que me gusta. Eso es todo.",
-    "ctaPrimary": "Ver proyectos"
+    "subtitle": "Construyo lo que me gusta. Eso es todo."
   },
   "About": {
     "heading": "About",
@@ -25,7 +24,6 @@
     "statsTechnologies": "Tecnologías usadas",
     "statsYears": "Años creando",
     "statsCommits": "Servidores autogestionados",
-    "focusLabel": "Focus",
     "momentum": {
       "label": "Ritmo de desarrollo",
       "description": "Una lectura ligera de mi energía actual para programar basada en los commits de los últimos 7 días.",
@@ -35,15 +33,6 @@
       "updated": "Actualizado",
       "unavailable": "No se pudo leer el medidor ahora mismo. Inténtalo de nuevo en un momento.",
       "note": "Las cifras son aproximadas."
-    },
-    "focus": {
-      "webDev": "Desarrollo web",
-      "discordBots": "Bots de Discord",
-      "serverOps": "Administración de servidores",
-      "networking": "Redes",
-      "aiAssisted": "Desarrollo con IA",
-      "rapidPrototyping": "Prototipado rápido",
-      "problemSolving": "Resolución de problemas"
     },
     "linksLabel": "Links",
     "role": "Desarrollador independiente",
@@ -61,7 +50,6 @@
       "j3": "un estudiante de tercer año de secundaria",
       "h3": "un estudiante de tercer año de bachillerato"
     },
-    "serversOnline": "{online}/{total} en línea",
     "interestsLabel": "Intereses",
     "interests": {
       "aviation": {
@@ -161,9 +149,7 @@
   "Footer": {
     "terms": "Términos de uso",
     "license": "Licencia",
-    "ntpSynced": "sincronizado con {server}",
-    "ntpDeviceOffset": "desfase del dispositivo {offset}",
-    "ntpAccuracy": "error estimado ±{accuracy} ms"
+    "ntpSynced": "sincronizado con {server}"
   },
   "Language": {
     "label": "Idioma",
@@ -533,7 +519,6 @@
     "subtitle": "Amigos y sitios con los que intercambio enlaces",
     "ctaTitle": "Intercambio de enlaces abierto",
     "empty": "¿Quieres intercambiar enlaces? Contáctame por X, Discord o el formulario.",
-    "visitSite": "Visitar sitio",
     "discordCopied": "Nombre de usuario de Discord copiado",
     "ctaContact": "Ir a contacto",
     "siteInfo": "Para tu enlace"

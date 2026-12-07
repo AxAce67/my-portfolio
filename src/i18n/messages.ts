@@ -10,8 +10,7 @@ import es from '../../messages/es.json';
 import fr from '../../messages/fr.json';
 import pt from '../../messages/pt.json';
 
-// Typed access to the message files for server code (page metadata) that
-// runs outside react-i18next. Every locale has the same keys as ja.json.
+// for server code (metadata) outside react-i18next; every locale has ja.json's keys
 export type Messages = typeof ja;
 
 const messages: Record<AppLocale, Messages> = { en, ja, 'zh-cn': zhCn, 'zh-tw': zhTw, ko, es, fr, pt };
@@ -20,9 +19,7 @@ export function getMessages(locale: AppLocale): Messages {
   return messages[locale] ?? messages.en;
 }
 
-// The strings the browser needs for one locale. The [locale] layout passes
-// this to the client, so only the current language is sent instead of all
-// eight being bundled into the client JavaScript.
+// only the current language is sent to the client, not all eight
 export function getClientMessages(locale: AppLocale): Record<string, unknown> {
   return locale === 'en' ? messages.en : mergeMessages(messages.en, messages[locale]);
 }

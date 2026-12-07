@@ -22,7 +22,6 @@ type ProjectRow = Models.Row & {
   service_url: string | null;
 };
 
-// 'project': something built or run; 'service': something visitors can use.
 export type ProjectKind = 'project' | 'service';
 
 function toKind(value: string | null | undefined): ProjectKind {
@@ -88,8 +87,7 @@ async function fetchPublishedProjectsWithTags(limit?: number): Promise<HomeProje
     tableId: PROJECTS_TABLE_ID,
     queries: [
       Query.equal('is_published', true),
-      // Lists only need the card fields; skipping the article bodies keeps
-      // the response small as the number of projects grows.
+      // lists skip the article bodies to keep the response small
       Query.select(['title', 'description', 'thumbnail_url', 'tags', 'kind', 'status']),
       Query.orderDesc('$updatedAt'),
       Query.limit(limit ?? 100),
@@ -182,7 +180,6 @@ async function getCachedProjectDetail(id: string): Promise<ProjectRow | null> {
       tableId: PROJECTS_TABLE_ID,
       rowId: id,
     });
-    // Publishing is the only gate; the status is shown as a badge.
     return row.is_published ? row : null;
   } catch (error) {
     const code = (error as { code?: number })?.code;
@@ -191,8 +188,7 @@ async function getCachedProjectDetail(id: string): Promise<ProjectRow | null> {
   }
 }
 
-// cache(): generateMetadata and the page both ask for the same project in
-// one request; this makes that a single Appwrite call.
+// generateMetadata and the page ask for the same project in one request
 export const getProjectById = cache(async (id: string): Promise<ProjectDetailResult> => {
   try {
     const row = await getCachedProjectDetail(id);
@@ -262,8 +258,7 @@ export async function getMutualLinks(): Promise<MutualLink[]> {
       tableId: MUTUAL_LINKS_TABLE_ID,
       queries: [Query.orderAsc('display_order'), Query.orderAsc('$createdAt'), Query.limit(100)],
     });
-    // The links are rendered as plain <a href>; drop anything that is not
-    // http(s) so a mistyped javascript:/data: URL can never become clickable.
+    // rendered as plain <a href>: drop anything but http(s) so javascript:/data: never becomes clickable
     return rows.rows.filter((row) => /^https?:\/\//i.test(row.url ?? '')).map((row) => ({
       id: row.$id,
       name: row.name ?? '',

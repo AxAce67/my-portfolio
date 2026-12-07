@@ -2,10 +2,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 
 type Translator = UseTranslationResponse<string, undefined>['t'];
 
-// react-i18next's namespace argument must match a literal top-level key
-// in messages/*.json (it doesn't walk dotted paths the way next-intl's
-// useTranslations('Dashboard.active') does). Split off the root
-// namespace ourselves and prefix every key lookup with the remainder.
+// react-i18next namespaces don't walk dotted paths like useTranslations('Dashboard.active'), so split and prefix here
 export function useTranslations(namespace?: string): Translator {
   const [ns, ...rest] = namespace ? namespace.split('.') : [];
   const prefix = rest.join('.');

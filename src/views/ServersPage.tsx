@@ -35,7 +35,6 @@ type LiveDevice = {
 
 type LiveMetrics = {
   name: string;
-  /** Beszel: 'up' | 'down' | 'paused' | 'pending' */
   status?: string | null;
   cpuPercent: number | null;
   cpuThreads: number | null;
@@ -49,9 +48,7 @@ type LiveMetrics = {
 
 const REFRESH_INTERVAL_MS = 30_000;
 
-// Tailscale's device `name` is a full FQDN (e.g.
-// "jp-server.taile106e9.ts.net"); compare case-insensitively against just
-// the short label so config entries don't need to match exact casing/FQDN.
+// Tailscale names are FQDNs; compare the short label case-insensitively
 function shortName(value: string): string {
   return value.split('.')[0]?.toLowerCase() ?? '';
 }
@@ -136,8 +133,7 @@ export default function ServersPage() {
         setLastUpdated(new Date());
       })
       .catch(() => {
-        // Tailscale check unavailable (no API key configured yet, network
-        // error, etc.) — fall back to the manual `status` field below.
+        // no API key or network error: fall back to the manual `status`
         if (cancelledRef.current) return;
         setLiveDevices((prev) => prev ?? []);
         setLiveMetrics((prev) => prev ?? []);
@@ -179,7 +175,6 @@ export default function ServersPage() {
     metrics: ReturnType<typeof findLiveMetrics>,
   ): ServerStatus => {
     if (live) return live.online ? 'online' : 'offline';
-    // servers outside the tailnet: Beszel knows whether they are up
     if (metrics?.status === 'up') return 'online';
     if (metrics?.status === 'down') return 'offline';
     if (metrics?.status === 'paused') return 'maintenance';
@@ -246,8 +241,7 @@ export default function ServersPage() {
           direction="backward"
           className="back-link"
           onClick={() => {
-            // Only when the reader came from the home page (it saved a scroll
-            // position). Opened from a direct link, home starts at the top.
+            // only when the reader came from home (it saved a scroll position)
             if (readSessionValue(navigationStateKeys.homeScrollY) !== null) {
               writeSessionValue(navigationStateKeys.returnToProjects, '1');
             }
@@ -380,7 +374,6 @@ export default function ServersPage() {
         })}
       </div>
 
-      {/* where they run: one pin per city, coloured by how many there are up */}
       <div className="bento-card bento-card--static mt-4 p-5 hover:border-border">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <span className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">Locations</span>

@@ -16,47 +16,9 @@
 
   --font-sans: var(--font-geist-sans), -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
-
-  --animate-blink: blink 0.7s step-end infinite;
-  --animate-float: float 3s ease-in-out infinite;
-  --animate-scroll-left: scrollLeft 40s linear infinite;
-
-  @keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-  @keyframes scrollLeft {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+/* Tailwind v4 border defaults to currentcolor; keep the v3 look */
 @layer base {
   *,
   ::after,
@@ -67,64 +29,14 @@
   }
 }
 
-@utility nav-link {
-  /* Nav link with slide-in underline */
-  position: relative;
-  padding-bottom: 2px;
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background: var(--foreground);
-    transition: width 0.3s ease;
-  }
-
-  &:hover::after {
-    width: 100%;
-  }
-
-  &.active::after {
-    width: 100%;
-  }
-}
-
-@utility active {
-  & .nav-link::after {
-    width: 100%;
-  }
-}
-
-@utility section-label {
-  /* Terminal-style section label */
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.8rem;
-  color: var(--muted-foreground);
-  margin-bottom: 1rem;
-  letter-spacing: 0.05em;
-
-  @media (max-width: 640px) {
-    font-size: 0.72rem;
-    margin-bottom: 0.75rem;
-    letter-spacing: 0.08em;
-  }
-}
-
 @utility site-header {
-  /* Floating header: the wrapper is transparent and lets clicks through;
-     the rounded bar inside (.site-header-bar) carries the surface. */
+  /* the wrapper lets clicks through; .site-header-bar carries the surface */
   top: 0;
   pointer-events: none;
 }
 
 @utility site-header-bar {
-  /* At the top of the page the header is flat and wide; once the page is
-     scrolled (.is-scrolled on the header) it shrinks into a floating pill.
-     The blur comes from a class on the element (this CSS pipeline drops
-     backdrop-filter in here). */
+  /* the blur is a class on the element: this pipeline drops backdrop-filter here */
   pointer-events: auto;
   max-width: 64rem;
   margin-top: 0;
@@ -158,26 +70,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-  }
-}
-
-@utility card-hover {
-  /* Card hover effect */
-  transition:
-    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-
-  &:hover {
-    transform: translateY(-4px);
-    border-color: var(--border-hover);
-  }
-
-  @media (hover: none) and (pointer: coarse) {
-    &:hover {
-      transform: none;
-      box-shadow: none;
-      opacity: 1;
-    }
   }
 }
 
@@ -248,51 +140,6 @@
   }
 }
 
-@utility separator {
-  /* Separator line */
-  height: 1px;
-  background: var(--border);
-  width: 100%;
-}
-
-@utility scroll-container {
-  /* Infinite scroll container */
-  overflow: clip;
-  overflow-clip-margin: 8px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 10%,
-    black 90%,
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 10%,
-    black 90%,
-    transparent
-  );
-
-  @media (hover: none) and (pointer: coarse) {
-    overflow-x: auto;
-    overflow-y: visible;
-    overflow-clip-margin: 0;
-    padding-inline: 1rem;
-    scrollbar-width: none;
-    mask-image: none;
-    -webkit-mask-image: none;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-}
-
 @utility tech-card {
   /* Shared surface cards */
   background: var(--card);
@@ -347,8 +194,7 @@
   /* Project Card */
   overflow: hidden;
 
-  /* hover looks only where there is a real hover (a mouse); on phones a tap
-     would otherwise leave the card lit until the next tap */
+  /* real hover only: a tap on a phone would leave the card lit */
   @media (hover: hover) {
     &:hover {
       border-color: var(--border-hover);
@@ -654,22 +500,6 @@
   }
 }
 
-@utility gantt-arrow {
-  /* Arrow: solid triangle, positioned so left edge is at cell center */
-  position: absolute;
-  left: 50%;
-  top: calc(50% - 7px);
-  z-index: 3;
-  color: var(--foreground);
-  display: flex;
-  align-items: center;
-  line-height: 0;
-
-  & svg {
-    display: block;
-  }
-}
-
 @utility gantt-check {
   position: relative;
   z-index: 3;
@@ -738,32 +568,6 @@
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
-}
-
-@utility scroll-track {
-  @media (hover: none) and (pointer: coarse) {
-    width: max-content;
-    padding-right: 1rem;
-  }
-
-  /* Scroll Track for Tech Stack */
-  display: flex;
-  gap: 1rem;
-  width: max-content;
-}
-
-@utility scroll-left {
-  @media (hover: none) and (pointer: coarse) {
-    animation: none;
-  }
-  animation: scrollLeft 42s linear infinite;
-}
-
-@utility scroll-right {
-  @media (hover: none) and (pointer: coarse) {
-    animation: none;
-  }
-  animation: scrollRight 42s linear infinite;
 }
 
 @utility success-countdown-bar {
@@ -903,8 +707,7 @@
     vertical-align: top;
   }
 
-  /* The article already has a divider above it; a heading's own top
-     margin on top of that read as an oddly large gap. */
+  /* the article already has a divider above it */
   & > :first-child,
   & > :first-child > :first-child {
     margin-top: 0;
@@ -925,9 +728,7 @@
 }
 
 @utility back-link {
-  /* Shared "← back" control. Quiet text at rest, with a padded hover
-     surface so the hit area is comfortable; the negative margin keeps the
-     text aligned with the content edge below it. */
+  /* negative margin keeps the text aligned with the content edge */
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -949,141 +750,6 @@
     outline: 2px solid var(--foreground);
     outline-offset: 2px;
   }
-}
-
-@utility globe-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-/* Labels ride on the CSS anchors cobe exposes for each marker. Browsers
-   without anchor positioning would stack them in a corner, so they only
-   render where position-anchor is supported. */
-@utility globe-label {
-  display: none;
-  position: absolute;
-  left: anchor(right);
-  bottom: anchor(top);
-  margin: 0 0 0.35rem 0.4rem;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 0.6rem;
-  background: rgb(10 10 12 / 0.6);
-  backdrop-filter: blur(6px);
-  color: rgb(255 255 255 / 0.92);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  pointer-events: none;
-  transition:
-    opacity 0.3s ease,
-    filter 0.3s ease;
-
-  @supports (position-anchor: --a) {
-    @media (min-width: 640px) {
-      display: block;
-    }
-  }
-}
-
-/* Flat marker dot pinned to the globe surface, replacing cobe's raised
-   markers wherever anchor positioning is available. */
-@utility globe-dot {
-  display: none;
-  position: absolute;
-  left: anchor(center);
-  top: anchor(center);
-  width: 7px;
-  height: 7px;
-  translate: -50% -50%;
-  border-radius: 9999px;
-  background: rgb(102 222 194);
-  box-shadow:
-    0 0 0 1.5px rgb(10 10 12 / 0.75),
-    0 0 10px 1px rgb(102 222 194 / 0.55);
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-
-  @supports (position-anchor: --a) {
-    display: block;
-  }
-}
-
-@utility globe-label--left {
-  left: auto;
-  right: anchor(left);
-  margin: 0 0.4rem 0.35rem 0;
-}
-
-@utility globe-label--interactive {
-  pointer-events: auto;
-  cursor: pointer;
-  text-align: left;
-  transition:
-    opacity 0.3s ease,
-    filter 0.3s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-
-  &:hover,
-  &[aria-expanded='true'] {
-    border-color: rgb(102 222 194 / 0.6);
-    background: rgb(10 10 12 / 0.8);
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgb(102 222 194);
-    outline-offset: 2px;
-  }
-}
-
-/* Server card opened from a globe label, hanging just below the marker. */
-@utility globe-panel {
-  display: none;
-  position: fixed;
-  left: anchor(center);
-  top: anchor(center);
-  z-index: 40;
-  width: 17rem;
-  margin: 0.75rem 0 0 -0.75rem;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: 0.9rem;
-  background: rgb(10 10 12 / 0.78);
-  backdrop-filter: blur(10px);
-  color: rgb(255 255 255 / 0.92);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
-  animation: globePanelIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-
-  @supports (position-anchor: --a) {
-    @media (min-width: 640px) {
-      display: block;
-    }
-  }
-}
-
-@keyframes globePanelIn {
-  from {
-    opacity: 0;
-    translate: 0 -4px;
-  }
-}
-
-@utility globe-label__title {
-  display: block;
-  color: rgb(255 255 255 / 0.95);
-}
-
-@utility globe-label__detail {
-  display: block;
-  margin-top: 0.1rem;
-  font-size: 0.6rem;
-  color: rgb(255 255 255 / 0.6);
 }
 
 @utility markdown-article-image {
@@ -1153,11 +819,7 @@
     padding: 0;
   }
 
-  /* Match the published article's typography (see .article-content above)
-     using BlockNote's own scoped selectors/vars, instead of reusing
-     .article-content's broad tag selectors — those also hit Mantine's
-     slash-menu/toolbar markup (plain <p>/<h3> tags) since the menu is
-     rendered inside this same tree, not portaled out. */
+  /* BlockNote's scoped selectors: .article-content's tag selectors would also hit the slash menu and toolbar */
   .project-editor-blocknote & {
     min-height: 0;
     padding: 0;
@@ -1178,41 +840,8 @@
   }
 }
 
-@utility article-content--blocknote {
-  & p {
-    margin-top: 0;
-    margin-bottom: 0;
-    color: inherit;
-  }
-
-  & h1 {
-    margin-top: 0;
-    margin-bottom: 0;
-    line-height: inherit;
-    letter-spacing: inherit;
-  }
-
-  & h2 {
-    margin-top: 0;
-    margin-bottom: 0;
-    line-height: inherit;
-    letter-spacing: inherit;
-  }
-
-  & h3 {
-    margin-top: 0;
-    margin-bottom: 0;
-    line-height: inherit;
-    letter-spacing: inherit;
-  }
-}
-
 @utility project-editor-blocknote {
-  /* Match the published article's typography (see .article-content above)
-     using BlockNote's own scoped selectors/vars, instead of reusing
-     .article-content's broad tag selectors — those also hit Mantine's
-     slash-menu/toolbar markup (plain <p>/<h3> tags) since the menu is
-     rendered inside this same tree, not portaled out. */
+  /* BlockNote's scoped selectors: .article-content's tag selectors would also hit the slash menu and toolbar */
   & .bn-editor {
     min-height: 0;
     padding: 0;
@@ -1312,9 +941,7 @@
 
   /* ========== Base Styles ========== */
 
-  /* The old universal margin/padding reset is covered by Tailwind's
-     preflight. Kept here it would sit in the utilities layer and cancel
-     space-y-* / space-x-* (which use zero-specificity :where selectors). */
+  /* no universal reset here: in the utilities layer it would cancel space-y-* / space-x-* */
 
   html {
     scroll-behavior: auto;
@@ -1326,14 +953,9 @@
   body {
     color: var(--foreground);
     background: var(--background);
-    /* No overflow-y here: any scroll value turns body into its own scroll
-       container (clip then computes to hidden), and position: sticky stops
-       working. html's scrollbar-gutter keeps the layout from shifting. */
+    /* no overflow-y: any scroll value makes body a scroll container and breaks position: sticky */
     overflow-x: clip;
-    /* Geist Sans only covers Latin glyphs; Japanese uses the device's own
-       Japanese font (Hiragino on Apple, Noto Sans CJK on Android/Linux, Yu
-       Gothic on Windows). A Japanese web font was ~25 files / 550KB on every
-       first load and held back the first paint on phones (2026-11-23). */
+    /* Japanese uses the device font; a web font was ~550KB and delayed the first paint on phones */
     font-family:
       var(--font-geist-sans),
       -apple-system,
@@ -1351,8 +973,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Text fields draw their own focus border/ring, so they are left out here
-     (both together read as a double ring). */
+  /* text fields draw their own focus ring; both together read as a double ring */
   :where(a, button, select, [tabindex]):focus-visible {
     outline: 2px solid rgb(var(--foreground-rgb) / 0.85);
     outline-offset: 3px;
@@ -1363,11 +984,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Keep Japanese punctuation at its full em width. Chromium's default
-   `text-spacing-trim: normal` contextually compresses punctuation such as
-   "。"/"！", which makes it look glued to adjacent text at small sizes.
-   This is inherited across the Japanese UI, so translations do not need
-   manual spaces around punctuation. */
+  /* Chromium's text-spacing-trim squeezes 。！ against adjacent text */
   html[lang='ja'] body {
     letter-spacing: 0.04em;
     text-spacing-trim: space-all;
@@ -1446,13 +1063,7 @@
     animation: legal-surface-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-
-  .app-shell {
-    position: relative;
-  }
-
-  /* Fallback page enter for browsers without view transitions (set by
-     runRouteTransition for ~320ms after the new page has committed). */
+  /* set by runRouteTransition when view transitions are unavailable */
   html.route-enter-fallback main {
     animation: mobilePageIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -1476,46 +1087,6 @@
   }
 
   /* Removed heavy full-screen gradients to fix scroll jank */
-
-  html.locale-switch-enter .app-shell {
-    animation: locale-shell-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  html.locale-switch-enter body::after {
-    opacity: 0;
-    transform: scale(1.012);
-  }
-
-  @media (pointer: coarse), (any-pointer: coarse) {
-    html.locale-switch-pending .app-shell,
-    html.locale-switch-enter .app-shell,
-    html.locale-switch-pending body::after,
-    html.locale-switch-enter body::after {
-      transform: none;
-      filter: none;
-    }
-
-    html.locale-switch-pending .app-shell {
-      opacity: 0.88;
-      transition:
-        opacity 140ms ease,
-        transform 160ms ease;
-    }
-
-    html.locale-switch-pending body::after {
-      opacity: 0.56;
-      transition: opacity 160ms ease;
-    }
-
-    html.locale-switch-enter .app-shell {
-      animation: locale-mobile-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    html.locale-switch-enter body::after {
-      opacity: 0;
-      transition: opacity 180ms ease;
-    }
-  }
 
   .locale-select {
     /* width driven by trigger content */
@@ -1824,34 +1395,6 @@
     }
   }
 
-  @keyframes locale-shell-enter {
-    from {
-      opacity: 0.72;
-      transform: translateY(10px) scale(0.996);
-      filter: blur(8px) saturate(0.94);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0) saturate(1);
-    }
-  }
-
-  @keyframes locale-mobile-enter {
-    from {
-      opacity: 0.78;
-      transform: translateY(8px);
-      filter: blur(4px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-  }
-
   @keyframes mobile-nav-sheet-in {
     from {
       opacity: 0;
@@ -1867,10 +1410,6 @@
   @media (prefers-reduced-motion: reduce) {
     html:not(.theme-transition)::view-transition-old(root),
     html:not(.theme-transition)::view-transition-new(root) {
-      animation: none;
-    }
-
-    html.locale-switch-enter .app-shell {
       animation: none;
     }
   }
@@ -1926,163 +1465,10 @@
     background: var(--foreground);
     color: var(--background);
   }
-
-  /* ========== Components ========== */
 }
 
 @layer utilities {
-  /* ========== Keyframes ========== */
-
-  @keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-
-    50% {
-      opacity: 0;
-    }
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes scrollLeft {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(-50%);
-    }
-  }
-
-  .animate-fade-in {
-    animation: fadeInUp 0.5s ease-out both;
-  }
-
-  /* ========== Hero Entrance Animations ========== */
-
-  .hero-v3-badge {
-    animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-  }
-  .hero-v3-title {
-    animation: heroV3TitleIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-  }
-  .hero-v3-subtitle {
-    animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
-  }
-
-  @keyframes heroV3TitleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.97) translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-
-  @keyframes heroFadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes heroFadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  .hero-v3-globe {
-    animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-v3-badge,
-    .hero-v3-title,
-    .hero-v3-subtitle,
-    .hero-v3-globe {
-      animation: none;
-    }
-  }
-
-  /* ========== Hero: globe ========== */
-
-  .hero-globe-canvas {
-    flex: 0 0 auto;
-    border-radius: 50%;
-    box-shadow:
-      inset 0 0 0 1px var(--hero-border),
-      0 0 24px rgba(var(--hero-accent-rgb), 0.18);
-  }
-
-  /* ========== Hero clock ========== */
-
-  .hero-clock {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .hero-clock__loc,
-  .hero-clock__tz {
-    opacity: 0.7;
-  }
-
-  .hero-clock__sep {
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: var(--muted-foreground);
-    opacity: 0.6;
-  }
-
-  .hero-clock__time {
-    color: var(--hero-fg);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  @keyframes scrollRight {
-    0% {
-      transform: translateX(-50%);
-    }
-
-    100% {
-      transform: translateX(0);
-    }
-  }
+  /* ========== Contact success ========== */
 
   @keyframes successCountdownShrink {
     from {
@@ -2270,20 +1656,6 @@
     opacity: 0.85;
   }
 
-  /* Blockquote for license text */
-  .legal-doc-blockquote {
-    margin: 1.5rem 0 0;
-    padding: 1.5rem 2rem;
-    border-left: 3px solid var(--foreground);
-    background: var(--muted);
-    border-radius: 0 0.5rem 0.5rem 0;
-  }
-
-  .legal-doc-blockquote p {
-    color: var(--foreground);
-    opacity: 0.75;
-  }
-
   /* Table for libraries */
   .legal-doc-table {
     width: 100%;
@@ -2342,10 +1714,6 @@
 
     .legal-doc-title {
       font-size: 1.6rem;
-    }
-
-    .legal-doc-blockquote {
-      padding: 1rem 1.25rem;
     }
 
     .legal-doc-table th,

@@ -19,7 +19,6 @@ const LocaleContext = createContext<LocaleContextValue>({
 type Props = {
   children: ReactNode;
   initialLocale: AppLocale;
-  // this locale's strings (English filled in), sent by the server layout
   messages: Record<string, unknown>;
 };
 
@@ -43,8 +42,7 @@ export function LocaleProvider({ children, initialLocale, messages }: Props) {
       setLocaleState(nextLocale);
       document.documentElement.lang = nextLocale;
       if (i18n.language === nextLocale) return;
-      // only the page's own language is loaded up front; fetch another one
-      // the first time it is picked, then switch
+      // only the page's language is loaded up front; fetch another on first pick
       if (i18n.hasResourceBundle(nextLocale, 'Navigation')) {
         void i18n.changeLanguage(nextLocale);
         return;
@@ -58,8 +56,6 @@ export function LocaleProvider({ children, initialLocale, messages }: Props) {
   );
 
   useEffect(() => {
-    // the layout re-rendered for another locale (e.g. a link to /en): its
-    // strings came with it
     addBundles(initialLocale, messages);
     setLocale(initialLocale);
   }, [initialLocale, messages, addBundles, setLocale]);

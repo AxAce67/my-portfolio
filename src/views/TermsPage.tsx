@@ -19,8 +19,7 @@ const sections = [
 
 export default function TermsPage() {
   const t = useTranslations('Terms');
-  // Opened from the home page footer (it saved the scroll position): go back
-  // to that place instead of the top. Read after mount to match the server HTML.
+  // opened from the home footer: go back to that place; read after mount to match the server HTML
   const [cameFromHome, setCameFromHome] = useState(false);
   useEffect(() => {
     setCameFromHome(readSessionValue(navigationStateKeys.homeScrollY) !== null);

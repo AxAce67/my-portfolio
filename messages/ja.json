@@ -9,8 +9,7 @@
     "links": "Links"
   },
   "Hero": {
-    "subtitle": "好きなものを作る。それだけ。",
-    "ctaPrimary": "Projects を見る"
+    "subtitle": "好きなものを作る。それだけ。"
   },
   "About": {
     "heading": "About",
@@ -25,7 +24,6 @@
     "statsTechnologies": "使用技術",
     "statsYears": "開発年数",
     "statsCommits": "セルフホストサーバー数",
-    "focusLabel": "Focus",
     "momentum": {
       "label": "Development Momentum",
       "description": "直近7日間のコミットから、開発のテンションを可視化しています。",
@@ -35,15 +33,6 @@
       "updated": "更新",
       "unavailable": "メーターの読み取りに失敗しました。少し待って再読み込みしてください。",
       "note": "数字は目安です"
-    },
-    "focus": {
-      "webDev": "Web 開発",
-      "discordBots": "Discord Bot",
-      "serverOps": "サーバー運用",
-      "networking": "ネットワーク",
-      "aiAssisted": "AI 活用",
-      "rapidPrototyping": "高速プロトタイピング",
-      "problemSolving": "課題解決"
     },
     "linksLabel": "Links",
     "role": "個人開発者",
@@ -61,7 +50,6 @@
       "j3": "中学3年生",
       "h3": "高校3年生"
     },
-    "serversOnline": "{online}/{total} 台オンライン",
     "interestsLabel": "興味あること",
     "interests": {
       "aviation": {
@@ -161,9 +149,7 @@
   "Footer": {
     "terms": "利用規約",
     "license": "ライセンス",
-    "ntpSynced": "{server} と同期",
-    "ntpDeviceOffset": "この端末との差 {offset}",
-    "ntpAccuracy": "推定誤差 ±{accuracy} ms"
+    "ntpSynced": "{server} と同期"
   },
   "Language": {
     "label": "言語",
@@ -533,7 +519,6 @@
     "subtitle": "相互リンクしているサイトの紹介",
     "ctaTitle": "相互リンクを募集中です",
     "empty": "掲載をご希望の方は、X・Discord・お問い合わせフォームから気軽にご連絡ください！",
-    "visitSite": "サイトを見る",
     "discordCopied": "Discordユーザー名をコピーしました",
     "ctaContact": "お問い合わせへ",
     "siteInfo": "掲載用の情報"

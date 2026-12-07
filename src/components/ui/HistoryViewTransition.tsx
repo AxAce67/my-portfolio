@@ -4,13 +4,7 @@ import { useEffect } from 'react';
 import { canUseSharedElementTransitions } from '@/lib/viewTransitions';
 import { startScrollMemory } from '@/lib/scrollMemory';
 
-// Browser back/forward between a project card and its article should morph
-// the thumbnail the same way the in-page links do. Next.js handles popstate
-// by re-rendering right away, which is too early: the view transition has to
-// snapshot the old page first. So the popstate is held back, the transition
-// starts, and only inside its update callback is the event handed on to
-// Next.js. The callback then waits until the old page has been replaced
-// (ScrollToTop puts the new page at its remembered position in that commit).
+// Next.js re-renders on popstate before a view transition can snapshot the old page, so hold the event and replay it inside the transition.
 
 const SHARED_SELECTOR = '[style*="view-transition-name: proj-"]';
 const WAIT_TIMEOUT_MS = 1500;
@@ -36,8 +30,7 @@ function waitUntilDetached(elements: Element[]): Promise<void> {
 
 export function HistoryViewTransition() {
   useEffect(() => {
-    // Registered first so its popstate listener sees the event before the
-    // one below holds it back.
+    // registered first so it sees popstate before the listener below holds it back
     startScrollMemory();
     if (!canUseSharedElementTransitions()) return;
 
@@ -47,14 +40,9 @@ export function HistoryViewTransition() {
       const shared = Array.from(document.querySelectorAll(SHARED_SELECTOR));
       if (shared.length === 0) return;
 
-      // Capture listeners on window run before Next.js's own popstate
-      // listener, so this keeps it from seeing the event until the replay.
       event.stopImmediatePropagation();
 
-      // On a back/forward the old page gets scrolled to the destination's
-      // saved position right after popstate (a short article lands on its
-      // footer), and the snapshot would capture that. Put the old page back
-      // where it was in the next frame, which runs before the snapshot.
+      // the old page was just scrolled to the destination's position; put it back before the snapshot
       const scrollYAtPop = window.scrollY;
       window.requestAnimationFrame(() => {
         if (Math.abs(window.scrollY - scrollYAtPop) > 1) window.scrollTo(0, scrollYAtPop);

@@ -17,17 +17,11 @@ function useCurrentLocale(): AppLocale {
     return useAppLocale();
 }
 
-// Paths passed around the app are written without a locale prefix
-// (e.g. "/projects"), matching the old next-intl convention where the
-// framework added it automatically. This helper does that for Next links:
-// paths that already start with a known locale segment (or
-// are external/anchor/mailto links) are left untouched.
+// app paths are written without a locale; add it unless already present or external
 function withLocale(path: string, locale: AppLocale): string {
     if (!path.startsWith('/') || path.startsWith('//')) return path;
 
-    // Split off the hash before prefixing so "/#projects" becomes
-    // "/ja#projects", not "/ja/#projects" (which leaves a trailing slash
-    // on the pathname and breaks home-page detection elsewhere).
+    // split off the hash so "/#projects" becomes "/ja#projects", not "/ja/#projects"
     const hashIndex = path.indexOf('#');
     const pathAndSearch = hashIndex === -1 ? path : path.slice(0, hashIndex);
     const hash = hashIndex === -1 ? '' : path.slice(hashIndex);

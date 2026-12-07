@@ -24,9 +24,7 @@ const ROUTE_ENTER_FALLBACK_CLASS = 'route-enter-fallback';
 
 declare global {
   interface Window {
-    // Lets code on the destination page (e.g. a section-scroll restoration
-    // hook) wait for the route's enter animation to actually finish before
-    // doing its own motion, instead of competing with it for frames.
+    // lets the destination page wait for the enter animation instead of competing with it for frames
     __routeTransitionFinished?: Promise<void>;
   }
 }
@@ -61,12 +59,7 @@ export function isPlainLeftClick(event: ClickLikeEvent) {
   return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-// Next.js App Router navigations commit asynchronously (the destination's
-// RSC payload is fetched first), so flushSync() alone returns before the new
-// page exists and the "after" snapshot has nothing to morph into. Resolve
-// once the URL has changed (Next updates history when the new tree commits),
-// then give React one more task to finish painting. The timeout keeps a slow
-// or same-URL navigation from freezing the screen.
+// App Router commits asynchronously, so wait for the URL change and one more task before the "after" snapshot; the timeout keeps slow or same-URL navigations from freezing the screen
 const NAVIGATION_WAIT_TIMEOUT_MS = 1500;
 
 function waitForNavigation(previousUrl: string): Promise<void> {
@@ -77,8 +70,7 @@ function waitForNavigation(previousUrl: string): Promise<void> {
         window.setTimeout(resolve, 0);
         return;
       }
-      // setTimeout rather than requestAnimationFrame: rendering is paused
-      // while a view transition waits for its update callback.
+      // not requestAnimationFrame: rendering is paused while a view transition waits for its callback
       window.setTimeout(check, 16);
     };
     check();
@@ -142,8 +134,7 @@ export function runRouteTransition(
   root.classList.toggle(ROUTE_TRANSITION_DOCUMENT_CLASS, options?.variant === 'document');
 
   if (!transitionDocument.startViewTransition) {
-    // Browsers without view transitions (e.g. iOS 17 and older): swap the page,
-    // then fade the new one in with a plain CSS animation (.route-enter-fallback).
+    // no view transitions (iOS 17 and older): swap, then fade in with .route-enter-fallback
     root.classList.remove(ROUTE_TRANSITION_CLASS, ROUTE_TRANSITION_DOCUMENT_CLASS);
     window.__routeTransitionFinished = navigateAndWait(action).then(
       () =>

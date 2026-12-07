@@ -9,8 +9,7 @@
     "links": "Links"
   },
   "Hero": {
-    "subtitle": "Building what I love. That's it.",
-    "ctaPrimary": "View Projects"
+    "subtitle": "Building what I love. That's it."
   },
   "About": {
     "heading": "About",
@@ -25,7 +24,6 @@
     "statsTechnologies": "Technologies Used",
     "statsYears": "Years Building",
     "statsCommits": "Self-hosted Servers",
-    "focusLabel": "Focus",
     "momentum": {
       "label": "Dev Momentum",
       "description": "A playful read on my current coding energy based on commits from the last 7 days.",
@@ -35,15 +33,6 @@
       "updated": "Updated",
       "unavailable": "Could not read the meter right now. Please try again in a moment.",
       "note": "Numbers are rough estimates."
-    },
-    "focus": {
-      "webDev": "Web Development",
-      "discordBots": "Discord Bots",
-      "serverOps": "Server Ops",
-      "networking": "Networking",
-      "aiAssisted": "AI-assisted Dev",
-      "rapidPrototyping": "Rapid Prototyping",
-      "problemSolving": "Problem Solving"
     },
     "linksLabel": "Links",
     "role": "Independent Developer",
@@ -61,7 +50,6 @@
       "j3": "a third-year junior high school student",
       "h3": "a third-year high school student"
     },
-    "serversOnline": "{online}/{total} online",
     "interestsLabel": "Interests",
     "interests": {
       "aviation": {
@@ -161,9 +149,7 @@
   "Footer": {
     "terms": "Terms of Use",
     "license": "License",
-    "ntpSynced": "synced with {server}",
-    "ntpDeviceOffset": "device offset {offset}",
-    "ntpAccuracy": "estimated error ±{accuracy} ms"
+    "ntpSynced": "synced with {server}"
   },
   "Language": {
     "label": "Language",
@@ -533,7 +519,6 @@
     "subtitle": "Friends and sites I'm linked up with",
     "ctaTitle": "Open for mutual links",
     "empty": "Want to exchange links? Reach out through X, Discord, or the contact form.",
-    "visitSite": "Visit site",
     "discordCopied": "Copied Discord username",
     "ctaContact": "Go to contact",
     "siteInfo": "For your link"

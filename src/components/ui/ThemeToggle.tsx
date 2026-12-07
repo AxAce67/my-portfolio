@@ -21,9 +21,6 @@ export function ThemeToggle() {
             return;
         }
 
-        // The new theme grows as a circle from the middle of this button until
-        // it reaches the farthest corner (the vt-circle-expand keyframes in
-        // globals.css read these three variables).
         const rect = event.currentTarget.getBoundingClientRect();
         const x = rect.left + rect.width / 2;
         const y = rect.top + rect.height / 2;
@@ -34,8 +31,7 @@ export function ThemeToggle() {
         root.classList.add('theme-transition');
 
         const transition = document.startViewTransition(() => {
-            // Swap the class here too: the provider does it in an effect, which
-            // may run after the browser takes the "new" snapshot.
+            // the provider swaps the class in an effect, which may run after the "new" snapshot
             root.classList.remove('light', 'dark');
             root.classList.add(newTheme);
             flushSync(() => setTheme(newTheme));

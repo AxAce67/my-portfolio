@@ -11,7 +11,6 @@ type Props = {
   statusLabels: Record<ServerStatus, string>;
 };
 
-// One grid cell = 10 SVG units. Each cell spans 360 / cols degrees.
 const CELL = 10;
 const DEG = 360 / WORLD_DOTS.cols;
 const WIDTH = WORLD_DOTS.cols * CELL;
@@ -22,11 +21,9 @@ const toXY = (lat: number, lon: number) => ({
   y: ((WORLD_DOTS.latTop - lat) / DEG) * CELL,
 });
 
-// Tokyo and Osaka are 4-12px apart on the map (phone to desktop), so their 24px tap
-// targets would overlap: nudge the pins apart a little on screen (px).
+// Tokyo and Osaka are only 4-12px apart, so nudge their pins apart to keep 24px tap targets from overlapping
 const PIN_NUDGE_X: Partial<Record<ServerCity, number>> = { tokyo: 10, osaka: -10 };
 
-// Tokyo and Osaka sit next to each other, so their labels go to opposite sides.
 const LABEL_SIDE: Record<ServerCity, 'left' | 'right'> = {
   tokyo: 'right',
   osaka: 'left',
@@ -47,7 +44,6 @@ const STATUS_DOT: Record<ServerStatus, string> = {
 };
 
 export function ServerMap({ servers, statusLabels }: Props) {
-  // land dots, computed once
   const dots = useMemo(() => {
     const out: { x: number; y: number }[] = [];
     WORLD_DOTS.data.forEach((row, r) => {
@@ -88,7 +84,6 @@ export function ServerMap({ servers, statusLabels }: Props) {
           >
             <button
               type="button"
-              // 24px to tap; the drawn pin stays 16px (inset-1 below)
               className="relative flex size-6 items-center justify-center rounded-full outline-none"
               aria-label={`${serverCities[city].name}: ${list.map((s) => `${s.name} ${statusLabels[s.status]}`).join(', ')}`}
             >
@@ -98,7 +93,6 @@ export function ServerMap({ servers, statusLabels }: Props) {
               <span className={`relative size-2.5 rounded-full ${DOT_CLASS[health]} ring-[3px] ring-card`} />
             </button>
 
-            {/* city · count, always visible */}
             <span
               className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap font-mono text-[11px] tracking-wide text-muted-foreground sm:block ${
                 side === 'right' ? 'left-full ml-1.5' : 'right-full mr-1.5'
@@ -108,7 +102,6 @@ export function ServerMap({ servers, statusLabels }: Props) {
               <span className="text-muted-foreground/60"> · {list.length}</span>
             </span>
 
-            {/* the servers there, on hover or keyboard focus */}
             <div className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 translate-y-1 opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
               <ul className="space-y-1 whitespace-nowrap rounded-lg border border-border bg-card px-3 py-2 text-[12px] shadow-lg">
                 {list.map((s) => (
@@ -124,7 +117,6 @@ export function ServerMap({ servers, statusLabels }: Props) {
         );
       })}
 
-      {/* phones: the map is too small for labels, so list the cities below it */}
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[11px] text-muted-foreground sm:hidden">
         {cities.map(({ city, list, health }) => (
           <li key={city} className="inline-flex items-center gap-1.5">

@@ -9,8 +9,7 @@
     "links": "Links"
   },
   "Hero": {
-    "subtitle": "做自己喜歡的東西。就這樣。",
-    "ctaPrimary": "查看專案"
+    "subtitle": "做自己喜歡的東西。就這樣。"
   },
   "About": {
     "heading": "About",
@@ -25,7 +24,6 @@
     "statsTechnologies": "使用技術",
     "statsYears": "開發年數",
     "statsCommits": "自建伺服器",
-    "focusLabel": "Focus",
     "momentum": {
       "label": "開發狀態",
       "description": "根據最近 7 天的提交記錄，大致呈現我目前的開發狀態。",
@@ -35,15 +33,6 @@
       "updated": "更新時間",
       "unavailable": "暫時無法讀取儀表，請稍後再試。",
       "note": "數字僅供參考。"
-    },
-    "focus": {
-      "webDev": "Web 開發",
-      "discordBots": "Discord 機器人",
-      "serverOps": "伺服器維運",
-      "networking": "網路",
-      "aiAssisted": "AI 輔助開發",
-      "rapidPrototyping": "快速原型",
-      "problemSolving": "問題解決"
     },
     "linksLabel": "Links",
     "role": "獨立開發者",
@@ -61,7 +50,6 @@
       "j3": "國中三年級",
       "h3": "高中三年級"
     },
-    "serversOnline": "{online}/{total} 台在線",
     "interestsLabel": "感興趣的事",
     "interests": {
       "aviation": {
@@ -161,9 +149,7 @@
   "Footer": {
     "terms": "使用條款",
     "license": "授權",
-    "ntpSynced": "已與 {server} 同步",
-    "ntpDeviceOffset": "本裝置偏差 {offset}",
-    "ntpAccuracy": "估計誤差 ±{accuracy} ms"
+    "ntpSynced": "已與 {server} 同步"
   },
   "Language": {
     "label": "語言",
@@ -533,7 +519,6 @@
     "subtitle": "互相交換連結的朋友與網站",
     "ctaTitle": "友情連結申請開放中",
     "empty": "如希望交換連結，歡迎透過 X、Discord 或聯絡表單與我聯繫！",
-    "visitSite": "前往網站",
     "discordCopied": "已複製 Discord 使用者名稱",
     "ctaContact": "前往聯絡",
     "siteInfo": "用於連結的資訊"

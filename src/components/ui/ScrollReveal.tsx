@@ -34,13 +34,7 @@ function useLightweightMotion() {
     return isLightweight;
 }
 
-// Reveal state shared by ScrollReveal and StaggerContainer.
-//  - 'static': as rendered on the server - fully visible. Content that is on
-//    screen when the page first appears stays this way, so it paints (and
-//    counts for FCP/LCP) without waiting for JavaScript.
-//  - 'hidden': set right after mount for content that is still off screen, so
-//    the change is never seen; it fades in when scrolled to.
-//  - 'shown': revealed.
+// 'static' (server-rendered, visible so it counts for FCP/LCP without JS), 'hidden' (off screen after mount), 'shown'
 type RevealMode = 'static' | 'hidden' | 'shown';
 
 function useRevealMode(ref: React.RefObject<HTMLElement | null>, rootMargin: string, once: boolean, disabled: boolean): RevealMode {
@@ -180,7 +174,6 @@ export function StaggerItem({
     return (
         <motion.div
             variants={{
-                // hiding happens off screen, so it is instant
                 hidden: { opacity: 0, y: useCompactMotion ? 12 : 30, transition: { duration: 0 } },
                 visible: {
                     opacity: 1,

@@ -1,8 +1,6 @@
 import ProjectsListClient, { type ProjectListItem } from '@/components/projects/ProjectsListClient';
 import type { HomeProject } from '@/lib/content/publicContent';
 
-// Rows are loaded on the server (src/app/[locale]/projects/page.tsx) so the
-// list is part of the first HTML.
 export default function ProjectsPage({ rows }: { rows: HomeProject[] }) {
   const projects: ProjectListItem[] = rows.map((row) => ({
     id: row.id,

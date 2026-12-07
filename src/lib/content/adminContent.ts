@@ -117,8 +117,6 @@ export async function listAdminProjects(): Promise<AdminProjectSummary[]> {
   return rows.rows.map(toProjectSummary);
 }
 
-// Flip only the published flag (and with it who may read the row), from the
-// dashboard list without opening the editor.
 export async function setProjectPublished(id: string, isPublished: boolean): Promise<void> {
   await tablesDB.updateRow({
     databaseId: DATABASE_ID,
@@ -129,7 +127,6 @@ export async function setProjectPublished(id: string, isPublished: boolean): Pro
   });
 }
 
-// Every tag used so far, for suggestions in the editor.
 export async function listAdminTags(): Promise<string[]> {
   const rows = await tablesDB.listRows<ProjectRow>({
     databaseId: DATABASE_ID,
@@ -165,10 +162,7 @@ export async function getAdminProjectById(id: string): Promise<AdminProjectDetai
   }
 }
 
-// The projects and active_projects tables use row security: the table grants
-// read access only to admins, and a row becomes publicly readable only when
-// it is published. Unpublished drafts therefore stay hidden from the public
-// Appwrite API, not just from the site.
+// drafts must not be readable through the public Appwrite API, only published rows get read("any")
 function publicReadPermissions(isPublished: boolean): string[] {
   return isPublished ? [Permission.read(Role.any())] : [];
 }
@@ -182,7 +176,6 @@ function projectInputToData(input: ProjectInput) {
     status: input.status,
     is_published: input.is_published,
     kind: input.kind,
-    // Only services link out; an empty field clears the column.
     service_url: input.kind === 'service' && input.service_url?.trim() ? input.service_url.trim() : null,
     tags: input.tags,
     ...(input.thumbnail_url !== undefined ? { thumbnail_url: input.thumbnail_url } : {}),
@@ -221,11 +214,9 @@ export async function updateProject(id: string, input: ProjectInput): Promise<vo
     }
     collectUploadedFileIds(input.content_json, newFileIds);
 
-    // Anything referenced before the edit but not after — a removed inline
-    // image, or the thumbnail being replaced — is now an orphan.
     orphanedFileIds = Array.from(oldFileIds).filter((fileId) => !newFileIds.has(fileId));
   } catch {
-    // Saving can continue even when the old row cannot be inspected.
+    // saving goes on without the old row
   }
 
   await tablesDB.updateRow({
@@ -236,9 +227,7 @@ export async function updateProject(id: string, input: ProjectInput): Promise<vo
     permissions: publicReadPermissions(input.is_published),
   });
 
-  // Delete files only after the row update succeeds. Deleting them first
-  // could leave the published row pointing at missing assets when saving
-  // fails midway through.
+  // delete files only after the row update succeeds so a failed save never points at missing assets
   await Promise.all(
     orphanedFileIds.map((fileId) =>
       storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId }).catch(() => {})
@@ -254,9 +243,7 @@ function extractFileIdFromUrl(url: string): string | null {
   return match ? match[1] : null;
 }
 
-// Walks BlockNote's block tree (including nested children) collecting every
-// uploaded-file URL — covers image/file/video/audio blocks, which all store
-// their URL at `props.url`.
+// image/file/video/audio blocks all store their URL at props.url, including nested children
 function collectUploadedFileIds(node: unknown, ids: Set<string>) {
   if (Array.isArray(node)) {
     node.forEach((item) => collectUploadedFileIds(item, ids));
@@ -290,7 +277,7 @@ export async function deleteProject(id: string): Promise<void> {
   try {
     row = await tablesDB.getRow<ProjectRow>({ databaseId: DATABASE_ID, tableId: PROJECTS_TABLE_ID, rowId: id });
   } catch {
-    // Still attempt the row deletion when the existing row cannot be read.
+    // still try to delete the row
   }
   await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: PROJECTS_TABLE_ID, rowId: id });
   if (row) await deleteProjectAssets(row);
@@ -362,7 +349,7 @@ export async function updateSiteAvatar(avatarUrl: string): Promise<void> {
       oldFileId = extractFileIdFromUrl(existing.avatar_url);
     }
   } catch {
-    // Saving can continue even when the old setting cannot be inspected.
+    // saving goes on without the old setting
   }
 
   await tablesDB.updateRow({
@@ -440,7 +427,7 @@ export async function updateMutualLink(id: string, input: MutualLinkInput): Prom
         oldFileId = extractFileIdFromUrl(existing.banner_url);
       }
     } catch {
-      // Saving can continue even when the old row cannot be inspected.
+      // saving goes on without the old row
     }
   }
 
@@ -463,7 +450,7 @@ export async function deleteMutualLink(id: string): Promise<void> {
       fileId = extractFileIdFromUrl(row.banner_url);
     }
   } catch {
-    // Still attempt the row deletion when the existing row cannot be read.
+    // still try to delete the row
   }
   await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: MUTUAL_LINKS_TABLE_ID, rowId: id });
   if (fileId) {
@@ -471,17 +458,11 @@ export async function deleteMutualLink(id: string): Promise<void> {
   }
 }
 
-/**
- * Remove an image that was uploaded for a form the admin then closed without
- * saving (or replaced before saving). Best effort, like the other cleanups.
- */
 export async function discardUploadedImage(url: string | null): Promise<void> {
   const fileId = url ? extractFileIdFromUrl(url) : null;
   if (fileId) await storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId }).catch(() => {});
 }
 
-// Contact form inbox. Rows are created only by /api/contact with a server key;
-// the table grants read, update and delete to label:admin and nothing else.
 
 export type ContactMessageStatus = 'new' | 'read' | 'replied';
 

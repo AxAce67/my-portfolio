@@ -9,8 +9,7 @@
     "links": "Links"
   },
   "Hero": {
-    "subtitle": "좋아하는 것을 만든다. 그뿐입니다.",
-    "ctaPrimary": "프로젝트 보기"
+    "subtitle": "좋아하는 것을 만든다. 그뿐입니다."
   },
   "About": {
     "heading": "About",
@@ -25,7 +24,6 @@
     "statsTechnologies": "사용 기술",
     "statsYears": "개발 경력",
     "statsCommits": "자체 운영 서버",
-    "focusLabel": "Focus",
     "momentum": {
       "label": "개발 모멘텀",
       "description": "최근 7일간의 커밋을 바탕으로 현재 코딩 에너지를 가볍게 보여줍니다.",
@@ -35,15 +33,6 @@
       "updated": "업데이트",
       "unavailable": "지금은 미터를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.",
       "note": "수치는 참고용입니다."
-    },
-    "focus": {
-      "webDev": "웹 개발",
-      "discordBots": "Discord 봇",
-      "serverOps": "서버 운영",
-      "networking": "네트워크",
-      "aiAssisted": "AI 활용",
-      "rapidPrototyping": "빠른 프로토타이핑",
-      "problemSolving": "문제 해결"
     },
     "linksLabel": "Links",
     "role": "독립 개발자",
@@ -61,7 +50,6 @@
       "j3": "중학교 3학년",
       "h3": "고등학교 3학년"
     },
-    "serversOnline": "{online}/{total}대 온라인",
     "interestsLabel": "관심 있는 것",
     "interests": {
       "aviation": {
@@ -161,9 +149,7 @@
   "Footer": {
     "terms": "이용 약관",
     "license": "라이선스",
-    "ntpSynced": "{server}와 동기화",
-    "ntpDeviceOffset": "이 기기와의 차이 {offset}",
-    "ntpAccuracy": "추정 오차 ±{accuracy} ms"
+    "ntpSynced": "{server}와 동기화"
   },
   "Language": {
     "label": "언어",
@@ -533,7 +519,6 @@
     "subtitle": "서로 링크를 주고받는 친구들의 사이트",
     "ctaTitle": "상호 링크를 모집 중입니다",
     "empty": "게재를 원하시면 X, Discord 또는 문의 양식으로 편하게 연락해 주세요!",
-    "visitSite": "사이트 방문",
     "discordCopied": "Discord 사용자 이름을 복사했습니다",
     "ctaContact": "문의하기로",
     "siteInfo": "게재용 정보"

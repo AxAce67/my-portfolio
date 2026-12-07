@@ -1,15 +1,10 @@
 'use client';
 
-// Remembers the last scroll position of every URL so back/forward can land
-// where each page was left. Several components move the scroll on a route
-// change (scroll-to-top, the home and archive "return here" restores, the
-// article's scroll-to-top); ScrollToTop runs last and asks this module
-// whether the change came from back/forward before doing anything.
+// Remembers each URL's scroll position so back/forward lands where the page was left; ScrollToTop asks here before moving.
 
 const positions = new Map<string, number>();
 
-// undefined: no back/forward in progress. number: where to land. null: a
-// back/forward to a URL we have no position for (leave the scroll alone).
+// undefined: no back/forward. number: where to land. null: back/forward with no saved position.
 let pendingRestore: number | null | undefined;
 let clearTimer: number | undefined;
 let started = false;
@@ -42,11 +37,9 @@ export function startScrollMemory() {
   );
 }
 
-// The last back/forward restore, so parts of the page that mount after the
-// route commit (e.g. the article's scroll-to-top) can tell it was one.
+// lets parts that mount after the route commit tell the last navigation was a back/forward restore
 let lastRestore: { href: string; y: number | null; at: number } | undefined;
 
-/** Called once the new route has committed. See `pendingRestore`. */
 export function takeHistoryRestore(): number | null | undefined {
   const value = pendingRestore;
   pendingRestore = undefined;
@@ -55,7 +48,6 @@ export function takeHistoryRestore(): number | null | undefined {
   return value;
 }
 
-/** The restore of a back/forward that just landed on this URL, if any. */
 export function recentHistoryRestore(): number | null | undefined {
   if (!lastRestore || lastRestore.href !== window.location.href || Date.now() - lastRestore.at > 2000) return undefined;
   return lastRestore.y;
@@ -63,11 +55,7 @@ export function recentHistoryRestore(): number | null | undefined {
 
 const RESTORE_TIMEOUT_MS = 1500;
 
-/**
- * Scroll to y. A page that is still filling in (article body, images) may be
- * too short at first, so keep trying as it grows, until it gets there, the
- * user scrolls themselves, or the timeout passes.
- */
+// a page still filling in may be too short at first, so retry until it fits, the user scrolls, or time runs out
 export function restoreScroll(y: number) {
   window.scrollTo(0, y);
   if (Math.abs(window.scrollY - y) <= 1) return;

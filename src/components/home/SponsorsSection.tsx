@@ -25,12 +25,7 @@ function AdringWidget({ onContentChange }: { onContentChange: (hasContent: boole
       });
     };
 
-    // The ad network adds its host element even when it has nothing to
-    // show, so judge by size: anything taller than a sliver is real content.
-    // While loading it is briefly tall and then collapses; opening the section
-    // for that blip pushed the whole page down and back up (a visible jolt when
-    // returning to the bottom of home). So only open once it has stayed tall
-    // for a moment, and close right away when it shrinks.
+    // the widget adds its host even when empty and is briefly tall while loading; open only once it stays tall, or the page jolts
     let openTimer: number | undefined;
     const sizeObserver = new ResizeObserver(() => {
       const tall = container.getBoundingClientRect().height > 80;
@@ -85,9 +80,7 @@ function AdringWidget({ onContentChange }: { onContentChange: (hasContent: boole
 
 export default function SponsorsSection() {
   const t = useTranslations('Sponsors');
-  // The ad widget fills in after load (and stays empty on hosts the ad
-  // network does not serve, such as localhost). Keep the section collapsed
-  // until it has rendered so an empty frame never shows.
+  // stays collapsed until the widget renders (it is empty on hosts like localhost)
   const [rendered, setRendered] = useState(false);
   const handleContentChange = useCallback((hasContent: boolean) => setRendered(hasContent), []);
 

@@ -1,6 +1,4 @@
-// Small in-process cache for public API routes that fan out to slow
-// third-party APIs. Concurrent callers share one in-flight request, and
-// failed results are kept only briefly so an outage recovers quickly.
+// concurrent callers share one in-flight request; failures are cached briefly so outages recover fast
 
 type Entry<T> = { value: T; expiresAt: number };
 

@@ -1,9 +1,7 @@
 import type { SelectHTMLAttributes } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-// A native <select> with the browser arrow replaced by one set in from the
-// edge, so every dropdown on the site has its arrow in the same place.
-// `className` styles the select; `wrapperClassName` sizes the box around it.
+// native <select> with the arrow set in from the edge, so every dropdown matches
 export function Select({ className = '', wrapperClassName = '', ...props }: SelectHTMLAttributes<HTMLSelectElement> & { wrapperClassName?: string }) {
   return (
     <span className={`relative inline-block ${wrapperClassName}`}>

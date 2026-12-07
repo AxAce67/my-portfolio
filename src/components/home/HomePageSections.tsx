@@ -47,7 +47,6 @@ type SkillItem = {
   name: string;
   category: SkillCategory;
   featured?: boolean;
-  // Full-color brand logo under public/brands/stack (shared with Tech Stack).
   logo: string;
   hasDarkVariant?: boolean;
   level?: 'main' | 'familiar' | 'learning';
@@ -88,11 +87,9 @@ type ProfileLink = {
   icon: ReactNode;
   disabled?: boolean;
   copyText?: string;
-  /** shown in the speech bubble on hover */
   handle: string;
 };
 
-// A soft glow of each brand's colour inside its button; the icons stay neutral.
 const linkAccent: Record<string, string> = {
   github: 'border-[rgba(139,92,246,0.22)] bg-[radial-gradient(130%_140%_at_50%_130%,rgba(139,92,246,0.22),transparent_62%)] hover:bg-[radial-gradient(130%_140%_at_50%_120%,rgba(139,92,246,0.32),transparent_66%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
   x: 'border-[rgba(148,163,184,0.30)] bg-[radial-gradient(130%_140%_at_50%_130%,rgba(148,163,184,0.22),transparent_62%)] hover:bg-[radial-gradient(130%_140%_at_50%_120%,rgba(148,163,184,0.32),transparent_66%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
@@ -339,7 +336,6 @@ function CountUpNumber({
   );
 }
 
-// Each number card glows faintly in its own colour from the top and bottom edges.
 const statLook: Record<string, { glow: string }> = {
   projects: { glow: 'bg-[radial-gradient(120%_80%_at_50%_-25%,rgba(139,92,246,0.14),transparent_60%),radial-gradient(120%_90%_at_50%_125%,rgba(139,92,246,0.16),transparent_60%)]' },
   technologies: { glow: 'bg-[radial-gradient(120%_80%_at_50%_-25%,rgba(14,165,233,0.14),transparent_60%),radial-gradient(120%_90%_at_50%_125%,rgba(14,165,233,0.16),transparent_60%)]' },
@@ -418,9 +414,7 @@ function AboutStatCard({
   return <TiltCard className={tiltClassName}>{inner}</TiltCard>;
 }
 
-// Each icon set draws with different side bearings, so the same gap looks
-// different. These slots even out the visible space between icon and label
-// (about 9px of air for every pill).
+// icon sets have different side bearings; these slots even out the visible gap
 const iconSlot: Record<string, string> = {
   default: 'flex size-4 items-center justify-center',
   github: 'flex size-4 items-center justify-center -mr-[1.5px]',
@@ -455,8 +449,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
         </a>
       )}
 
-      {/* Speech bubble. Its bottom padding bridges the gap to the pill, so the
-          pointer can travel up into it without the hover ending. */}
+      {/* bottom padding bridges the gap so hover survives moving up into the bubble */}
       <div className="pointer-events-none absolute bottom-full left-1/2 z-20 -translate-x-1/2 pb-2.5 opacity-0 translate-y-1 scale-95 transition-all duration-200 ease-out group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:scale-100">
         <button
           type="button"
@@ -465,7 +458,6 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
         >
           {link.handle}
           <Copy aria-hidden="true" className="size-3 text-muted-foreground transition-colors" />
-          {/* the little arrow pointing down at the pill */}
           <span aria-hidden className="absolute left-1/2 top-full -mt-[5px] size-2.5 -translate-x-1/2 rotate-45 border-b border-r border-border bg-card" />
         </button>
       </div>
@@ -473,8 +465,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
   );
 }
 
-// Seven days as a thin line with a faint fill under it. The SVG is drawn in
-// real pixels for the width it gets (measured), so nothing is stretched.
+// drawn at the measured pixel width so the line is not stretched
 function MomentumLine({ days }: { days: GitHubDaySummary[] }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -613,8 +604,7 @@ function calculateLiveAge(now: Date): number {
   return wholeYears + fractionalYear;
 }
 
-// Japanese school year: it starts on April 1, and a child born between
-// April 2 and April 1 of the next year enters elementary school together.
+// Japanese school year: children born Apr 2 – Apr 1 start school together
 function schoolGradeKey(now: Date): string {
   const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
   const academicYear = jst.getUTCMonth() >= 3 ? jst.getUTCFullYear() : jst.getUTCFullYear() - 1;
@@ -661,7 +651,6 @@ function ProfileIdentity({ role, grade, ageLabel, locationLabel }: { role: strin
   );
 }
 
-// Four interests, each on its own picture (or colour while there is none yet).
 function InterestSlides() {
   const t = useTranslations('About');
   const reduceMotion = useReducedMotion();
@@ -670,15 +659,13 @@ function InterestSlides() {
   const count = interests.length;
   const go = (step: number) => setIndex((i) => (i + step + count) % count);
 
-  // advance every 5 s unless the pointer or focus is on the card, or motion is reduced
   useEffect(() => {
     if (paused || reduceMotion) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 5000);
     return () => window.clearInterval(id);
   }, [paused, reduceMotion, count]);
 
-  // Load only the photo on screen and the next one; once a photo has been
-  // shown it stays mounted so going back still cross-fades.
+  // mount only the current and next photo; shown ones stay mounted so going back still cross-fades
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1 % count]));
   const next = (index + 1) % count;
   if (!loaded.has(index) || !loaded.has(next)) {
@@ -713,8 +700,6 @@ function InterestSlides() {
       onBlur={() => setPaused(false)}
     >
       <div className="relative isolate min-h-40 md:min-h-32 flex-1 overflow-hidden rounded-xl border border-border bg-neutral-900 p-5">
-        {/* every photo stays mounted and only the current one is visible, so
-            switching is a cross-fade without waiting for a download */}
         {interests.map((it, i) => loaded.has(i) && (
           <img
             key={it.id}
@@ -727,7 +712,6 @@ function InterestSlides() {
             }`}
           />
         ))}
-        {/* the dark filter: deep at the bottom where the text sits */}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/75 to-black/60" />
         <AnimatePresence mode="wait" initial={false}>
           {item.href ? (
@@ -747,7 +731,6 @@ function InterestSlides() {
         </AnimatePresence>
       </div>
       <div className="flex items-center justify-between gap-3">
-        {/* each dot sits in a 24px button so it is easy to tap; the dot itself stays small */}
         <div className="-ml-2 flex items-center" role="tablist" aria-label={t('interestsLabel')}>
           {interests.map((it, i) => (
             <button
@@ -789,7 +772,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
       id: 'technologies',
       value: techStackCount,
       label: t('statsTechnologies'),
-      // same target as the header's TECH STACK link: the top of the section, heading included
       onActivate: () => document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' }),
     },
     { id: 'years', value: 2, suffix: '+', label: t('statsYears') },
@@ -811,8 +793,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
     hasLoadedOnce: false,
   });
 
-  // Read localStorage cache synchronously before the first browser paint so
-  // returning users never see the loading placeholder flash.
+  // read the cache before paint so returning visitors don't see the placeholder flash
   useLayoutEffect(() => {
     const cachedPayload = readCachedMomentum();
     if (cachedPayload) setMomentum(createMomentumStateFromPayload(cachedPayload, fallbackDays));
@@ -846,8 +827,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
         setMomentum(createMomentumStateFromPayload(payload, fallbackDays));
       } catch {
         if (controller.signal.aborted) return;
-        // Only blow away already-displayed data on the first load — a
-        // failed background refresh shouldn't reset good values to zero.
+        // keep shown values when a background refresh fails
         setMomentum((current) =>
           current.hasLoadedOnce
             ? current
@@ -962,7 +942,6 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
           </ScrollReveal>
         </div>
 
-        {/* two independent columns: who I am on the left, numbers and interests on the right */}
         <div className="hidden md:grid md:grid-cols-2 gap-4">
           <div className="flex flex-col gap-4">
   <ScrollReveal delay={0.25} direction="right" className="">
@@ -1095,7 +1074,6 @@ function SkillsSection() {
           <p className="text-xs sm:text-sm text-muted-foreground mb-5 sm:mb-6">{t('subtitle')}</p>
         </ScrollReveal>
 
-        {/* Mobile: タブ切り替え */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         <div className="lg:col-span-5">
           <div className="grid grid-cols-4 gap-1 w-full rounded-xl border border-border p-1 bg-muted mb-4">
@@ -1126,7 +1104,7 @@ function SkillsSection() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
             >
-              {/* motion は外側の箱で動かす。bento-card の transform の transition と重なると二重に動いて見える */}
+              {/* animate a wrapper: bento-card's own transform transition makes the motion run twice */}
               <div className="bento-card bento-card--static p-4 hover:border-border">
               <p className="text-[11px] text-muted-foreground font-mono mb-4">{categoryDescriptions[selectedCategory]}</p>
               <div className="space-y-2">
@@ -1155,7 +1133,6 @@ function SkillsSection() {
           </AnimatePresence>
         </div>
 
-        {/* Desktop: 2x2 グリッド */}
         <div className="lg:col-span-7 min-w-0">
           <TechStackSection embedded />
         </div>
@@ -1182,14 +1159,11 @@ function ProjectsSection({
   const projects = initialProjects;
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [isMobileViewport, setIsMobileViewport] = useState(false);
-  // 戻りナビゲーション時はカードをすぐに visible にする（viewTransitionName 要素を不透明にするため）
+  // returning from a project: show the card at once so its view transition has an opaque target
   const [forceCardVisible, setForceCardVisible] = useState(false);
-  // Same reason: the returning card's eager image load is decided after mount.
   const [eagerProjectId, setEagerProjectId] = useState<string | null>(null);
 
-  // sessionStorage only exists in the browser. Reading it in a layout effect
-  // (not in the useState initializer) keeps the first client render equal to
-  // the server HTML, and still applies before the first paint.
+  // read in a layout effect so the first render matches the server HTML
   useLayoutEffect(() => {
     const storedViewMode = readSessionValue(navigationStateKeys.projectsViewMode) as 'list' | 'grid' | null;
     if (storedViewMode) setViewMode(storedViewMode);
@@ -1592,7 +1566,6 @@ function ActiveProjectsSection({
                             role="img"
                             aria-label={stages[i]}
                           >
-                            {/* the stage it is in now: a solid dot with a slow pulse */}
                             <span className="absolute inset-0 rounded-full bg-foreground/25 motion-safe:animate-ping [animation-duration:2s]" />
                             <span className="relative size-2.5 rounded-full bg-foreground ring-4 ring-card" />
                           </motion.div>
@@ -1691,14 +1664,11 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
         ) : null}
 
         <ScrollReveal delay={links.length > 0 ? 0.22 : 0.15}>
-          {/* an open slot: invites a swap and hands over this site's details */}
           <div className={`rounded-[1.25rem] border border-dashed border-border-hover/70 p-5 sm:p-6 ${links.length > 0 ? 'mt-5' : ''}`}>
             <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-center md:gap-10">
               <div>
                 <p className="text-[15px] font-semibold tracking-tight">{t('ctaTitle')}</p>
                 <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">{t('empty')}</p>
-                {/* The contact options themselves live in the Contact section
-                    right below; repeating them here doubled the same buttons. */}
                 <a
                   href="#contact"
                   onClick={(event) => {
@@ -1730,7 +1700,6 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
                     </div>
                   ))}
                 </dl>
-                {/* 200x40 link banner, shown at its real size so it looks the same as on other sites */}
                 <img src="/banner.png" alt="aki.sh — Aki's Portfolio" width={200} height={40} className="mt-3 ml-[3.75rem] block h-10 w-[200px] rounded-[3px]" />
               </div>
             </div>

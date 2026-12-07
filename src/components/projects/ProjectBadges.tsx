@@ -8,7 +8,6 @@ import type { ProjectKind } from '@/lib/content/publicContent';
 
 const BADGE = 'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-medium';
 
-/** Status badge ("Running", "In development", …), then a "Service" badge for services; tags follow. */
 export function ProjectBadges({ kind, status, className = '' }: { kind: ProjectKind; status: string | null; className?: string }) {
   const t = useTranslations('ProjectStatus');
   const tKind = useTranslations('ProjectKind');
@@ -23,10 +22,7 @@ export function ProjectBadges({ kind, status, className = '' }: { kind: ProjectK
   );
 }
 
-/**
- * A tag that narrows the project archive to that tag. Cards are links, so the
- * click is kept from also opening the project.
- */
+// cards are links, so keep the tag click from also opening the project
 export function TagChip({ tag, onSelect, className = '' }: { tag: string; onSelect?: (tag: string) => void; className?: string }) {
   const router = useRouter();
   return (

@@ -1,4 +1,3 @@
-// Shared server-side implementation for the Next.js server status route.
 
 import { selfHostedServers } from '@/lib/selfHostedServers';
 
@@ -27,7 +26,6 @@ type BeszelAuthResponse = {
 type BeszelSystem = {
   id: string;
   name: string;
-  /** 'up' | 'down' | 'paused' | 'pending' */
   status?: string;
   info?: {
     t?: number;
@@ -52,7 +50,6 @@ type BeszelStatsRecord = {
 };
 
 type ServerMetrics = {
-  /** Beszel's own view of the system: 'up' | 'down' | 'paused' | 'pending' */
   status: string | null;
   id: string;
   name: string;
@@ -85,9 +82,7 @@ function asNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-// Tailscale API keys expire after at most 90 days. An OAuth client does not
-// expire; it trades its ID and secret for an access token that lasts one
-// hour, which is cached here and renewed a few minutes before it runs out.
+// API keys expire within 90 days; an OAuth client does not, so trade it for an hour-long token and cache that
 let oauthToken: { value: string; expiresAt: number } | null = null;
 
 async function getTailscaleAuthHeader(): Promise<string | null> {
@@ -142,9 +137,7 @@ async function getTailscaleDeviceStatus(): Promise<{ devices: ServerStatusDevice
   const data = (await response.json()) as { devices?: TailscaleDevice[] };
   const now = Date.now();
 
-  // This endpoint is public: only report the machines the site already lists
-  // on /servers. The tailnet also holds personal laptops and phones whose
-  // names (which can include a real name) must not be exposed.
+  // public endpoint: only report machines already listed on /servers, never personal devices whose names may be real names
   const publicHostnames = new Set(
     selfHostedServers.map((server) => (server.tailscaleHostname ?? server.id).toLowerCase()),
   );
@@ -156,8 +149,7 @@ async function getTailscaleDeviceStatus(): Promise<{ devices: ServerStatusDevice
     const lastSeenMs = device.lastSeen ? new Date(device.lastSeen).getTime() : 0;
     return {
       id: device.id,
-      // Only expose the short identifier needed by the public status page.
-      // Tailnet FQDNs and private 100.x addresses are intentionally omitted.
+      // short identifier only; tailnet FQDNs and 100.x addresses stay private
       name: device.name.split('.')[0] || device.hostname,
       online: now - lastSeenMs < ONLINE_WINDOW_MS,
       lastSeen: device.lastSeen ?? null,
@@ -229,9 +221,7 @@ async function getBeszelServerMetrics(): Promise<{ metrics: ServerMetrics[] } | 
       name: system.name,
       status: system.status ?? null,
       cpuPercent: asNumber(stats?.cpu ?? system.info?.cpu),
-      // Beszel's stats.s is total swap space in GB, not a CPU count.
-      // Thread count lives in the system snapshot (info.t); the
-      // per-thread CPU series is a reliable fallback for older records.
+      // stats.s is swap in GB, not a CPU count; threads are in info.t, with the per-thread series as a fallback
       cpuThreads: asNumber(system.info?.t ?? stats?.cpus?.length),
       memoryUsedGb: asNumber(stats?.mu),
       memoryTotalGb: asNumber(stats?.m),
@@ -255,8 +245,7 @@ export async function getServerStatusSnapshot(): Promise<ServerStatusSnapshot> {
   const beszelValue = beszelResult.status === 'fulfilled' ? beszelResult.value : { metrics: [] };
   const tailscaleDevices = 'devices' in tailscaleValue ? tailscaleValue.devices : [];
   const beszelMetrics = 'metrics' in beszelValue ? beszelValue.metrics : [];
-  // Surface why a source returned nothing (e.g. an expired API key) in the
-  // server log instead of failing silently.
+  // log why a source returned nothing (e.g. an expired key) instead of failing silently
   if ('error' in tailscaleValue) console.error('[serverStatus] Tailscale:', tailscaleValue.error);
   if (tailscaleResult.status === 'rejected') console.error('[serverStatus] Tailscale request failed:', tailscaleResult.reason);
   if ('error' in beszelValue) console.error('[serverStatus] Beszel:', beszelValue.error);

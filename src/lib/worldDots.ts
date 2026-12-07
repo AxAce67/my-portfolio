@@ -1,6 +1,4 @@
-// Land mask for the dotted world map on /servers: 128 x 51 cells,
-// equirectangular, latitudes 75.5625N to 58S, one hex string per row
-// (1 = land). Derived from the world texture shipped in the `cobe` package (MIT).
+// land mask for /servers: 128x51 equirectangular cells, 75.5625N–58S, one hex row each (from cobe's world texture, MIT)
 export const WORLD_DOTS = {
   cols: 128,
   rows: 48,

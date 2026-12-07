@@ -9,8 +9,7 @@
     "links": "Links"
   },
   "Hero": {
-    "subtitle": "做自己喜欢的东西。仅此而已。",
-    "ctaPrimary": "查看项目"
+    "subtitle": "做自己喜欢的东西。仅此而已。"
   },
   "About": {
     "heading": "About",
@@ -25,7 +24,6 @@
     "statsTechnologies": "使用技术",
     "statsYears": "开发年数",
     "statsCommits": "自建服务器",
-    "focusLabel": "Focus",
     "momentum": {
       "label": "开发状态",
       "description": "根据最近 7 天的提交记录，大致展示我目前的开发状态。",
@@ -35,15 +33,6 @@
       "updated": "更新时间",
       "unavailable": "暂时无法读取仪表，请稍后再试。",
       "note": "数字仅供参考。"
-    },
-    "focus": {
-      "webDev": "Web 开发",
-      "discordBots": "Discord 机器人",
-      "serverOps": "服务器运维",
-      "networking": "网络",
-      "aiAssisted": "AI 辅助开发",
-      "rapidPrototyping": "快速原型",
-      "problemSolving": "问题解决"
     },
     "linksLabel": "Links",
     "role": "独立开发者",
@@ -61,7 +50,6 @@
       "j3": "初中三年级",
       "h3": "高中三年级"
     },
-    "serversOnline": "{online}/{total} 台在线",
     "interestsLabel": "感兴趣的事",
     "interests": {
       "aviation": {
@@ -161,9 +149,7 @@
   "Footer": {
     "terms": "使用条款",
     "license": "许可",
-    "ntpSynced": "已与 {server} 同步",
-    "ntpDeviceOffset": "本设备偏差 {offset}",
-    "ntpAccuracy": "估计误差 ±{accuracy} ms"
+    "ntpSynced": "已与 {server} 同步"
   },
   "Language": {
     "label": "语言",
@@ -533,7 +519,6 @@
     "subtitle": "互相交换链接的朋友和网站",
     "ctaTitle": "友情链接申请开放中",
     "empty": "如希望交换链接，欢迎通过 X、Discord 或联系表单与我联系！",
-    "visitSite": "访问网站",
     "discordCopied": "已复制 Discord 用户名",
     "ctaContact": "前往联系",
     "siteInfo": "用于链接的信息"

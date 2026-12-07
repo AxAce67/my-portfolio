@@ -3,15 +3,13 @@ import { usePathname } from 'next/navigation';
 import { navigationStateKeys, readSessionValue } from '@/lib/navigationState';
 import { restoreScroll, takeHistoryRestore } from '@/lib/scrollMemory';
 
-// Pages that intentionally restore a previous scroll position on mount
-// (project archive return, home return, language switch) read one of these
-// keys inside their own useLayoutEffect and clear it immediately after.
+// pages that restore their own scroll read one of these in a layout effect and clear it
 
 export function ScrollToTop() {
   const pathname = usePathname() ?? '';
   const hasPendingRestoreRef = useRef(false);
 
-  // Captured during render — i.e. before any layout effects run.
+  // captured during render, before any layout effect
   const isHome = pathname === '/' || /^\/[a-z-]+\/?$/.test(pathname);
   const isProjects = /^\/[a-z-]+\/projects\/?$/.test(pathname);
 
@@ -22,9 +20,7 @@ export function ScrollToTop() {
 
   hasPendingRestoreRef.current = shouldSkip;
 
-  // This layout effect runs after the page's own ones (it sits above them in
-  // the tree), so on back/forward it has the last word: land where the page
-  // was left, or leave the scroll alone if that position is unknown.
+  // runs after the page's own layout effects, so on back/forward it has the last word
   useLayoutEffect(() => {
     const historyRestore = takeHistoryRestore();
     if (historyRestore !== undefined) {

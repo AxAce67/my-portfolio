@@ -5,9 +5,6 @@ import { useTranslations } from '@/hooks/useTranslations';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
-// Full-color brand logos, self-hosted under public/brands/stack (from svgl
-// and devicon). Logos that are dark or light only ship a second file for the
-// other theme (`hasDarkVariant`).
 type TechItem = {
   name: string;
   logo: string;
@@ -124,7 +121,7 @@ function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: n
     <div
       key={`${prefix}-${idx}`}
       className={`tech-card group transition-all duration-300 hover:transform-none ${fluid ? 'w-full' : 'shrink-0 w-[104px] sm:w-[120px]'}`}
-      // mouse only: on phones a tap would light the card and then it scrolls away still lit
+      // mouse only: a tap on a phone would leave the card lit as it scrolls away
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsHovered(true); }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsHovered(false); }}
       style={{
@@ -147,9 +144,7 @@ function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: n
   );
 }
 
-// One moving row. It is moved from JS (not a CSS animation) so it can stop
-// while the pointer is over it and be dragged or swiped sideways; the items
-// are rendered twice and the offset wraps at half the track width.
+// moved from JS, not CSS, so it can pause on hover and be dragged; items render twice and the offset wraps at half the track
 const SPEED = 45; // px per second
 
 function MarqueeRow({ items, reverse, rowKey }: { items: TechItem[]; reverse: boolean; rowKey: string }) {
@@ -189,7 +184,6 @@ function MarqueeRow({ items, reverse, rowKey }: { items: TechItem[]; reverse: bo
     };
     raf = requestAnimationFrame(tick);
 
-    // sideways trackpad scrolling moves the row too
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
@@ -245,7 +239,6 @@ export default function TechStackSection({ embedded = false }: { embedded?: bool
     </div>
   ));
 
-  // Beside the Skills card: the same moving rows, faded out at both edges.
   if (embedded) {
     return (
       <div id="tech-stack" className="scroll-mt-24 overflow-hidden mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">

@@ -1,10 +1,6 @@
 import { type NextRequest } from 'next/server';
 
-// Browsers post Content-Security-Policy-Report-Only violations here (report-uri).
-// One short line per report goes to the server log, so violations seen while
-// using the site (the admin pages included) can be read back later:
-//   docker logs <portfolio container> 2>&1 | grep csp-report
-// Nothing is stored; the page URL and blocked URL are cut at their path.
+// One log line per CSP report (read with `docker logs … | grep csp-report`); URLs are cut at their path and nothing is stored.
 const MAX_BYTES = 8_192;
 
 function short(value: unknown): string {

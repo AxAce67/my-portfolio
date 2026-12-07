@@ -20,11 +20,7 @@ const TABS = [
 
 const LEGACY_TABS: Record<string, string> = { projects: '/projects', active: '/active', profile: '/profile', links: '/links', inbox: '/inbox' };
 
-/**
- * Login check, heading and tab bar for /admin/projects, /admin/active,
- * /admin/profile, /admin/links and /admin/inbox (/admin itself redirects to the first). It lives in the layout, so switching tabs keeps the
- * session and only swaps the content below.
- */
+/** In the layout so switching admin tabs keeps the session and only swaps the content. */
 export default function AdminDashboardShell({ children }: { children: ReactNode }) {
   const t = useTranslations('Dashboard');
   const locale = useLocale();
@@ -34,7 +30,6 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
   const { user, loading, refresh } = useSession();
   const base = `/${locale}/admin`;
 
-  // Old links used /admin?tab=…
   const legacyTab = searchParams?.get('tab');
   useEffect(() => {
     if (legacyTab && legacyTab in LEGACY_TABS) router.replace(`${base}${LEGACY_TABS[legacyTab]}`);

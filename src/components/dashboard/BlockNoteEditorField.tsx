@@ -11,17 +11,12 @@ type BlockNoteEditorFieldProps = {
   onContentChange?: (payload: { contentJson: unknown; contentMd: string }) => void;
 };
 
-// BlockNote throws on an empty initialContent array, which is what a project
-// saved with an empty body stores; undefined gives it a fresh empty document.
+// BlockNote throws on an empty initialContent array; undefined gives a fresh document
 function normalizeBlocks(input: unknown) {
   return Array.isArray(input) && input.length > 0 ? input : undefined;
 }
 
-// BlockNote ships as a self-contained "card" widget (white background,
-// rounded corners) via theme CSS variables it sets inline on its own root —
-// no amount of external CSS can win against that. Overriding the theme
-// object itself (rather than fighting the variables) is the only way to make
-// it sit flush/transparent like the rest of the article.
+// BlockNote sets its card theme variables inline on its root, so override the theme object to make it sit flush
 const articleLightTheme = {
   ...lightDefaultTheme,
   colors: { ...lightDefaultTheme.colors, editor: { ...lightDefaultTheme.colors.editor, background: 'transparent' } },

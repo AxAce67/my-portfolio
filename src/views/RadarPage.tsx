@@ -6,9 +6,7 @@ import { useTranslations } from '@/hooks/useTranslations';
 import { navigationStateKeys, readSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 
-// tar1090 has no default centre configured, so first-time visitors would get
-// its built-in fallback (somewhere over New York). Open it over Tokyo Bay
-// instead: wide enough to show the Kanto area, without pinpointing the receiver.
+// tar1090 has no default centre (it falls back to New York); open over Tokyo Bay without pinpointing the receiver
 const RADAR_URL = 'https://tar1090.aki.sh/tar1090/?lat=35.5&lon=139.8&zoom=8';
 
 export default function RadarPage() {
@@ -30,8 +28,7 @@ export default function RadarPage() {
           direction="backward"
           className="back-link"
           onClick={() => {
-            // Only when the reader came from the home page (it saved a scroll
-            // position). Opened from a direct link, home starts at the top.
+            // only when the reader came from home (it saved a scroll position)
             if (readSessionValue(navigationStateKeys.homeScrollY) !== null) {
               writeSessionValue(navigationStateKeys.returnToProjects, '1');
             }

@@ -1,4 +1,3 @@
-// Shared server-side implementation for the Next.js GitHub momentum route.
 
 const GITHUB_GRAPHQL_ENDPOINT = 'https://api.github.com/graphql';
 const GITHUB_REST_ENDPOINT = 'https://api.github.com';
@@ -162,10 +161,7 @@ function splitNameWithOwner(nameWithOwner: string) {
   return { owner, name };
 }
 
-// Walks the viewer's most-recently-pushed repos and reads commit history across
-// recent branches, instead of using contributionsCollection. GitHub's
-// contribution graph can hide private-repo details behind "restricted"
-// contributions, while default-branch-only history misses active work branches.
+// reads recent branches of recently pushed repos: the contribution graph hides private work and default-branch history misses work branches
 async function fetchMomentumViaGraphql(username: string, token: string, dayKeys: string[]) {
   const since = `${dayKeys[0]}T00:00:00Z`;
   const until = `${dayKeys[dayKeys.length - 1]}T23:59:59Z`;

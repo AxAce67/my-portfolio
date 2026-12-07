@@ -6,7 +6,6 @@ import { Plus, Tag, X } from 'lucide-react';
 type TagInputProps = {
   tags: string[];
   onChange: (tags: string[]) => void;
-  /** Tags already used on other projects, offered as suggestions. */
   knownTags: string[];
   label: string;
   placeholder: string;
@@ -15,8 +14,6 @@ type TagInputProps = {
 
 const MAX_SUGGESTIONS = 8;
 
-// Chips plus a text field. Enter or a comma adds what was typed (or the
-// highlighted suggestion); Backspace on an empty field removes the last chip.
 export function TagInput({ tags, onChange, knownTags, label, placeholder, removeLabel }: TagInputProps) {
   const [input, setInput] = useState('');
   const [open, setOpen] = useState(false);

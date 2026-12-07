@@ -4,8 +4,6 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-// Pieces shared by the dashboard tabs, so the active-project and mutual-link
-// tabs look and behave like the project list.
 
 export const FIELD_LABEL_CLASS = 'mb-1.5 block text-xs font-medium text-muted-foreground';
 export const INPUT_CLASS =
@@ -24,13 +22,12 @@ type AdminModalProps = {
   size?: 'md' | 'lg';
 };
 
-/** A dialog over the page. Escape, the × button and a click outside close it. */
 export function AdminModal({ title, closeLabel, onClose, children, size = 'lg' }: AdminModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      // Leave Escape to a dialog opened on top of this one (e.g. the cropper).
+      // leave Escape to a dialog opened on top (e.g. the cropper)
       for (let next = overlayRef.current?.nextElementSibling; next; next = next.nextElementSibling) {
         if (next.classList.contains('fixed') && next.classList.contains('inset-0')) return;
       }
@@ -98,7 +95,6 @@ export function ConfirmDeleteModal({ title, description, cancelLabel, confirmLab
   );
 }
 
-/** Grey placeholder rows shown while a list loads. */
 export function RowSkeleton({ count = 3, thumb = false }: { count?: number; thumb?: boolean }) {
   return (
     <>

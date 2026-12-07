@@ -8,25 +8,16 @@ export type SelfHostedServer = {
   status: ServerStatus;
   specs?: string;
   url?: string;
-  /**
-   * Device `name` (or `hostname`) as it appears in the Tailscale admin
-   * console / API response. When set, ServersPage overrides `status` above
-   * with live online/offline info from /api/server-status — edit this to
-   * match your actual tailnet device name.
-   */
+  /** Tailscale device name; when set, live status from /api/server-status replaces `status`. */
   tailscaleHostname?: string;
-  /**
-   * System name as it appears in Beszel. Defaults to `tailscaleHostname`/`id`
-   * when omitted.
-   */
+  /** Beszel system name; defaults to `tailscaleHostname` or `id`. */
   beszelName?: string;
-  /** where it runs, for the pin on the map (city level only) */
   city: ServerCity;
 };
 
 export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'phoenix';
 
-// City centres, not the machines' real addresses (the home ones are just "Tokyo").
+// city centres, not the machines' real addresses
 export const serverCities: Record<ServerCity, { name: string; flag: string; lat: number; lon: number }> = {
   tokyo: { name: 'Tokyo', flag: '🇯🇵', lat: 35.68, lon: 139.69 },
   osaka: { name: 'Osaka', flag: '🇯🇵', lat: 34.69, lon: 135.5 },
@@ -34,9 +25,7 @@ export const serverCities: Record<ServerCity, { name: string; flag: string; lat:
   phoenix: { name: 'Phoenix', flag: '🇺🇸', lat: 33.45, lon: -112.07 },
 };
 
-// `status` below is the fallback shown if /api/server-status is
-// unavailable (no TAILSCALE_API_KEY configured, or no match found for
-// `tailscaleHostname`). Edit this list to match your real machine(s).
+// `status` is the fallback when /api/server-status has nothing for a machine
 export const selfHostedServers: SelfHostedServer[] = [
   {
     id: 'home-server',

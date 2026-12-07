@@ -43,17 +43,14 @@ export default function ProjectsListClient({ projects }: Props) {
   const transitionRouter = useTransitionRouter();
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(1);
-  // 戻りナビゲーション時はカードをすぐに visible にする（viewTransitionName 要素を不透明にするため）
+  // returning from a project: show the card at once so its view transition has an opaque target
   const [forceCardVisible, setForceCardVisible] = useState(false);
 
-  // 戻り時にスクロール位置を復元（ViewTransitionsのfinishより先に実行される）
-  // 注意: projectsScrollY はアーカイブ一覧からプロジェクト詳細に移動する際にのみ
-  // 書き込まれる想定。/projects への他の入口（ナビ、About のショートカット等）は
-  // 必ず clearProjectReturnState() を呼んで、古い値が残らないようにすること。
+  // projectsScrollY is written only when leaving the archive for an article; other entries must call clearProjectReturnState()
   useLayoutEffect(() => {
     const y = readSessionNumber(navigationStateKeys.projectsScrollY);
     if (y !== null) {
-      // Read here rather than in useState so hydration matches the server HTML.
+      // read here rather than in useState so hydration matches the server HTML
       setForceCardVisible(true);
       removeSessionValue(navigationStateKeys.projectsScrollY);
       window.scrollTo(0, y);
@@ -61,7 +58,6 @@ export default function ProjectsListClient({ projects }: Props) {
   }, []);
 
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
-  // Every tag in use, most-used first, for the tag dropdown.
   const tagOptions = useMemo(() => {
     const counts = new Map<string, number>();
     for (const project of projects) for (const tag of project.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
@@ -69,8 +65,6 @@ export default function ProjectsListClient({ projects }: Props) {
   }, [projects]);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
 
-  // ?kind= and ?tag= (e.g. from a tag clicked on the home page or an article)
-  // are read after mount so the first render matches the server HTML.
   useLayoutEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const kind = params.get('kind');
@@ -79,7 +73,6 @@ export default function ProjectsListClient({ projects }: Props) {
     if (tag) setTagFilter(tag);
   }, []);
 
-  // Keep the filters in the URL so a filtered list can be shared or reloaded.
   useLayoutEffect(() => {
     const url = new URL(window.location.href);
     if (kindFilter === 'all') url.searchParams.delete('kind');
@@ -240,7 +233,6 @@ export default function ProjectsListClient({ projects }: Props) {
                   }
                 }}
               >
-                {/* same card as the home grid: framed 16:9 picture, title, two lines, status */}
                 <div className="flex h-full flex-col">
                   <div className="relative aspect-video overflow-hidden rounded-xl bg-muted">
                     {project.thumbnailUrl ? (
@@ -250,7 +242,7 @@ export default function ProjectsListClient({ projects }: Props) {
                         fill
                         sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="absolute inset-0 rounded-xl object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        // the first card is the largest thing on screen at load: fetch it right away
+                        // the first card is the LCP element
                         priority={index === 0}
                         style={{ viewTransitionName: `proj-${project.id}`, viewTransitionClass: 'project-media' }}
                       />

@@ -1,23 +1,17 @@
-// (Class names are written out in full: Tailwind only finds literal strings.)
-// The four "interests" tiles in the About section. Each tile is a light card
-// with its own colour rising from the bottom edge, like the number cards.
+// class names are written out in full: Tailwind only finds literal strings
 import { Code2, Gamepad2, Plane, Server, Sparkles, type LucideIcon } from 'lucide-react';
 
 export type Interest = {
   id: 'aviation' | 'servers' | 'web' | 'ai' | 'games';
-  /** rgb of the tile's colour, for the slide's glow */
   rgb: string;
   icon: LucideIcon;
   tint: string;
   glow: string;
-  /** background photo (Unsplash, loaded from their CDN) shown under a dark filter */
   photo: string;
   href: string | null;
 };
 
-// Unsplash photos (Unsplash License). Swap the id to change a picture.
-// aviation: Josue Isai Ramos Figueroa · servers: Tyler · web: Gabriel Heinzer
-// ai: Takashi Miyazaki · games: Chuck Fortner (until a Minecraft screenshot)
+// Unsplash License. aviation: Josue Isai Ramos Figueroa · servers: Tyler · web: Gabriel Heinzer · ai: Takashi Miyazaki · games: Chuck Fortner
 const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?w=1200&q=70&auto=format&fit=crop`;
 
 export const interests: Interest[] = [

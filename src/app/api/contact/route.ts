@@ -2,11 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { isAppLocale } from '@/i18n/locales';
 import { CONTACT_MESSAGES_TABLE_ID, DATABASE_ID } from '@/lib/appwrite/client';
 
-// Contact form backend: the Turnstile token is verified here with the secret
-// key (the widget alone does not stop scripts that post directly). The message
-// is saved to the Appwrite inbox (read in /admin/inbox) and announced on ntfy.
-// Either one succeeding counts as delivered: if saving fails, the ntfy message
-// carries the full text so nothing is lost.
+// the widget alone doesn't stop scripts posting directly, so verify Turnstile here; saving to the inbox or ntfy either counts as delivered
 
 const LIMITS = { name: 100, email: 254, subject: 200, message: 5000 } as const;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -56,7 +52,6 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
 
 type ContactMessage = { name: string; email: string; subject: string; message: string; locale: string };
 
-/** Insert the row with a server API key that can only write rows. Returns the row ID. */
 async function saveMessage(input: ContactMessage): Promise<string | null> {
   const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
   const project = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
@@ -80,7 +75,7 @@ async function notifyNtfy(input: ContactMessage, saved: boolean): Promise<boolea
   if (!url || !token) return false;
 
   const from = input.email ? `${input.name} <${input.email}>` : input.name;
-  // When the row is saved the inbox holds the full text, so a preview is enough.
+  // the inbox has the full text, so ntfy only needs a preview
   const body = saved
     ? `${from}\n\n${input.message.length > 400 ? `${input.message.slice(0, 400)}…` : input.message}`
     : `⚠️ 受信箱への保存に失敗したので、全文をここに残します。\n${from}\n\n${input.message}`;

@@ -10,10 +10,7 @@ type ImageProps = ImgHTMLAttributes<HTMLImageElement> & {
 
 const WIDTHS = [480, 800, 1200, 1600];
 
-// Image hosts that can resize on request. Thumbnails are stored as Appwrite
-// "view" URLs (the original upload, often a 250KB PNG); its "preview" endpoint
-// returns the same file resized and as WebP (~15KB at 800px). Unsplash takes a
-// width parameter. Anything else is left as is.
+// Appwrite "preview" returns a resized WebP (~15KB vs a ~250KB original); Unsplash takes a width
 function resizedUrl(src: string, width: number, quality: number): string | null {
   try {
     const url = new URL(src);
@@ -37,13 +34,10 @@ function resizedUrl(src: string, width: number, quality: number): string | null 
 }
 
 export default function Image({ fill, priority, fetchPriority, quality = 78, unoptimized, className = '', style, src, alt, sizes, ...props }: ImageProps) {
-  // Translate Next.js 'fill' layout to absolute positioning
   const combinedClassName = fill
     ? `absolute inset-0 w-full h-full object-cover ${className}`
     : className;
 
-  // Responsive variants when the host can resize and the caller says how wide
-  // the image is shown (sizes); otherwise the original is used.
   let finalSrc = src;
   let srcSet: string | undefined;
   if (!unoptimized && typeof src === 'string' && sizes) {

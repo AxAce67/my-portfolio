@@ -19,7 +19,6 @@ const socialLinks: { icon: IconType; href: string; label: string; copyText?: str
     { icon: Mail, href: 'mailto:hello@aki.sh', label: 'Email' },
 ];
 
-// pages of this site
 const siteLinks = [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects' },
@@ -27,7 +26,6 @@ const siteLinks = [
     { label: 'Servers', href: '/servers' },
 ];
 
-// things I run elsewhere on aki.sh
 const serviceLinks = [
     { label: 'Atlas', href: 'https://atlas.aki.sh' },
     { label: 'net.aki.sh', href: 'https://net.aki.sh' },
@@ -55,8 +53,7 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
     );
 }
 
-// Opening the legal pages from the home page keeps the reader's place, so
-// their back link returns to the footer instead of the top of the page.
+// opened from home, the legal pages' back link returns to the footer, not the top
 function rememberHomeScroll() {
     if (/^\/[a-z-]+\/?$/.test(window.location.pathname)) {
         writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY));
@@ -69,8 +66,7 @@ export function Footer() {
     const heroT = useTranslations('Hero');
     const contactT = useTranslations('Contact');
     const year = new Date().getFullYear();
-    // The counter is a third-party image. If it fails, hide it instead of showing a
-    // broken icon - also when it failed before React attached onError.
+    // third-party counter: hide it on failure, including before React attached onError
     const counterRef = useRef<HTMLImageElement>(null);
     useEffect(() => {
         const img = counterRef.current;
@@ -80,23 +76,20 @@ export function Footer() {
     return (
         <footer className="relative mt-20 overflow-hidden border-t border-border/40 bg-card">
             <div className="mx-auto max-w-6xl px-6 pt-10 pb-4 md:pt-14">
-                {/* top: who + link columns */}
                 <div className="grid gap-9 md:grid-cols-12 md:gap-10">
                     <div className="contents md:col-span-5 md:flex md:flex-col">
                         <div>
                         <p className="flex items-baseline gap-2">
                             <span className="text-lg font-bold tracking-tight">Aki</span>
                             <span className="inline-flex items-center gap-1 text-[11px] font-mono tracking-wide text-muted-foreground">
-                                {/* the label is "flag place"; split it so the mono space doesn't open a wide gap */}
+                                {/* split so the mono space doesn't open a wide gap */}
                                 {aboutT('locationLabel').split(' ').map((part) => (
                                     <span key={part}>{part}</span>
                                 ))}
                             </span>
                         </p>
                         <p className="mt-1.5 text-[13px] text-muted-foreground">{heroT('subtitle')}</p>
-                        {/* -ml pulls the first icon's glyph onto the text's left edge; no top margin
-                            because the 36px buttons already pad the icons */}
-                        {/* phones: outlined 40px buttons, easier to hit */}
+                        {/* -ml aligns the first glyph with the text edge; the 36px buttons already pad the icons */}
                         <div className="mt-4 flex items-center gap-2 md:mt-0 md:-ml-2.5 md:gap-0.5">
                             {socialLinks.map(({ icon: Icon, href, label, copyText }) =>
                                 copyText ? (
@@ -124,9 +117,6 @@ export function Footer() {
                             )}
                         </div>
                         </div>
-                        {/* clock synced to the site's own NTP server, then the small print.
-                            Phones: centred and stacked at the end - the clock, then
-                            copyright and the legal links, then the counter. */}
                         <div className="flex flex-wrap items-center gap-x-3 max-md:order-last max-md:mt-4 max-md:justify-center max-md:gap-y-4 md:mt-auto md:gap-y-2">
                             <div className="max-md:order-1 max-md:flex max-md:basis-full max-md:justify-center"><NtpClock /></div>
                             <span className="text-muted-foreground/40 max-md:hidden" aria-hidden="true">·</span>
@@ -178,8 +168,6 @@ export function Footer() {
 
             </div>
 
-            {/* the big wordmark along the bottom edge; it sizes itself to the
-                container width (cqw) and is cut off a little by the edge */}
             <div aria-hidden className="pointer-events-none select-none [container-type:inline-size] mx-auto max-w-6xl px-6">
                 <p className="-mb-[3.5cqw] mt-6 whitespace-nowrap text-center text-[37cqw] font-bold leading-[0.8] tracking-[-0.05em] bg-gradient-to-b from-foreground/[0.13] from-30% to-foreground/[0.02] bg-clip-text text-transparent">
                     aki.sh

@@ -40,9 +40,7 @@ export default function BackToProjectsLink({ homeHref, archiveHref, className, h
         if (shouldUseMobileRouteTransitions()) {
           e.preventDefault();
           runRouteTransition(() => {
-            // scroll: false — the destination restores its own saved scroll
-            // position; Next's default scroll-to-top would otherwise land
-            // after it in production builds.
+            // the destination restores its own scroll; Next's scroll-to-top would land after it in production
             router.push(targetHref, { scroll: false });
           }, { direction: 'backward' });
           return;
@@ -50,9 +48,6 @@ export default function BackToProjectsLink({ homeHref, archiveHref, className, h
 
         if (canUseSharedElementTransitions()) {
           e.preventDefault();
-          // runViewTransition waits until the destination has committed, and
-          // the home page restores its scroll position in a layout effect
-          // during that commit, so the card is in place for the morph.
           runViewTransition(() => {
             router.push(targetHref, { scroll: false });
           });

@@ -5,30 +5,21 @@ import type { AppLocale } from '@/i18n/locales';
 
 type MessageBundle = Resource[string];
 
-// i18next's internal lookup hierarchy (i18n.languages) normalizes region
-// subtags to BCP-47 casing (zh-cn -> zh-CN) even with cleanCode set, so the
-// resource store needs both the lowercase form (matches our AppLocale/URL
-// segments) and the normalized form (what lookups actually resolve to).
+// i18next normalizes zh-cn to zh-CN in lookups even with cleanCode, so store both casings
 export function localeResourceKeys(locale: AppLocale): string[] {
   const normalized = locale.replace(/-([a-z]+)$/, (_, r: string) => `-${r.toUpperCase()}`);
   return normalized === locale ? [locale] : [locale, normalized];
 }
 
 const i18nOptions = {
-  // English is already merged into each bundle (see i18n/messages.ts)
   fallbackLng: false,
-  // Keep i18n.language lowercase (zh-cn, zh-tw) so it matches our
-  // AppLocale/URL segments — the resource store above covers both casings
-  // since i18next's internal lookup hierarchy still normalizes region
-  // subtags regardless of this setting.
+  // keep i18n.language lowercase to match AppLocale and URL segments
   cleanCode: true,
-  // Strings for a newly chosen language arrive from the server a moment after
-  // the switch (LocaleProvider adds them); re-render when they are added.
+  // strings for a newly chosen language arrive a moment after the switch
   react: { bindI18nStore: 'added' },
   interpolation: {
     escapeValue: false,
-    // messages/*.json use next-intl-style single-brace placeholders
-    // ({title}) — i18next defaults to {{title}}, so override to match.
+    // messages use single-brace {title} placeholders
     prefix: '{',
     suffix: '}',
   },

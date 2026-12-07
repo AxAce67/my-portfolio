@@ -1,11 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { navigationStateKeys, readSessionNumber, readSessionValue, removeSessionValue } from '@/lib/navigationState';
 
-function resolveHomeProjectsTransition() {
-  window.__resolveHomeProjectsTransition?.();
-  window.__resolveHomeProjectsTransition = undefined;
-}
-
 function waitForNextFrame() {
   return new Promise<void>((resolve) => {
     window.requestAnimationFrame(() => resolve());
@@ -57,12 +52,7 @@ let homeMountedInThisDocument = false;
 export function useHomeNavigationRestoration(returningProjectId: string | null, dataReady: boolean) {
   const scrollRestoredRef = useRef(false);
 
-  // Nav clicks from another page hand off their target section via
-  // sessionStorage (not a URL hash). Wait for both the project data fetch
-  // and the route's own enter transition to finish before scrolling —
-  // otherwise the smooth scroll competes with the transition animation for
-  // frames (looks janky/rushed) instead of landing the same way a plain
-  // nav click does on an already-settled home page.
+  // wait for the data and the route's enter transition, or the smooth scroll fights the animation for frames
   useEffect(() => {
     if (!dataReady) return;
     const navTargetSection = readSessionValue(navigationStateKeys.navTargetSection);
@@ -77,7 +67,6 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
       const target = document.getElementById(navTargetSection);
       if (!target) return;
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.requestAnimationFrame(resolveHomeProjectsTransition);
     })();
 
     return () => {
@@ -89,11 +78,7 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
     const savedScrollY = readSessionNumber(navigationStateKeys.homeScrollY);
     if (savedScrollY === null) return;
 
-    // If the user clicked an explicit "back" link (returnToProjects='1') while
-    // returning to a named section, let the useEffect scrollIntoView retry
-    // loop handle it — pixel scroll here fires before the page is tall enough
-    // on slower machines (Windows). Browser-back (no returnToProjects) skips
-    // this guard and falls through to the immediate pixel scroll below.
+    // an explicit "back" to a named section is handled by the retry loop below; scrolling now fires before the page is tall enough
     const referrerHash = readSessionValue(navigationStateKeys.homeReferrerHash);
     if (referrerHash && readSessionValue(navigationStateKeys.returnToProjects) === '1') return;
 
@@ -112,9 +97,7 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
 
       await waitForCardImage(card);
       if (!cancelled) {
-        resolveHomeProjectsTransition();
-        // Clear scroll keys that were not cleaned up by the shouldRestoreProjects
-        // branch (e.g. browser-back from /servers where returnToProjects is never set).
+        // browser-back from /servers never sets returnToProjects, so clear these here too
         removeSessionValue(navigationStateKeys.homeScrollY);
         removeSessionValue(navigationStateKeys.homeReferrerHash);
       }
@@ -127,11 +110,9 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
 
   useEffect(() => {
     const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    // The navigation entry describes how the *document* was loaded, so after a
-    // reload it keeps saying 'reload' for every later in-app visit to home.
-    // Only the first home mount of that document is the actual reload.
+    // the navigation entry keeps saying 'reload' for later in-app visits; only the first home mount is the reload
     const isReload = navigationEntry?.type === 'reload' && !homeMountedInThisDocument;
-    // set on the next task so React's dev double-run of this effect sees the same answer
+    // set on the next task so React's dev double-run sees the same answer
     window.setTimeout(() => {
       homeMountedInThisDocument = true;
     }, 0);
@@ -148,14 +129,12 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
         scheduleRetries(() => {
           if (document.documentElement.scrollHeight > savedScrollY + window.innerHeight * 0.8) {
             window.scrollTo(0, savedScrollY);
-            window.requestAnimationFrame(resolveHomeProjectsTransition);
             return true;
           }
           if (hash) {
             const target = document.getElementById(hash);
             if (target) {
               target.scrollIntoView({ behavior: 'auto', block: 'start' });
-              window.requestAnimationFrame(resolveHomeProjectsTransition);
             }
           } else {
             window.scrollTo(0, savedScrollY);
@@ -167,7 +146,6 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
         projectsSection?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }
       
-      // Delay clearing the keys slightly to ensure retry loops can read them if needed elsewhere
       window.setTimeout(() => {
         removeSessionValue(navigationStateKeys.homeScrollY);
         removeSessionValue(navigationStateKeys.homeFromProjectId);
@@ -209,7 +187,6 @@ export function useHomeNavigationRestoration(returningProjectId: string | null, 
         const target = document.getElementById(hash);
         if (!target) return false;
         target.scrollIntoView({ behavior: 'auto', block: 'start' });
-        window.requestAnimationFrame(resolveHomeProjectsTransition);
         return true;
       });
     }, 0);

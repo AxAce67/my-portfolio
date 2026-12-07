@@ -26,15 +26,12 @@ export function Header() {
     const t = useTranslations('Navigation');
     const pathname = usePathname();
     const router = useRouter();
-    // Strip trailing slashes before checking — a malformed nav target like
-    // "/ja/#projects" used to leave the pathname as "/ja/", which silently
-    // broke home-page detection until a hard reload.
+    // "/ja/#projects" used to leave "/ja/" and break home detection
     const normalizedPathname = pathname.replace(/\/+$/, '') || '/';
     const isHomePage = normalizedPathname === '/' || isAppLocale(normalizedPathname.slice(1));
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('');
     const [scrolled, setScrolled] = useState(false);
-    // Every page starts with the flat header and turns into the floating pill once scrolled.
     const shouldShowSolidHeader = scrolled;
 
     useEffect(() => {
@@ -179,12 +176,11 @@ export function Header() {
     return (
         <>
             <header
-                // above the phone menu sheet (z 90) while it is open, so the × stays tappable
+                // above the phone menu sheet (z 90) so the × stays tappable
                 className={`site-header fixed left-0 right-0 ${isMenuOpen ? 'z-[100]' : 'z-50'} px-3 ${shouldShowSolidHeader ? 'is-scrolled' : ''}`}
             >
                 <nav className={`site-header-bar mx-auto ${shouldShowSolidHeader ? 'backdrop-blur-xl backdrop-saturate-150' : ''}`}>
                     <div className="flex h-14 items-center justify-between pl-4 pr-1.5 sm:pl-5 sm:pr-2">
-                        {/* Logo */}
                         <button
                             onClick={() => {
                                 if (isHomePage) {
@@ -214,7 +210,6 @@ export function Header() {
                                             : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                     >
-                                        {/* the section you are in: a soft pill that slides between items */}
                                         {activeSection === sectionIds[item] && (
                                             <motion.span
                                                 layoutId="header-active-pill"

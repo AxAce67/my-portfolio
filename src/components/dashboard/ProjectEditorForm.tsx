@@ -16,7 +16,6 @@ type ProjectEditorFormProps = {
   submitLabel: string;
   onSubmit: (input: ProjectInput) => Promise<void>;
   onDirtyChange?: (dirty: boolean) => void;
-  /** Where the saved version can be previewed (existing projects only). */
   previewHref?: string;
   initialValues?: {
     title?: string;
@@ -77,13 +76,12 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(initialValues?.thumbnail_url ?? null);
   const [thumbnailError, setThumbnailError] = useState<string | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  // The uncropped source for re-adjusting: the picked file before cropping,
-  // or the saved thumbnail when nothing new has been picked.
+  // uncropped source for re-adjusting: the picked file, or the saved thumbnail
   const [cropSource, setCropSource] = useState<string | null>(initialValues?.thumbnail_url ?? null);
   const [submitting, setSubmitting] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(initialValues?.updated_at ?? null);
-  // Re-render now and then so "saved 3 minutes ago" stays current.
+  // re-render so "saved 3 minutes ago" stays current
   const [now, setNow] = useState(() => Date.now());
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -92,7 +90,6 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     return () => window.clearInterval(intervalId);
   }, []);
 
-  // ⌘S / Ctrl+S saves instead of opening the browser's "save page".
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() === 's' && (event.metaKey || event.ctrlKey)) {
@@ -110,9 +107,7 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-grow the description to exactly fit its content, like the <p> tag
-  // the published page renders — a fixed `rows` count leaves a gap when the
-  // text is shorter than that.
+  // auto-grow like the published <p>; a fixed rows count leaves a gap
   useEffect(() => {
     const el = descriptionRef.current;
     if (!el) return;
@@ -120,7 +115,6 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     el.style.height = `${el.scrollHeight}px`;
   }, [description]);
 
-  // The title wraps like the published <h1> instead of scrolling sideways.
   useEffect(() => {
     const el = titleRef.current;
     if (!el) return;
@@ -132,8 +126,6 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     listAdminTags().then(setKnownTags, () => setKnownTags([]));
   }, []);
 
-  // Offer to restore a draft left over from a tab close / crash before the
-  // user ever saved.
   useEffect(() => {
     const raw = localStorage.getItem(draftStorageKey(draftKey));
     if (raw) {
@@ -145,15 +137,13 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     }
   }, [draftKey]);
 
-  // Debounced autosave of the current field state to localStorage.
   useEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       mountedAtRef.current = Date.now();
       return;
     }
-    // The block editor rewrites its content once while loading; that is not
-    // an edit, so changes in the first moment after opening are ignored.
+    // the block editor rewrites its content once while loading; that is not an edit
     if (Date.now() - mountedAtRef.current < 1000) return;
     isDirtyRef.current = true;
     setDirty(true);
@@ -248,8 +238,7 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
           ...(thumbnailUrl ? { thumbnail_url: thumbnailUrl } : {}),
         });
       } catch {
-        // The caller already reported the failure; keep the local draft and
-        // the unsaved-changes guard so nothing is lost.
+        // the caller reported the failure; keep the draft and the unsaved-changes guard
         return;
       }
       localStorage.removeItem(draftStorageKey(draftKey));
@@ -257,8 +246,7 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
       setDirty(false);
       setLastSavedAt(new Date().toISOString());
       onDirtyChange?.(false);
-      // The editor stays open after saving: the uploaded thumbnail is now the
-      // saved one, so the next save must not upload it again.
+      // the uploaded thumbnail is now the saved one, so the next save must not upload it again
       if (thumbnailUrl) {
         setThumbnailFile(null);
         setCropSource(thumbnailUrl);
@@ -287,8 +275,6 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
         </div>
       )}
 
-      {/* Settings sit in a bar above the article (sticky, so saving is
-          always one click away); the article below reads like the page. */}
       <div className="mx-auto mb-8 max-w-3xl rounded-xl border border-border bg-card p-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <button

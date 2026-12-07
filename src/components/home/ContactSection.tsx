@@ -204,7 +204,7 @@ export default function ContactSection() {
   const confirmSubmit = async () => {
     if (!pendingPayload) return;
 
-    // Honeypot tripped — pretend it worked without actually sending anything.
+    // honeypot tripped: pretend it worked
     if (pendingPayload.honeypot) {
       formRef.current?.reset();
       setMessageLength(0);
@@ -247,8 +247,7 @@ export default function ContactSection() {
         setIsPreviewOpen(false);
         setPendingPayload(null);
       } else {
-        // A Turnstile token is single-use, so a fresh check is needed
-        // before the next attempt.
+        // Turnstile tokens are single-use
         window.turnstile?.reset();
         setTurnstileToken('');
         setIsPreviewOpen(false);
@@ -363,9 +362,7 @@ export default function ContactSection() {
                 <p className="mt-1.5 text-right text-[11px] font-mono tabular-nums text-muted-foreground/70">{messageLength} / 5000</p>
               </div>
 
-              {/* The widget loads only once the form is near the screen. Keep its
-                  73px slot from the start, so loading it never pushes the page
-                  (that jolted the scroll when coming back to the bottom of home). */}
+              {/* keep the 73px slot from the start so the lazily loaded widget never pushes the page */}
               {turnstileSiteKey ? (
                 <div className="min-h-[73px]">
                   {shouldLoadTurnstile ? (
