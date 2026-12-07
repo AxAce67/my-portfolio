@@ -120,7 +120,7 @@ function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: n
   return (
     <div
       key={`${prefix}-${idx}`}
-      className={`tech-card group transition-all duration-300 hover:transform-none ${fluid ? 'w-full' : 'shrink-0 w-[104px] sm:w-[120px]'}`}
+      className={`tech-card group transition-all duration-300 hover:transform-none ${fluid ? 'w-full' : 'shrink-0 min-w-[104px] sm:min-w-[120px]'}`}
       // mouse only: a tap on a phone would leave the card lit as it scrolls away
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsHovered(true); }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsHovered(false); }}
