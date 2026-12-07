@@ -4,7 +4,7 @@
     "skills": "Skills",
     "technologies": "Tech Stack",
     "projects": "Projects",
-    "timeline": "Active",
+    "timeline": "In Progress",
     "contact": "Contact",
     "links": "Links"
   },
@@ -388,7 +388,7 @@
     }
   },
   "ActiveProjects": {
-    "heading": "Active Projects",
+    "heading": "In Progress",
     "projectColumn": "Project",
     "empty": "Ainda não há projetos em andamento.",
     "stagePlanning": "Planejamento",

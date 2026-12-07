@@ -4,7 +4,7 @@
     "skills": "Skills",
     "technologies": "Tech Stack",
     "projects": "Projects",
-    "timeline": "Active",
+    "timeline": "In Progress",
     "contact": "Contact",
     "links": "Links"
   },
@@ -388,7 +388,7 @@
     }
   },
   "ActiveProjects": {
-    "heading": "Active Projects",
+    "heading": "In Progress",
     "projectColumn": "Project",
     "empty": "進行中プロジェクトがまだありません。",
     "stagePlanning": "企画",
@@ -414,7 +414,7 @@
     "next": "次へ",
     "filterAll": "すべて",
     "backToAbout": "← Aboutへ戻る",
-    "backToActive": "← Active Projectsへ戻る",
+    "backToActive": "← In Progressへ戻る",
     "allTags": "すべてのタグ",
     "tagLabel": "タグで絞り込む"
   },
@@ -505,7 +505,7 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "最終確認",
     "backAbout": "← Aboutへ戻る",
-    "backTimeline": "← Active Projectsへ戻る"
+    "backTimeline": "← In Progressへ戻る"
   },
   "Radar": {
     "heading": "Radar",

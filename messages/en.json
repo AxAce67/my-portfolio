@@ -4,7 +4,7 @@
     "skills": "Skills",
     "technologies": "Tech Stack",
     "projects": "Projects",
-    "timeline": "Active",
+    "timeline": "In Progress",
     "contact": "Contact",
     "links": "Links"
   },
@@ -388,7 +388,7 @@
     }
   },
   "ActiveProjects": {
-    "heading": "Active Projects",
+    "heading": "In Progress",
     "projectColumn": "Project",
     "empty": "No active projects yet.",
     "stagePlanning": "Planning",
@@ -414,7 +414,7 @@
     "next": "Next",
     "filterAll": "All",
     "backToAbout": "← Back to About",
-    "backToActive": "← Back to Active Projects",
+    "backToActive": "← Back to In Progress",
     "allTags": "All tags",
     "tagLabel": "Filter by tag"
   },
@@ -505,7 +505,7 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "Last seen",
     "backAbout": "← Back to About",
-    "backTimeline": "← Back to Active Projects"
+    "backTimeline": "← Back to In Progress"
   },
   "Radar": {
     "heading": "Radar",
