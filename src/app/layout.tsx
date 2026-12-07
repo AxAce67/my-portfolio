@@ -52,15 +52,13 @@ function getThemeInitScript() {
     const root = document.documentElement;
     const stored = localStorage.getItem('theme');
     const serverTheme = root.classList.contains('light') ? 'light' : root.classList.contains('dark') ? 'dark' : null;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const theme = stored === 'light' || stored === 'dark' ? stored : serverTheme || (prefersDark ? 'dark' : 'light');
+    const theme = stored === 'light' || stored === 'dark' ? stored : serverTheme || 'dark';
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
     root.dataset.theme = theme;
     document.cookie = 'theme=' + theme + '; Path=/; Max-Age=31536000; SameSite=Lax';
   } catch {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.classList.add(prefersDark ? 'dark' : 'light');
+    document.documentElement.classList.add('dark');
   }
 })();
 `;
