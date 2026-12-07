@@ -11,6 +11,8 @@ import { runRouteTransition } from '@/lib/viewTransitions';
 import { clearProjectReturnState, navigationStateKeys, writeSessionValue } from '@/lib/navigationState';
 
 const navItems = ['about', 'skills', 'projects', 'timeline', 'links', 'contact'] as const;
+// sponsors has no nav item; keep Links highlighted while it is on screen
+const SECTION_ALIASES: Record<string, string> = { sponsors: 'links' };
 
 const sectionIds: Record<string, string> = {
     about: 'about',
@@ -128,7 +130,7 @@ export function Header() {
 
                 const nextSection = Array.from(visibleSections.entries())
                     .sort((left, right) => Math.abs(left[1]) - Math.abs(right[1]))[0]?.[0] ?? '';
-                setActiveSection(nextSection);
+                setActiveSection(SECTION_ALIASES[nextSection] ?? nextSection);
             },
             {
                 rootMargin: '-20% 0px -55% 0px',
