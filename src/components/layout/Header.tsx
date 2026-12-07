@@ -97,40 +97,44 @@ export function Header() {
             };
         }
 
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 20);
-            
+        const visibleSections = new Set<string>();
+
+        // same threshold as the floating header, so About lights up as the header changes
+        const pickActiveSection = () => {
+            if (window.scrollY <= 20) {
+                setActiveSection('');
+                return;
+            }
             if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50) {
                 setActiveSection('contact');
+                return;
             }
+            let next = '';
+            let best = Infinity;
+            visibleSections.forEach((id) => {
+                const top = document.getElementById(id)?.getBoundingClientRect().top;
+                if (top !== undefined && Math.abs(top) < best) {
+                    best = Math.abs(top);
+                    next = id;
+                }
+            });
+            if (!next) return;
+            setActiveSection(SECTION_ALIASES[next] ?? next);
         };
 
-        const visibleSections = new Map<string, number>();
+        const handleScroll = () => {
+            setScrolled(window.scrollY > 20);
+            pickActiveSection();
+        };
 
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
                     const id = (entry.target as HTMLElement).id;
-                    if (entry.isIntersecting) {
-                        visibleSections.set(id, entry.boundingClientRect.top);
-                    } else {
-                        visibleSections.delete(id);
-                    }
+                    if (entry.isIntersecting) visibleSections.add(id);
+                    else visibleSections.delete(id);
                 });
-
-                if (window.scrollY < 40) {
-                    setActiveSection('');
-                    return;
-                }
-
-                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50) {
-                    setActiveSection('contact');
-                    return;
-                }
-
-                const nextSection = Array.from(visibleSections.entries())
-                    .sort((left, right) => Math.abs(left[1]) - Math.abs(right[1]))[0]?.[0] ?? '';
-                setActiveSection(SECTION_ALIASES[nextSection] ?? nextSection);
+                pickActiveSection();
             },
             {
                 rootMargin: '-20% 0px -55% 0px',
