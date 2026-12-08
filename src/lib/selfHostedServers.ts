@@ -15,13 +15,14 @@ export type SelfHostedServer = {
   city: ServerCity;
 };
 
-export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'phoenix';
+export type ServerCity = 'tokyo' | 'osaka' | 'singapore' | 'amsterdam' | 'phoenix';
 
 // city centres, not the machines' real addresses
 export const serverCities: Record<ServerCity, { name: string; flag: string; lat: number; lon: number }> = {
   tokyo: { name: 'Tokyo', flag: '🇯🇵', lat: 35.68, lon: 139.69 },
   osaka: { name: 'Osaka', flag: '🇯🇵', lat: 34.69, lon: 135.5 },
   singapore: { name: 'Singapore', flag: '🇸🇬', lat: 1.35, lon: 103.82 },
+  amsterdam: { name: 'Amsterdam', flag: '🇳🇱', lat: 52.37, lon: 4.9 },
   phoenix: { name: 'Phoenix', flag: '🇺🇸', lat: 33.45, lon: -112.07 },
 };
 
@@ -96,6 +97,16 @@ export const selfHostedServers: SelfHostedServer[] = [
     status: 'online',
     tailscaleHostname: 'sg-server-2',
     beszelName: 'sg-server-2',
+  },
+  {
+    id: 'nl-server',
+    city: 'amsterdam',
+    name: 'NL Server',
+    description: 'オランダ（アムステルダム）リージョンで運用しているサーバー。',
+    category: 'infra',
+    status: 'online',
+    tailscaleHostname: 'nl-server',
+    beszelName: 'nl-server',
   },
   {
     id: 'us-server',
