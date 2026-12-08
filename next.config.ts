@@ -36,26 +36,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: '/',
-        destination: '/ja',
-        permanent: false,
-      },
-      {
-        source: '/admin',
-        destination: '/ja/admin/projects',
-        permanent: false,
-      },
-      {
-        // The dashboard opens on its first tab.
+        // The dashboard opens on its first tab. (Paths without a language are sent on by src/proxy.ts.)
         source: '/:locale/admin',
         destination: '/:locale/admin/projects',
-        permanent: false,
-      },
-      {
-        // pages without a language (aki.sh/servers, /projects/...) go to the Japanese ones;
-        // skips language paths, api, Next's files and anything with a dot (files like /favicon.svg)
-        source: '/:path((?!(?:ja|en|zh-cn|zh-tw|ko|es|fr|pt|api|_next)(?:/|$))[^.]+)',
-        destination: '/ja/:path',
         permanent: false,
       },
     ];

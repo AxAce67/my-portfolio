@@ -80,6 +80,8 @@ export function LanguageToggle() {
         setDisplayLocale(nextLocale);
         setAppLocale(nextLocale);
         window.history.replaceState(window.history.state, '', localizedPath);
+        // remembered by src/proxy.ts for URLs without a language
+        document.cookie = `locale=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
         window.requestAnimationFrame(() => {
             setPendingLocale(null);
         });
