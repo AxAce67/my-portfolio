@@ -1,4 +1,4 @@
 version: STSv1
-mode: testing
+mode: enforce
 mx: mail.aki.sh
 max_age: 604800
