@@ -15,7 +15,8 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://analytics.aki.sh https://adring.net https://ar-cdn.net https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://appwrite.aki.sh https://count.getloli.com https://images.unsplash.com https://github.com https://*.githubusercontent.com https://ar-cdn.net https://*.ar-cdn.net",
+      // Mutual-link banners can live on any site.
+      "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
       "connect-src 'self' https://appwrite.aki.sh wss://appwrite.aki.sh https://analytics.aki.sh https://ntp-jp.aki.sh https://ar-cdn.net https://*.ar-cdn.net https://cloudflareinsights.com",
       "frame-src https://challenges.cloudflare.com https://tar1090.aki.sh",
