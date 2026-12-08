@@ -52,8 +52,10 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        source: '/radar',
-        destination: '/ja/radar',
+        // pages without a language (aki.sh/servers, /projects/...) go to the Japanese ones;
+        // skips language paths, api, Next's files and anything with a dot (files like /favicon.svg)
+        source: '/:path((?!(?:ja|en|zh-cn|zh-tw|ko|es|fr|pt|api|_next)(?:/|$))[^.]+)',
+        destination: '/ja/:path',
         permanent: false,
       },
     ];
