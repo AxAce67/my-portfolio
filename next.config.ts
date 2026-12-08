@@ -8,9 +8,9 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-  // Report-only for now (2026-11-17): watch for violations before enforcing.
+  // Enforced since 2026-12-09 after three weeks of report-only with no real violations.
   {
-    key: 'Content-Security-Policy-Report-Only',
+    key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://analytics.aki.sh https://adring.net https://ar-cdn.net https://static.cloudflareinsights.com",
