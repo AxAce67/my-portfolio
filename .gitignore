@@ -1,11 +1,37 @@
-node_modules
-.next
+# Dependencies and build output
+node_modules/
+.next/
 .next_corrupt_*
-.env
-.env.local
-.DS_Store
-.lighthouse
+dist/
 tsconfig*.tsbuildinfo
-dist
 
+# Environment files and private keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs and test reports
+*.log
+.lighthouse/
+coverage/
+playwright-report/
+test-results/
+
+# Local notes and tools
+.DS_Store
+README.local.md
 要件定義.md
+.yomiyasu/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/worktrees/
+
+# Project-specific local configuration
+/AGENTS.md
+/CLAUDE.md
+/.vscode/settings.json
+/appwrite.config.json
