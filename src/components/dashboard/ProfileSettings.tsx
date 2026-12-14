@@ -74,6 +74,7 @@ export default function ProfileSettings() {
           </span>
           <input
             type="file"
+            aria-label={t('change')}
             accept="image/png,image/jpeg,image/webp,image/avif"
             className="sr-only"
             disabled={saving || loading}
@@ -95,6 +96,7 @@ export default function ProfileSettings() {
             {t('change')}
             <input
               type="file"
+              aria-label={t('change')}
               accept="image/png,image/jpeg,image/webp,image/avif"
               className="sr-only"
               disabled={saving || loading}

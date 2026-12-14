@@ -5,6 +5,7 @@ export const navigationStateKeys = {
   homeReferrerHash: 'homeReferrerHash',
   projectsViewMode: 'projectsViewMode',
   projectsReferrer: 'projectsReferrer',
+  archiveFilters: 'archiveFilters',
   projectsScrollY: 'projectsScrollY',
   languageScrollY: '__lang-switch-scroll__',
   navTargetSection: 'navTargetSection',
@@ -51,4 +52,5 @@ export function clearProjectReturnState() {
   removeSessionValue(navigationStateKeys.homeFromProjectId);
   removeSessionValue(navigationStateKeys.projectsReferrer);
   removeSessionValue(navigationStateKeys.projectsScrollY);
+  removeSessionValue(navigationStateKeys.archiveFilters);
 }

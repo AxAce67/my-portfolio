@@ -81,7 +81,7 @@ function ActiveProjectRowContent({ project, stageOptions, labels, dragHandleProp
         {...dragHandleProps}
         title={labels.dragHandle}
         aria-label={labels.dragHandle}
-        className="shrink-0 cursor-grab touch-none border-none bg-transparent p-0 text-muted-foreground active:cursor-grabbing"
+        className="shrink-0 cursor-grab touch-none border-none bg-transparent p-1.5 text-muted-foreground active:cursor-grabbing"
         style={{ touchAction: 'none' }}
       >
         <GripVertical className="h-4 w-4" />
@@ -94,13 +94,13 @@ function ActiveProjectRowContent({ project, stageOptions, labels, dragHandleProp
         {project.name}
       </button>
 
-      <div className="flex items-center gap-3">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:gap-3">
         <span className={`hidden w-14 shrink-0 rounded-sm px-2 py-0.5 text-center font-mono text-[10px] sm:inline-block ${stageOptions[currentStage].badgeClass}`}>
           {stageOptions[currentStage].label}
         </span>
 
         {/* Each dot sets that stage directly. */}
-        <div className="relative w-28 shrink-0">
+        <div className="relative w-full sm:w-36 sm:shrink-0">
           <div className="absolute top-1/2 h-[2px] -translate-y-1/2 bg-border" style={{ left: `${lineInsetPercent}%`, right: `${lineInsetPercent}%` }} />
           <div className="absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-foreground" style={{ width: `${progressWidthPercent}%` }} />
           <div className="relative flex justify-between">
@@ -113,7 +113,7 @@ function ActiveProjectRowContent({ project, stageOptions, labels, dragHandleProp
                 aria-pressed={i === currentStage}
                 disabled={!onStage}
                 onClick={() => onStage?.(project.id, stage.value)}
-                className="flex h-5 w-5 items-center justify-center rounded-full disabled:cursor-default"
+                className="flex h-10 w-1/5 sm:h-8 items-center justify-center rounded-full disabled:cursor-default"
               >
                 <span
                   className={`flex h-[11px] w-[11px] items-center justify-center rounded-full border-2 transition-transform ${
@@ -132,7 +132,7 @@ function ActiveProjectRowContent({ project, stageOptions, labels, dragHandleProp
           role="switch"
           aria-checked={project.is_published}
           onClick={() => onTogglePublished?.(project.id)}
-          className="inline-flex min-w-20 items-center gap-2 whitespace-nowrap text-xs text-muted-foreground"
+          className="inline-flex min-h-10 min-w-20 items-center gap-2 whitespace-nowrap text-xs text-muted-foreground"
         >
           <SwitchTrack on={project.is_published} size="sm" />
           {project.is_published ? labels.published : labels.draft}
@@ -181,11 +181,11 @@ export default function ActiveProjectsManager() {
 
   const stageOptions: StageOption[] = useMemo(
     () => [
-      { value: 0, label: t('stage.planning'), badgeClass: 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/25' },
-      { value: 1, label: t('stage.design'), badgeClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25' },
-      { value: 2, label: t('stage.development'), badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25' },
-      { value: 3, label: t('stage.testing'), badgeClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/25' },
-      { value: 4, label: t('stage.completed'), badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25' },
+      { value: 0, label: t('stage.planning'), badgeClass: 'bg-slate-500/15 text-slate-800 dark:text-slate-300 border border-slate-500/25' },
+      { value: 1, label: t('stage.design'), badgeClass: 'bg-blue-500/15 text-blue-800 dark:text-blue-400 border border-blue-500/25' },
+      { value: 2, label: t('stage.development'), badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/25' },
+      { value: 3, label: t('stage.testing'), badgeClass: 'bg-purple-500/15 text-purple-800 dark:text-purple-400 border border-purple-500/25' },
+      { value: 4, label: t('stage.completed'), badgeClass: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-500/25' },
     ],
     [t]
   );

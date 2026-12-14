@@ -628,10 +628,9 @@ function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locati
   }, [visible]);
 
   return (
-    <p ref={line} className="mt-2 text-[11px] font-mono leading-none tracking-wide text-muted-foreground tabular-nums whitespace-nowrap">
-      {ageLabel} <span className="text-foreground/80">{age === null ? '--.-----------' : age.toFixed(11)}</span>
-      <span className="mx-1.5 text-muted-foreground/60">·</span>
-      <span>{locationLabel}</span>
+    <p ref={line} className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] font-mono leading-none tracking-wide text-muted-foreground tabular-nums">
+      <span className="whitespace-nowrap">{ageLabel} <span className="text-foreground/80">{age === null ? '--.-----------' : age.toFixed(11)}</span></span>
+      <span className="whitespace-nowrap">{locationLabel}</span>
     </p>
   );
 }
@@ -1699,7 +1698,7 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
                 </a>
               </div>
               <div className="rounded-xl border border-border bg-card p-4">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80">{t('siteInfo')}</p>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">{t('siteInfo')}</p>
                 <dl className="mt-3 space-y-2 text-[13px]">
                   {([['Name', "Aki's Portfolio"], ['URL', 'https://aki.sh'], ['Banner', 'https://aki.sh/banner.png']] as const).map(([label, value]) => (
                     <div key={label} className="flex items-center gap-3">

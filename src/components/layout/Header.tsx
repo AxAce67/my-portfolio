@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
 import { Menu, X } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -24,6 +24,13 @@ const sectionIds: Record<string, string> = {
     contact: 'contact',
 };
 
+function revealSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'start',
+    });
+}
+
 export function Header() {
     const t = useTranslations('Navigation');
     const pathname = usePathname();
@@ -31,6 +38,8 @@ export function Header() {
     // "/ja/#projects" used to leave "/ja/" and break home detection
     const normalizedPathname = pathname.replace(/\/+$/, '') || '/';
     const isHomePage = normalizedPathname === '/' || isAppLocale(normalizedPathname.slice(1));
+    const menuButton = useRef<HTMLButtonElement>(null);
+    const pendingSection = useRef<string | null>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('');
     const [scrolled, setScrolled] = useState(false);
@@ -40,17 +49,25 @@ export function Header() {
         setIsMenuOpen(false);
     }, [pathname]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!isMenuOpen) {
-            document.body.style.removeProperty('overflow');
-            document.body.style.removeProperty('position');
-            document.body.style.removeProperty('top');
-            document.body.style.removeProperty('width');
-            document.body.style.removeProperty('touch-action');
-            document.documentElement.style.removeProperty('overflow');
-            document.documentElement.style.removeProperty('touch-action');
+            // The previous effect has now unlocked the body and restored its scroll position.
+            const id = pendingSection.current;
+            pendingSection.current = null;
+            if (id) revealSection(id);
             return;
         }
+
+        const toggle = menuButton.current;
+        const menu = document.getElementById('mobile-site-menu');
+        if (!toggle || !menu) return;
+        const items = [toggle, ...menu.querySelectorAll<HTMLButtonElement>('nav button')];
+        const background = document.querySelectorAll<HTMLElement>('main:not([inert]), footer:not([inert]), .skip-link:not([inert])');
+        background.forEach(el => { el.inert = true; });
+        items[1]?.focus({ preventScroll: true });
+        const desktop = window.matchMedia('(min-width: 48rem)');
+        const closeOnResize = () => { if (desktop.matches) setIsMenuOpen(false); };
+        desktop.addEventListener('change', closeOnResize);
 
         const scrollY = window.scrollY;
         const previousOverflow = document.body.style.overflow;
@@ -65,15 +82,23 @@ export function Header() {
         document.body.style.position = 'fixed';
         document.body.style.top = `-${scrollY}px`;
         document.body.style.width = '100%';
-        document.body.style.touchAction = 'none';
+        document.body.style.touchAction = 'pan-y pinch-zoom';
         document.documentElement.style.overflow = 'hidden';
-        document.documentElement.style.touchAction = 'none';
+        document.documentElement.style.touchAction = 'pan-y pinch-zoom';
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') setIsMenuOpen(false);
+            if (event.key !== 'Tab') return;
+            event.preventDefault();
+            const index = items.findIndex(item => item === document.activeElement);
+            const next = (index + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+            items[next].focus();
         };
         window.addEventListener('keydown', handleKeyDown);
 
         return () => {
+            desktop.removeEventListener('change', closeOnResize);
+            background.forEach(el => { el.inert = false; });
+            toggle.focus({ preventScroll: true });
             window.removeEventListener('keydown', handleKeyDown);
             document.body.style.overflow = previousOverflow;
             document.body.style.position = previousBodyPosition;
@@ -172,10 +197,11 @@ export function Header() {
     }, [isHomePage]);
 
     const scrollToSection = (sectionId: string) => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth' });
+        if (isMenuOpen) {
+            pendingSection.current = sectionId;
             setIsMenuOpen(false);
+        } else {
+            revealSection(sectionId);
         }
     };
 
@@ -200,6 +226,7 @@ export function Header() {
                                 }
                             }}
                             className="flex items-center hover:opacity-60 transition-opacity"
+                            inert={isMenuOpen}
                             aria-label="Aki"
                         >
                             <img src="/favicon.svg" fetchPriority="low" alt="" width={28} height={28} className="w-7 h-7" />
@@ -244,9 +271,12 @@ export function Header() {
                         </div>
 
                         <div className="flex items-center gap-0.5 sm:gap-1">
-                            <LanguageToggle />
-                            <ThemeToggle />
+                            <div className="contents" inert={isMenuOpen}>
+                                <LanguageToggle />
+                                <ThemeToggle />
+                            </div>
                             <button
+                                ref={menuButton}
                                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                                 className="md:hidden p-2.5 rounded-lg hover:bg-muted transition-colors"
                                 aria-label="Toggle menu"
@@ -265,6 +295,7 @@ export function Header() {
                     <button
                         type="button"
                         className="mobile-nav-sheet__backdrop"
+                        tabIndex={-1}
                         aria-label="Close menu"
                         onClick={() => setIsMenuOpen(false)}
                     />

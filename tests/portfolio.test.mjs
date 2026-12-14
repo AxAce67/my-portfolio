@@ -224,7 +224,7 @@ test('failed admin reads display recovery UI instead of an empty list', async (t
 test('live age ticks on mobile and desktop', async (t) => {
   const page = await fixture(t);
   await page.goto(base + '/ja');
-  for (const width of [375, 1280]) {
+  for (const width of [320, 375, 1280]) {
     await page.setViewportSize({width, height: 820});
     const age = page.locator('#about p:visible').filter({hasText: /年齢\s*\d+\.\d{11}/});
     await age.waitFor();
@@ -246,6 +246,10 @@ test('mobile navigation, skills, theme and loopback ad exclusion', async (t) => 
   await page.getByRole('button', { name: 'Toggle menu' }).click();
   await page.locator('#mobile-site-menu').getByRole('button', {name:/skills/i}).click();
   await page.locator('#mobile-site-menu').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => {
+    const top = document.querySelector('#skills').getBoundingClientRect().top;
+    return top >= 0 && top < 120;
+  });
   const category = page.getByRole('button', { name: messages('ja').Skills.categories.ai, exact: true });
   await category.click();
   assert.equal(await category.getAttribute('aria-pressed'), 'true');
@@ -269,6 +273,12 @@ test('public archive search opens a matching article and returns to the list', a
   await page.locator('main h1').filter({hasText:title}).waitFor();
   await page.goBack();
   await page.waitForURL(base + '/ja/projects');
+  await cards.first().waitFor();
+  await page.waitForFunction(value => document.querySelector('#projects-q')?.value === value, title);
+  assert.equal(await cards.count(), 1);
+  await page.fill('#projects-q', 'nonexistent-archive-query');
+  await page.getByRole('button', {name:messages('ja').ProjectList.clearFilters}).click();
+  assert.equal(await page.inputValue('#projects-q'), '');
   await cards.first().waitFor();
 });
 
@@ -378,3 +388,41 @@ for (const action of ['publish', 'unpublish', 'fail']) {
       ...(action === 'fail' ? [['photo',[]],['nested',[]]] : [])]);
   });
 }
+
+test('menu keeps focus inside, restores the opener and unlocks on desktop', async (t) => {
+  const page = await fixture(t);
+  await page.setViewportSize({width:700, height:720});
+  await page.goto(base + '/ja');
+  const toggle = page.getByRole('button', {name:'Toggle menu'});
+  await toggle.click();
+  await page.waitForSelector('#mobile-site-menu nav button:focus');
+  assert.equal(await page.locator('#mobile-site-menu').evaluate(el => getComputedStyle(el).position), 'fixed');
+  for (let i = 0; i < 9; i++) {
+    await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(() => document.activeElement.matches('#mobile-site-menu button,[aria-controls="mobile-site-menu"]')));
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[aria-controls="mobile-site-menu"]:focus');
+  await toggle.click();
+  await page.waitForSelector('#mobile-site-menu nav button:focus');
+  await page.setViewportSize({width:900,height:720});
+  await page.waitForSelector('#mobile-site-menu', {state:'hidden'});
+  assert.equal(await page.evaluate(() => document.querySelector('main').inert || document.body.style.position === 'fixed'), false);
+});
+
+test('compact admin stage buttons and current tab fit a 320px screen', async (t) => {
+  const page = await fixture(t, (_, url) => {
+    if (url.pathname.endsWith('/active_projects/rows')) return {json:{total:1,rows:[
+      {$id:'test',name:'Test',stage:2,display_order:0,is_published:false},
+    ]}};
+  });
+  await page.setViewportSize({width:320,height:760});
+  await page.goto(base + '/ja/admin/active');
+  await page.getByRole('button', {name:'削除', exact:true}).first().waitFor();
+  const controls = page.locator('main nav a[aria-current],main button[aria-pressed],main button[title="削除"]');
+  assert.equal(await controls.count(),7);
+  for (const el of await controls.all()) {
+    const rect = await el.boundingBox();
+    assert.ok(rect.x >= 0 && rect.x + rect.width <= 320 && rect.width >= 24 && rect.height >= 24);
+  }
+});

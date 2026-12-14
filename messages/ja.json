@@ -272,6 +272,7 @@
       "saveChanges": "変更を保存"
     },
     "editorForm": {
+      "bodyLabel": "本文",
       "title": "タイトル",
       "titlePlaceholder": "プロジェクト名",
       "description": "説明",
@@ -423,6 +424,7 @@
     "filterAll": "すべて",
     "backToAbout": "← Aboutへ戻る",
     "backToActive": "← In Progressへ戻る",
+    "clearFilters": "検索条件をクリア",
     "allTags": "すべてのタグ",
     "tagLabel": "タグで絞り込む"
   },

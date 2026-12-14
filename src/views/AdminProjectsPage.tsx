@@ -91,6 +91,7 @@ export default function AdminProjectsPage() {
           <div className="relative w-full sm:w-56">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <input
+              aria-label={t('projects.searchPlaceholder')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t('projects.searchPlaceholder')}
@@ -98,6 +99,7 @@ export default function AdminProjectsPage() {
             />
           </div>
           <Select
+            aria-label={t('editorForm.statusLabel')}
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as ProjectStatus | 'all')}
             wrapperClassName="w-full sm:w-auto"

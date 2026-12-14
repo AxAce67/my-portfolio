@@ -272,6 +272,7 @@
       "saveChanges": "Save Changes"
     },
     "editorForm": {
+      "bodyLabel": "Article body",
       "title": "Title",
       "titlePlaceholder": "Project name",
       "description": "Description",
@@ -423,6 +424,7 @@
     "filterAll": "All",
     "backToAbout": "← Back to About",
     "backToActive": "← Back to In Progress",
+    "clearFilters": "Clear filters",
     "allTags": "All tags",
     "tagLabel": "Filter by tag"
   },

@@ -272,6 +272,7 @@
       "saveChanges": "保存更改"
     },
     "editorForm": {
+      "bodyLabel": "文章正文",
       "title": "标题",
       "titlePlaceholder": "项目名称",
       "description": "说明",
@@ -423,6 +424,7 @@
     "filterAll": "全部",
     "backToAbout": "← 返回关于",
     "backToActive": "← 返回进行中项目",
+    "clearFilters": "清除筛选条件",
     "allTags": "全部标签",
     "tagLabel": "按标签筛选"
   },

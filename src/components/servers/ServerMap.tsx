@@ -21,8 +21,8 @@ const toXY = (lat: number, lon: number) => ({
   y: ((WORLD_DOTS.latTop - lat) / DEG) * CELL,
 });
 
-// Tokyo and Osaka are only 4-12px apart, so nudge their pins apart to keep 24px tap targets from overlapping
-const PIN_NUDGE_X: Partial<Record<ServerCity, number>> = { tokyo: 10, osaka: -10 };
+// Tokyo and Osaka are only 4-12px apart, so nudge their pins apart to keep 28px tap targets from overlapping
+const PIN_NUDGE_X: Partial<Record<ServerCity, number>> = { tokyo: 15, osaka: -15 };
 
 const LABEL_SIDE: Record<ServerCity, 'left' | 'right'> = {
   tokyo: 'right',
@@ -88,7 +88,7 @@ export function ServerMap({ servers, statusLabels }: Props) {
           >
             <button
               type="button"
-              className="relative flex size-6 items-center justify-center rounded-full outline-none"
+              className="relative flex size-7 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-foreground"
               aria-label={`${serverCities[city].name}: ${list.map((s) => `${s.name} ${statusLabels[s.status]}`).join(', ')}`}
             >
               {health === 'up' && (

@@ -272,6 +272,7 @@
       "saveChanges": "Guardar cambios"
     },
     "editorForm": {
+      "bodyLabel": "Cuerpo del artículo",
       "title": "Título",
       "titlePlaceholder": "Nombre del proyecto",
       "description": "Descripción",
@@ -423,6 +424,7 @@
     "filterAll": "Todo",
     "backToAbout": "← Volver a Sobre mí",
     "backToActive": "← Volver a Proyectos en curso",
+    "clearFilters": "Borrar filtros",
     "allTags": "Todas las etiquetas",
     "tagLabel": "Filtrar por etiqueta"
   },

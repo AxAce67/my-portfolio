@@ -272,6 +272,7 @@
       "saveChanges": "儲存變更"
     },
     "editorForm": {
+      "bodyLabel": "文章內文",
       "title": "標題",
       "titlePlaceholder": "專案名稱",
       "description": "說明",
@@ -423,6 +424,7 @@
     "filterAll": "全部",
     "backToAbout": "← 返回關於",
     "backToActive": "← 返回進行中專案",
+    "clearFilters": "清除篩選條件",
     "allTags": "全部標籤",
     "tagLabel": "依標籤篩選"
   },

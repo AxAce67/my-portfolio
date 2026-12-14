@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { account } from '@/lib/appwrite/client';
 import { useSession } from '@/lib/auth/useSession';
 import { useTranslations } from '@/hooks/useTranslations';
@@ -29,6 +29,14 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
   const searchParams = useSearchParams();
   const { user, isAdmin, loading, refresh } = useSession();
   const base = `/${locale}/admin`;
+
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = tabs.current;
+    const selected = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !selected || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = selected.offsetLeft - (nav.clientWidth - selected.offsetWidth) / 2;
+  }, [pathname, isAdmin]);
 
   const legacyTab = searchParams?.get('tab');
   useEffect(() => {
@@ -56,7 +64,7 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
           </button>
         </div>
         {!isAdmin && <p role="alert" className="mt-5">{t('adminRequired')}</p>}
-        {isAdmin && <nav className="mt-5 inline-flex w-full sm:w-auto rounded-xl border border-border p-1 bg-muted">
+        {isAdmin && <nav ref={tabs} className="relative mt-5 flex w-full max-w-full overflow-x-auto sm:w-fit rounded-xl border border-border p-1 bg-muted">
           {TABS.map((tab) => {
             const href = `${base}${tab.path}`;
             const current = pathname === href;
@@ -66,7 +74,7 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
                 href={href}
                 scroll={false}
                 aria-current={current ? 'page' : undefined}
-                className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-center text-xs font-mono transition-colors ${current ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`shrink-0 whitespace-nowrap px-3 py-3 sm:px-4 sm:py-2 rounded-lg text-center text-xs font-mono transition-colors ${current ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {t(tab.label)}
               </Link>

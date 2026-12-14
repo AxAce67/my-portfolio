@@ -519,7 +519,7 @@
 }
 
 @utility mobile-nav-sheet {
-  @media (max-width: 640px) {
+  @media (width < 48rem) {
     position: fixed;
     inset: 0;
     z-index: 90;
@@ -527,7 +527,7 @@
 }
 
 @utility mobile-nav-sheet__backdrop {
-  @media (max-width: 640px) {
+  @media (width < 48rem) {
     position: absolute;
     inset: 0;
     background: rgb(var(--background-rgb) / 0.92);
@@ -537,7 +537,7 @@
 }
 
 @utility mobile-nav-sheet__scroll {
-  @media (max-width: 640px) {
+  @media (width < 48rem) {
     position: relative;
     z-index: 1;
     height: 100dvh;
@@ -548,7 +548,7 @@
 }
 
 @utility mobile-nav-sheet__panel {
-  @media (max-width: 640px) {
+  @media (width < 48rem) {
     margin: 0 auto;
     width: 100%;
     max-width: 28rem;
@@ -914,7 +914,7 @@
     color-scheme: light;
 
     --muted: #e4e4e7;
-    --muted-foreground: #71717a;
+    --muted-foreground: #61616b;
 
     --card: #ffffff;
     --card-foreground: #0a0a0a;
@@ -1720,5 +1720,13 @@
     .legal-doc-table td {
       padding: 0.5rem 0.625rem;
     }
+  }
+}
+
+/* Keep compact form labels on desktop and avoid focus zoom on narrow screens. */
+@media (width < 48rem) {
+  main :is(input, select, textarea):is(.text-xs, .text-sm):not([type="file"]) {
+    font-size: 1rem;
+    min-height: 2.5rem;
   }
 }

@@ -272,6 +272,7 @@
       "saveChanges": "변경 사항 저장"
     },
     "editorForm": {
+      "bodyLabel": "게시글 본문",
       "title": "제목",
       "titlePlaceholder": "프로젝트 이름",
       "description": "설명",
@@ -423,6 +424,7 @@
     "filterAll": "전체",
     "backToAbout": "← About으로 돌아가기",
     "backToActive": "← 진행 중 프로젝트로 돌아가기",
+    "clearFilters": "검색 조건 초기화",
     "allTags": "모든 태그",
     "tagLabel": "태그로 필터"
   },

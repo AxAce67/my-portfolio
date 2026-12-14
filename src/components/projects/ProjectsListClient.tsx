@@ -6,10 +6,9 @@ import { useLocale } from '@/hooks/useLocale';
 import Image from '@/components/ui/Image';
 import { Box, ChevronDown, Search } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
-import { useRouter as useTransitionRouter } from '@/i18n/routing';
 import { StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
 import { canUseSharedElementTransitions, isPlainLeftClick, runRouteTransition, runViewTransition, shouldUseMobileRouteTransitions } from '@/lib/viewTransitions';
-import { navigationStateKeys, readSessionNumber, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
+import { navigationStateKeys, readSessionNumber, readSessionValue, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import type { ProjectKind } from '@/lib/content/publicContent';
 
@@ -40,22 +39,10 @@ export default function ProjectsListClient({ projects }: Props) {
   const statusT = useTranslations('ProjectStatus');
   const locale = useLocale();
   const router = useRouter();
-  const transitionRouter = useTransitionRouter();
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(1);
   // returning from a project: show the card at once so its view transition has an opaque target
   const [forceCardVisible, setForceCardVisible] = useState(false);
-
-  // projectsScrollY is written only when leaving the archive for an article; other entries must call clearProjectReturnState()
-  useLayoutEffect(() => {
-    const y = readSessionNumber(navigationStateKeys.projectsScrollY);
-    if (y !== null) {
-      // read here rather than in useState so hydration matches the server HTML
-      setForceCardVisible(true);
-      removeSessionValue(navigationStateKeys.projectsScrollY);
-      window.scrollTo(0, y);
-    }
-  }, []);
 
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
   const tagOptions = useMemo(() => {
@@ -66,7 +53,17 @@ export default function ProjectsListClient({ projects }: Props) {
   const [tagFilter, setTagFilter] = useState<string | null>(null);
 
   useLayoutEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const y = readSessionNumber(navigationStateKeys.projectsScrollY);
+    const saved = readSessionValue(navigationStateKeys.archiveFilters);
+    const params = new URLSearchParams(y !== null && saved ? saved : window.location.search);
+    if (y !== null) {
+      setForceCardVisible(true);
+      setKeyword(params.get('q') ?? '');
+      setPage(Math.max(1, Number.parseInt(params.get('page') ?? '', 10) || 1));
+      removeSessionValue(navigationStateKeys.projectsScrollY);
+      removeSessionValue(navigationStateKeys.archiveFilters);
+      window.scrollTo(0, y);
+    }
     const kind = params.get('kind');
     if (kind === 'project' || kind === 'service') setKindFilter(kind);
     const tag = params.get('tag');
@@ -165,7 +162,7 @@ export default function ProjectsListClient({ projects }: Props) {
                 setKindFilter(option);
                 setPage(1);
               }}
-              className={`rounded-full border px-3 py-1 text-xs transition-colors ${kindFilter === option
+              className={`min-h-10 sm:min-h-8 rounded-full border px-3 py-1 text-xs transition-colors ${kindFilter === option
                 ? 'border-foreground bg-foreground text-background'
                 : 'border-border text-muted-foreground hover:text-foreground hover:border-border-hover'}`}
             >
@@ -173,7 +170,7 @@ export default function ProjectsListClient({ projects }: Props) {
             </button>
           ))}
           <label htmlFor="projects-tag" className="sr-only">{t('tagLabel')}</label>
-          <span className="relative ml-auto">
+          <span className="relative ml-auto min-w-0 max-w-full">
             <select
               id="projects-tag"
               value={tagFilter ?? ''}
@@ -181,7 +178,7 @@ export default function ProjectsListClient({ projects }: Props) {
                 setTagFilter(event.target.value || null);
                 setPage(1);
               }}
-              className={`appearance-none rounded-full border bg-card pl-3 pr-8 py-1 text-xs font-mono ${tagFilter
+              className={`max-w-full appearance-none rounded-full border bg-card pl-3 pr-8 py-1 text-xs font-mono ${tagFilter
                 ? 'border-foreground text-foreground'
                 : 'border-border text-muted-foreground hover:border-border-hover'}`}
             >
@@ -216,6 +213,11 @@ export default function ProjectsListClient({ projects }: Props) {
                   }
 
                   writeSessionValue(navigationStateKeys.projectsReferrer, 'archive');
+                  // Keep free-text searches out of the URL and restore both ways back.
+                  const filters = new URLSearchParams({
+                    q: keyword, page: String(normalizedPage), kind: kindFilter, tag: tagFilter ?? '',
+                  });
+                  writeSessionValue(navigationStateKeys.archiveFilters, filters.toString());
                   writeSessionValue(navigationStateKeys.projectsScrollY, String(window.scrollY));
                   if (shouldUseMobileRouteTransitions()) {
                     e.preventDefault();
@@ -228,7 +230,7 @@ export default function ProjectsListClient({ projects }: Props) {
                   if (canUseSharedElementTransitions()) {
                     e.preventDefault();
                     runViewTransition(() => {
-                      transitionRouter.push(`/${locale}/projects/${project.id}`);
+                      router.push(`/${locale}/projects/${project.id}`);
                     });
                   }
                 }}
@@ -275,9 +277,26 @@ export default function ProjectsListClient({ projects }: Props) {
           );
         })}
         {filtered.length === 0 && (
-          <p className="col-span-full text-sm text-muted-foreground">
-            {keyword.trim() || tagFilter || kindFilter !== 'all' ? t('noResults') : t('empty')}
-          </p>
+          <div className="col-span-full text-sm text-muted-foreground">
+            {keyword.trim() || tagFilter || kindFilter !== 'all' ? (
+              <>
+                <p role="status">{t('noResults')}</p>
+                <button
+                  type="button"
+                  className="btn-outline mt-3 px-4 py-2"
+                  onClick={() => {
+                    setKeyword('');
+                    setKindFilter('all');
+                    setTagFilter(null);
+                    setPage(1);
+                    document.getElementById('projects-q')?.focus();
+                  }}
+                >
+                  {t('clearFilters')}
+                </button>
+              </>
+            ) : t('empty')}
+          </div>
         )}
       </StaggerContainer>
 

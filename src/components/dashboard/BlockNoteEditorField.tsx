@@ -39,6 +39,7 @@ export default function BlockNoteEditorField({
   const [hydratedFromMarkdown, setHydratedFromMarkdown] = useState(false);
 
   const editor = useCreateBlockNote({
+    domAttributes: { editor: { 'aria-label': t('bodyLabel') } },
     initialContent: initialBlocks,
     uploadFile: async (file) => {
       try {
