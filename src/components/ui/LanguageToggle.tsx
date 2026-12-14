@@ -5,12 +5,12 @@ import { Check, ChevronDown, Languages } from 'lucide-react';
 import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
 import { getLocaleMeta, getValidLocale, locales, type AppLocale } from '@/i18n/routing';
-import { useSetAppLocale } from '@/i18n/LocaleProvider';
+import { useRouter } from 'next/navigation';
 
 export function LanguageToggle() {
     const t = useTranslations('Language');
     const locale = getValidLocale(useLocale());
-    const setAppLocale = useSetAppLocale();
+    const router = useRouter();
     const menuId = useId();
     const containerRef = useRef<HTMLDivElement | null>(null);
     const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -78,13 +78,8 @@ export function LanguageToggle() {
         setPendingLocale(nextLocale);
         setIsOpen(false);
         setDisplayLocale(nextLocale);
-        setAppLocale(nextLocale);
-        window.history.replaceState(window.history.state, '', localizedPath);
-        // remembered by src/proxy.ts for URLs without a language
         document.cookie = `locale=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
-        window.requestAnimationFrame(() => {
-            setPendingLocale(null);
-        });
+        router.replace(localizedPath, { scroll: false });
     };
 
     const currentLocaleMeta = getLocaleMeta(displayLocale);

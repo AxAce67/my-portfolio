@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next';
 
+// React uses eval to reconstruct stack traces during local development.
+const devEval = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
+
 const securityHeaders = [
   // Cloudflare sets the same header for the whole aki.sh zone (includeSubDomains);
   // this copy matters only when the site is reached without Cloudflare.
@@ -13,7 +16,7 @@ const securityHeaders = [
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://analytics.aki.sh https://adring.net https://ar-cdn.net https://static.cloudflareinsights.com",
+      `script-src 'self' 'unsafe-inline'${devEval} https://challenges.cloudflare.com https://analytics.aki.sh https://adring.net https://ar-cdn.net https://static.cloudflareinsights.com`,
       "style-src 'self' 'unsafe-inline'",
       // Mutual-link banners can live on any site.
       "img-src 'self' data: blob: https:",

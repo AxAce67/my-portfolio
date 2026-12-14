@@ -32,7 +32,8 @@ const LABEL_SIDE: Record<ServerCity, 'left' | 'right'> = {
   phoenix: 'right',
 };
 
-const DOT_CLASS: Record<'up' | 'partial' | 'down', string> = {
+const DOT_CLASS: Record<'up' | 'partial' | 'down' | 'unknown', string> = {
+  unknown: 'bg-muted-foreground',
   up: 'bg-emerald-500',
   partial: 'bg-amber-500',
   down: 'bg-red-500',
@@ -42,6 +43,7 @@ const STATUS_DOT: Record<ServerStatus, string> = {
   online: 'bg-emerald-500',
   offline: 'bg-red-500',
   maintenance: 'bg-amber-500',
+  unknown: 'bg-muted-foreground',
 };
 
 export function ServerMap({ servers, statusLabels }: Props) {
@@ -61,7 +63,8 @@ export function ServerMap({ servers, statusLabels }: Props) {
     for (const server of servers) groups.set(server.city, [...(groups.get(server.city) ?? []), server]);
     return [...groups.entries()].map(([city, list]) => {
       const up = list.filter((s) => s.status === 'online').length;
-      const health: 'up' | 'partial' | 'down' = up === list.length ? 'up' : up === 0 ? 'down' : 'partial';
+      const health: keyof typeof DOT_CLASS = list.every((s) => s.status === 'unknown') ? 'unknown'
+        : up === list.length ? 'up' : list.every((s) => s.status === 'offline') ? 'down' : 'partial';
       const { x, y } = toXY(serverCities[city].lat, serverCities[city].lon);
       return { city, list, health, left: (x / WIDTH) * 100, top: (y / HEIGHT) * 100 };
     });

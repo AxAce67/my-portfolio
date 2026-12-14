@@ -18,7 +18,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "我是住在東京的{grade}學生，平常做網站和 Discord 機器人，也自己維運伺服器。",
     "profileParagraph2": "國小六年級時接觸到 ChatGPT，從那時開始寫程式。遇到不懂的地方就問 AI，邊問邊做，能做出來的東西越來越多。",
-    "profileParagraph3": "我喜歡折騰伺服器和網路，現在在 VPS 和家裡的電腦上維運 9 台伺服器。我也在 dn42 上經營自己的 AS，公開了一台誰都能用的時間伺服器，並用家裡的天線接收飛機的位置資訊。",
+    "profileParagraph3": "我喜歡折騰伺服器和網路，現在在 VPS 和家裡的電腦上維運 {servers} 台伺服器。我也在 dn42 上經營自己的 AS，公開了一台誰都能用的時間伺服器，並用家裡的天線接收飛機的位置資訊。",
     "profileParagraph4": "做東西時，我會先做出一個能動的小版本，再一邊用一邊改。",
     "statsProjects": "已發布專案",
     "statsTechnologies": "使用技術",
@@ -27,8 +27,8 @@
     "momentum": {
       "label": "開發狀態",
       "description": "根據最近 7 天的提交記錄，大致呈現我目前的開發狀態。",
-      "weeklyCommits": "本週提交",
-      "streak": "連續天數",
+      "weeklyCommits": "近 7 天提交",
+      "streak": "連續提交（近 7 天）",
       "daySuffix": "天",
       "updated": "更新時間",
       "unavailable": "暫時無法讀取儀表，請稍後再試。",
@@ -48,7 +48,11 @@
       "j2": "國中二年級",
       "h2": "高中二年級",
       "j3": "國中三年級",
-      "h3": "高中三年級"
+      "h3": "高中三年級",
+      "u1": "大學一年級",
+      "u2": "大學二年級",
+      "u3": "大學三年級",
+      "u4": "大學四年級"
     },
     "interestsLabel": "感興趣的事",
     "interests": {
@@ -59,7 +63,7 @@
       },
       "servers": {
         "title": "伺服器・網路",
-        "body": "在一個頁面上查看 9 台伺服器的即時狀態",
+        "body": "在一個頁面上查看 {servers} 台伺服器的即時狀態",
         "short": "伺服器"
       },
       "ai": {
@@ -77,7 +81,8 @@
         "body": "彙整了本站、Atlas、net.aki.sh 等用 Next.js 做的作品",
         "short": "Web"
       }
-    }
+    },
+    "profileAfterSchool": "我住在東京，平常做網站和 Discord 機器人，也自己維運伺服器。"
   },
   "Skills": {
     "heading": "Skills",
@@ -300,7 +305,8 @@
       "saveShortcut": "按 ⌘S / Ctrl+S 儲存",
       "statusLabel": "狀態",
       "kindLabel": "類型",
-      "preview": "開啟預覽"
+      "preview": "開啟預覽",
+      "savePublished": "儲存並發布"
     },
     "profile": {
       "title": "頭像",
@@ -375,7 +381,8 @@
         "markUnread": "標為未讀",
         "delete": "刪除",
         "close": "關閉",
-        "cancel": "取消"
+        "cancel": "取消",
+        "markReplied": "標記為已回覆"
       },
       "deleteModal": {
         "title": "要刪除這則訊息嗎？",
@@ -426,7 +433,8 @@
     "noContent": "尚無內容。",
     "unavailableTitle": "這篇文章目前暫時無法載入",
     "unavailableDescription": "已發布內容載入失敗。請稍後再重新整理頁面。",
-    "openService": "試用看看"
+    "openService": "試用看看",
+    "reload": "重新載入"
   },
   "Login": {
     "title": "控制台登入",
@@ -505,7 +513,8 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "最後上線",
     "backAbout": "← 返回關於",
-    "backTimeline": "← 返回進行中專案"
+    "backTimeline": "← 返回進行中專案",
+    "statusUnknown": "狀態未知"
   },
   "Radar": {
     "heading": "Radar",

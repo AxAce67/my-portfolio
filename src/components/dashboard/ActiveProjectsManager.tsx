@@ -22,6 +22,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import { useTranslations } from '@/hooks/useTranslations';
 import { SwitchTrack } from '@/components/ui/SwitchTrack';
 import {
@@ -166,6 +167,7 @@ export default function ActiveProjectsManager() {
   const tProjects = useTranslations('Dashboard.projects');
   const tToast = useTranslations('Dashboard.toast');
   const [projects, setProjects] = useState<AdminActiveProject[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<FormState | null>(null);
   const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null);
@@ -197,6 +199,7 @@ export default function ActiveProjectsManager() {
     setLoading(true);
     listAdminActiveProjects()
       .then(setProjects)
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }
 
@@ -313,6 +316,8 @@ export default function ActiveProjectsManager() {
   }
 
   const activeDragProject = activeDragId ? projects.find((project) => project.id === activeDragId) ?? null : null;
+
+  if (failed) return <ContentUnavailable />;
 
   return (
     <div className="space-y-5">

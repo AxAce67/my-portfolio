@@ -2,6 +2,7 @@ import { ArrowUpRight, Copy, Mail } from 'lucide-react';
 import { Twitter } from '@/components/ui/brandIcons';
 import { SiDiscord } from 'react-icons/si';
 import { toast } from 'sonner';
+import { contactEmail } from '@/lib/contact';
 import { useTranslations } from '@/hooks/useTranslations';
 
 type ContactMethodsProps = {
@@ -9,11 +10,8 @@ type ContactMethodsProps = {
   thirdMethod?: 'form' | 'email';
 };
 
-const DEFAULT_CONTACT_EMAIL = 'hello@aki.sh';
-
 export function ContactMethods({ className = '', thirdMethod = 'form' }: ContactMethodsProps) {
   const t = useTranslations('Contact');
-  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || DEFAULT_CONTACT_EMAIL;
 
   const copyDiscordUsername = () => {
     navigator.clipboard.writeText('@xaki67').then(() => toast.success(t('discordCopied')));
@@ -46,7 +44,7 @@ export function ContactMethods({ className = '', thirdMethod = 'form' }: Contact
       </a>
 
       <button type="button" onClick={copyDiscordUsername} className={itemClass} aria-label="Discord @xaki67">
-        <span className={badge}><SiDiscord className="size-4" /></span>
+        <span className={badge}><SiDiscord aria-hidden="true" className="size-4" /></span>
         <span className="min-w-0">
           <span className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Discord</span>
           <span className="block truncate text-[13px] text-foreground">@xaki67</span>

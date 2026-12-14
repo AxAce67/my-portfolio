@@ -7,7 +7,11 @@ const getCachedSnapshot = cacheWithTtl(getServerStatusSnapshot, { ttlMs: 30_000,
 
 export async function GET() {
   try {
-    return NextResponse.json(await getCachedSnapshot(), {
+    const snapshot = await getCachedSnapshot();
+    if (!snapshot.devices.length && !snapshot.metrics.length) {
+      return NextResponse.json({ error: 'Unavailable' }, { status: 503 });
+    }
+    return NextResponse.json(snapshot, {
       headers: {
         'Cache-Control': 'no-store',
       },

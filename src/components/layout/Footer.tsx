@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
+import { contactEmail } from '@/lib/contact';
 import { useTranslations } from '@/hooks/useTranslations';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
@@ -16,7 +17,7 @@ const socialLinks: { icon: IconType; href: string; label: string; copyText?: str
     { icon: Github, href: 'https://github.com/AxAce67', label: 'GitHub' },
     { icon: Twitter, href: 'https://x.com/real_Aki', label: 'X' },
     { icon: SiDiscord, href: '', label: 'Discord', copyText: '@xaki67' },
-    { icon: Mail, href: 'mailto:hello@aki.sh', label: 'Email' },
+    { icon: Mail, href: `mailto:${contactEmail}`, label: 'Email' },
 ];
 
 const siteLinks = [
@@ -100,7 +101,7 @@ export function Footer() {
                                         className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-border hover:text-foreground md:size-9 md:border-transparent"
                                         aria-label={`${label} ${copyText}`}
                                     >
-                                        <Icon className="size-4" />
+                                        <Icon aria-hidden="true" className="size-4" />
                                     </button>
                                 ) : (
                                     <a

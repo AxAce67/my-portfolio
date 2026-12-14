@@ -7,11 +7,11 @@ import { navigationStateKeys, readSessionValue } from '@/lib/navigationState';
 import { useHomeNavigationRestoration } from '@/hooks/useHomeNavigationRestoration';
 
 type Props = {
-  projects: HomeProject[];
-  activeProjects: HomeActiveProject[];
+  projects: HomeProject[] | null;
+  activeProjects: HomeActiveProject[] | null;
   avatarUrl: string;
-  mutualLinks: MutualLink[];
-  projectCount: number;
+  mutualLinks: MutualLink[] | null;
+  projectCount: number | null;
 };
 
 // Data is loaded on the server (src/app/[locale]/page.tsx) so the first HTML

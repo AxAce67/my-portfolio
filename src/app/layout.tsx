@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { cookies } from 'next/headers';
+import { getValidLocale } from '@/i18n/locales';
+import { cookies, headers } from 'next/headers';
 import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from '@/lib/seo';
 import { geistMono, geistSans } from './fonts';
 import './globals.css';
@@ -65,12 +66,13 @@ function getThemeInitScript() {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const cookieStore = await cookies();
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  const locale = getValidLocale(requestHeaders.get('x-site-locale') ?? '');
   const cookieTheme = cookieStore.get('theme')?.value;
   const initialTheme = cookieTheme === 'light' || cookieTheme === 'dark' ? cookieTheme : undefined;
 
   return (
-    <html lang="ja" className={[initialTheme, geistSans.variable, geistMono.variable].filter(Boolean).join(' ')} data-theme={initialTheme} suppressHydrationWarning>
+    <html lang={locale} className={[initialTheme, geistSans.variable, geistMono.variable].filter(Boolean).join(' ')} data-theme={initialTheme} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
         <Script

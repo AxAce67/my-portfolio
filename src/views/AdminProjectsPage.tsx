@@ -11,6 +11,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 import { listAdminProjects, setProjectPublished, type AdminProjectSummary, type ProjectStatus } from '@/lib/content/adminContent';
 import { formatRelativeTime } from '@/lib/dates';
+import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import DeleteProjectButton from '@/components/dashboard/DeleteProjectButton';
 import { PROJECT_STATUSES, PROJECT_STATUS_BADGE_CLASS } from '@/lib/projectStatus';
 
@@ -25,6 +26,7 @@ export default function AdminProjectsPage() {
   const locale = useLocale();
 
   const [projects, setProjects] = useState<AdminProjectSummary[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
@@ -33,9 +35,9 @@ export default function AdminProjectsPage() {
     setLoading(true);
     listAdminProjects()
       .then(setProjects)
-      .catch(() => toast.error(t('projects.empty')))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     loadProjects();
@@ -67,6 +69,8 @@ export default function AdminProjectsPage() {
       return true;
     });
   }, [projects, search, statusFilter]);
+
+  if (failed) return <ContentUnavailable />;
 
   return (
     <>

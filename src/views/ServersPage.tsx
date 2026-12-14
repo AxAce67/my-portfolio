@@ -15,6 +15,7 @@ const STATUS_DOT_CLASS: Record<ServerStatus, string> = {
   online: 'bg-emerald-500',
   offline: 'bg-red-500',
   maintenance: 'bg-amber-500',
+  unknown: 'bg-muted-foreground',
 };
 
 const OS_LABEL: Record<string, string> = {
@@ -124,20 +125,19 @@ export default function ServersPage() {
 
   const load = useCallback(() => {
     setIsRefreshing(true);
-    return fetch('/api/server-status')
+    return fetch('/api/server-status', { signal: AbortSignal.timeout(20000) })
       .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-      .then((data: { devices?: LiveDevice[]; metrics?: LiveMetrics[] }) => {
+      .then((data: { devices: LiveDevice[]; metrics: LiveMetrics[]; observedAt: string }) => {
         if (cancelledRef.current) return;
-        setLiveDevices(data.devices ?? []);
-        setLiveMetrics(data.metrics ?? []);
-        setLastUpdated(new Date());
+        if (!data.devices.length && !data.metrics.length) throw new Error('Empty snapshot');
+        setLiveDevices(data.devices);
+        setLiveMetrics(data.metrics);
+        setLastUpdated(new Date(data.observedAt));
       })
       .catch(() => {
-        // no API key or network error: fall back to the manual `status`
         if (cancelledRef.current) return;
-        setLiveDevices((prev) => prev ?? []);
-        setLiveMetrics((prev) => prev ?? []);
-        setLastUpdated(new Date());
+        setLiveDevices([]);
+        setLiveMetrics([]);
       })
       .finally(() => {
         if (!cancelledRef.current) setIsRefreshing(false);
@@ -170,7 +170,6 @@ export default function ServersPage() {
   };
 
   const resolveStatus = (
-    server: (typeof selfHostedServers)[number],
     live: LiveDevice | null,
     metrics: ReturnType<typeof findLiveMetrics>,
   ): ServerStatus => {
@@ -178,13 +177,13 @@ export default function ServersPage() {
     if (metrics?.status === 'up') return 'online';
     if (metrics?.status === 'down') return 'offline';
     if (metrics?.status === 'paused') return 'maintenance';
-    return server.status;
+    return 'unknown';
   };
 
   const statusLabel = (status: ServerStatus) => {
     if (status === 'online') return t('statusOnline');
     if (status === 'offline') return t('statusOffline');
-    return t('statusMaintenance');
+    return status === 'maintenance' ? t('statusMaintenance') : t('statusUnknown');
   };
 
   const categoryLabel = (category: string) => {
@@ -271,7 +270,7 @@ export default function ServersPage() {
         {selfHostedServers.map((server) => {
           const live = findLiveDevice(server);
           const metrics = findLiveMetrics(server);
-          const status = resolveStatus(server, live, metrics);
+          const status = resolveStatus(live, metrics);
           const os = live?.os ? OS_LABEL[live.os] ?? live.os : null;
           const cpuMetric = metrics?.cpuPercent === null || metrics?.cpuPercent === undefined
             ? null
@@ -387,9 +386,9 @@ export default function ServersPage() {
             id: server.id,
             name: server.name,
             city: server.city,
-            status: resolveStatus(server, findLiveDevice(server), findLiveMetrics(server)),
+            status: resolveStatus(findLiveDevice(server), findLiveMetrics(server)),
           }))}
-          statusLabels={{ online: t('statusOnline'), offline: t('statusOffline'), maintenance: t('statusMaintenance') }}
+          statusLabels={{ online: t('statusOnline'), offline: t('statusOffline'), maintenance: t('statusMaintenance'), unknown: t('statusUnknown') }}
         />
       </div>
     </section>

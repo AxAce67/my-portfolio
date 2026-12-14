@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { contactLimits as LIMITS } from '@/lib/contact';
 import { isAppLocale } from '@/i18n/locales';
 import { CONTACT_MESSAGES_TABLE_ID, DATABASE_ID } from '@/lib/appwrite/client';
 
 // the widget alone doesn't stop scripts posting directly, so verify Turnstile here; saving to the inbox or ntfy either counts as delivered
 
-const LIMITS = { name: 100, email: 254, subject: 200, message: 5000 } as const;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
 
+let nextCleanup = 0;
 const recentSubmissions = new Map<string, number[]>();
 
 function clientIp(request: NextRequest): string {
@@ -21,6 +22,12 @@ function clientIp(request: NextRequest): string {
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (now >= nextCleanup) {
+    for (const [key, times] of recentSubmissions) {
+      if (now - times[times.length - 1] >= RATE_LIMIT_WINDOW_MS) recentSubmissions.delete(key);
+    }
+    nextCleanup = now + RATE_LIMIT_WINDOW_MS;
+  }
   const recent = (recentSubmissions.get(ip) ?? []).filter((at) => now - at < RATE_LIMIT_WINDOW_MS);
   if (recent.length >= RATE_LIMIT_MAX) {
     recentSubmissions.set(ip, recent);
@@ -104,6 +111,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
+  }
   const name = field(body, 'name');
   const email = field(body, 'email');
   const subject = field(body, 'subject');

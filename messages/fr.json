@@ -18,7 +18,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "Je suis {grade} et j'habite à Tokyo. Je crée des sites web et des bots Discord, et je gère mes propres serveurs.",
     "profileParagraph2": "J'ai commencé à programmer en dernière année d'école primaire, quand j'ai découvert ChatGPT. En demandant à l'IA dès que je bloquais, j'ai pu créer de plus en plus de choses.",
-    "profileParagraph3": "J'aime bidouiller les serveurs et les réseaux : je gère aujourd'hui neuf serveurs, entre des VPS et des machines chez moi. J'ai aussi mon propre AS sur dn42, je fais tourner un serveur de temps public accessible à tous et je capte la position des avions avec une antenne chez moi.",
+    "profileParagraph3": "J'aime bidouiller les serveurs et les réseaux : je gère aujourd'hui {servers} serveurs, entre des VPS et des machines chez moi. J'ai aussi mon propre AS sur dn42, je fais tourner un serveur de temps public accessible à tous et je capte la position des avions avec une antenne chez moi.",
     "profileParagraph4": "Quand je crée quelque chose, je commence par une petite version qui fonctionne, puis je l'améliore en l'utilisant.",
     "statsProjects": "Projets publiés",
     "statsTechnologies": "Technologies utilisées",
@@ -27,8 +27,8 @@
     "momentum": {
       "label": "Rythme de développement",
       "description": "Une lecture légère de mon énergie actuelle de développement à partir des commits des 7 derniers jours.",
-      "weeklyCommits": "Commits cette semaine",
-      "streak": "Série",
+      "weeklyCommits": "Commits sur 7 jours",
+      "streak": "Série sur 7 jours",
       "daySuffix": "j",
       "updated": "Mis à jour",
       "unavailable": "Le baromètre est indisponible pour le moment. Merci de réessayer plus tard.",
@@ -48,7 +48,11 @@
       "j2": "en deuxième année de collège",
       "h2": "en deuxième année de lycée",
       "j3": "en troisième année de collège",
-      "h3": "en troisième année de lycée"
+      "h3": "en troisième année de lycée",
+      "u1": "en première année à l’université",
+      "u2": "en deuxième année à l’université",
+      "u3": "en troisième année à l’université",
+      "u4": "en quatrième année à l’université"
     },
     "interestsLabel": "Centres d'intérêt",
     "interests": {
@@ -59,7 +63,7 @@
       },
       "servers": {
         "title": "Serveurs et réseaux",
-        "body": "L’état en direct de mes neuf serveurs, sur une seule page",
+        "body": "L’état en direct de mes {servers} serveurs, sur une seule page",
         "short": "Serveurs"
       },
       "ai": {
@@ -77,7 +81,8 @@
         "body": "Ce site, Atlas, net.aki.sh et d’autres, faits avec Next.js",
         "short": "Web"
       }
-    }
+    },
+    "profileAfterSchool": "J’habite à Tokyo. Je crée des sites web et des bots Discord, et je gère mes propres serveurs."
   },
   "Skills": {
     "heading": "Skills",
@@ -300,7 +305,8 @@
       "saveShortcut": "Enregistrer avec ⌘S / Ctrl+S",
       "statusLabel": "Statut",
       "kindLabel": "Type",
-      "preview": "Ouvrir l'aperçu"
+      "preview": "Ouvrir l'aperçu",
+      "savePublished": "Enregistrer et publier"
     },
     "profile": {
       "title": "Photo de profil",
@@ -375,7 +381,8 @@
         "markUnread": "Marquer comme non lu",
         "delete": "Supprimer",
         "close": "Fermer",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "markReplied": "Marquer comme répondu"
       },
       "deleteModal": {
         "title": "Supprimer ce message ?",
@@ -426,7 +433,8 @@
     "noContent": "Aucun contenu pour le moment.",
     "unavailableTitle": "Cet article est temporairement indisponible",
     "unavailableDescription": "Impossible de charger le contenu publié pour le moment. Veuillez patienter puis recharger la page.",
-    "openService": "Essayer"
+    "openService": "Essayer",
+    "reload": "Recharger"
   },
   "Login": {
     "title": "Connexion au tableau de bord",
@@ -505,7 +513,8 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "Dernière activité",
     "backAbout": "← Retour à À propos",
-    "backTimeline": "← Retour aux projets en cours"
+    "backTimeline": "← Retour aux projets en cours",
+    "statusUnknown": "État inconnu"
   },
   "Radar": {
     "heading": "Radar",

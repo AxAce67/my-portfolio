@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, ChevronDown, Crop, Eye, Globe, ImagePlus, Link2, Loader2 } from 'lucide-react';
 import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
@@ -102,8 +102,15 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   }, []);
   const [pendingDraft, setPendingDraft] = useState<DraftState | null>(null);
   const isDirtyRef = useRef(false);
-  const hasMountedRef = useRef(false);
-  const mountedAtRef = useRef(0);
+  const [restored, setRestored] = useState<DraftState | null>(null);
+  const savingRef = useRef(false);
+  const draftTimer = useRef<number | undefined>(undefined);
+  const flushDraft = useRef<(() => void) | null>(null);
+  const draft = useMemo<DraftState>(() => ({
+    title, description, content_md: contentMd, content_json: contentJson,
+    status, is_published: isPublished, kind, service_url: serviceUrl, tags,
+  }), [title, description, contentMd, contentJson, status, isPublished, kind, serviceUrl, tags]);
+  const previousDraft = useRef(draft);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
@@ -113,14 +120,14 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
-  }, [description]);
+  }, [description, pendingDraft]);
 
   useEffect(() => {
     const el = titleRef.current;
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
-  }, [title]);
+  }, [title, pendingDraft]);
 
   useEffect(() => {
     listAdminTags().then(setKnownTags, () => setKnownTags([]));
@@ -138,34 +145,21 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   }, [draftKey]);
 
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      mountedAtRef.current = Date.now();
-      return;
-    }
-    // the block editor rewrites its content once while loading; that is not an edit
-    if (Date.now() - mountedAtRef.current < 1000) return;
+    if (previousDraft.current === draft && !thumbnailFile) return;
+    previousDraft.current = draft;
+    if (pendingDraft) return;
     isDirtyRef.current = true;
     setDirty(true);
     onDirtyChange?.(true);
 
-    const timeoutId = window.setTimeout(() => {
-      const draft: DraftState = {
-        title,
-        description,
-        content_md: contentMd,
-        content_json: contentJson,
-        status,
-        is_published: isPublished,
-        kind,
-        service_url: serviceUrl,
-        tags,
-      };
+    flushDraft.current = () => {
+      window.clearTimeout(draftTimer.current);
       localStorage.setItem(draftStorageKey(draftKey), JSON.stringify(draft));
-    }, 800);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [draftKey, title, description, contentMd, contentJson, status, isPublished, kind, serviceUrl, tags, onDirtyChange]);
+      flushDraft.current = null;
+    };
+    draftTimer.current = window.setTimeout(flushDraft.current, 800);
+    return () => window.clearTimeout(draftTimer.current);
+  }, [draft, draftKey, thumbnailFile, pendingDraft, onDirtyChange]);
 
   useEffect(() => {
     function handleBeforeUnload(event: BeforeUnloadEvent) {
@@ -173,11 +167,18 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
       event.preventDefault();
       event.returnValue = '';
     }
+    const flush = () => flushDraft.current?.();
     window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
   }, []);
 
   function applyDraft(draft: DraftState) {
+    setRestored(draft);
     setTitle(draft.title);
     setDescription(draft.description);
     setContentMd(draft.content_md);
@@ -211,6 +212,8 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (savingRef.current || pendingDraft || cropSrc) return;
+    savingRef.current = true;
     setSubmitting(true);
     try {
       let thumbnailUrl: string | undefined;
@@ -219,7 +222,6 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
           thumbnailUrl = await uploadImage(thumbnailFile);
         } catch (error) {
           setThumbnailError(error instanceof UploadValidationError && error.message === 'size' ? t('uploadSizeError') : t('uploadTypeError'));
-          setSubmitting(false);
           return;
         }
       }
@@ -241,6 +243,8 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
         // the caller reported the failure; keep the draft and the unsaved-changes guard
         return;
       }
+      window.clearTimeout(draftTimer.current);
+      flushDraft.current = null;
       localStorage.removeItem(draftStorageKey(draftKey));
       isDirtyRef.current = false;
       setDirty(false);
@@ -252,29 +256,32 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
         setCropSource(thumbnailUrl);
       }
     } finally {
+      savingRef.current = false;
       setSubmitting(false);
     }
   }
 
-  return (
-    <form ref={formRef} onSubmit={handleSubmit}>
-      {pendingDraft && (
-        <div className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <p className="text-sm font-medium text-amber-700 dark:text-amber-400">{t('draftRestoredTitle')}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{t('draftRestoredDescription')}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={discardDraft} className="btn-outline px-3 py-1.5 text-xs">
-              {t('draftDiscard')}
-            </button>
-            <button type="button" onClick={() => applyDraft(pendingDraft)} className="btn-primary px-3 py-1.5 text-xs">
-              {t('draftRestore')}
-            </button>
-          </div>
+  if (pendingDraft) {
+    return (
+      <div className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p className="text-sm font-medium text-amber-700 dark:text-amber-400">{t('draftRestoredTitle')}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{t('draftRestoredDescription')}</p>
         </div>
-      )}
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={discardDraft} className="btn-outline px-3 py-1.5 text-xs">
+            {t('draftDiscard')}
+          </button>
+          <button type="button" onClick={() => applyDraft(pendingDraft)} className="btn-primary px-3 py-1.5 text-xs">
+            {t('draftRestore')}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
+  return (
+    <form ref={formRef} onSubmit={handleSubmit} aria-busy={submitting} inert={submitting}>
       <div className="mx-auto mb-8 max-w-3xl rounded-xl border border-border bg-card p-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <button
@@ -283,7 +290,7 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {submitting ? t('saving') : submitLabel}
+            {submitting ? t('saving') : isPublished ? t('savePublished') : submitLabel}
           </button>
           <span className={`inline-flex items-center gap-1.5 text-xs ${dirty ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${dirty ? 'bg-amber-500' : 'bg-emerald-500'}`} aria-hidden />
@@ -447,8 +454,9 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
 
       <div className="max-w-3xl mx-auto border-t border-border pt-8">
         <BlockNoteEditorField
-          initialMarkdown={initialValues?.content_md ?? ''}
-          initialContentJson={initialValues?.content_json}
+          key={restored ? 'restored' : 'initial'}
+          initialMarkdown={restored ? restored.content_md : initialValues?.content_md}
+          initialContentJson={restored ? restored.content_json : initialValues?.content_json}
           onContentChange={({ contentJson: nextContentJson, contentMd: nextContentMd }) => {
             setContentJson(nextContentJson);
             setContentMd(nextContentMd);

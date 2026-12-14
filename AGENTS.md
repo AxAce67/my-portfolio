@@ -13,11 +13,11 @@ npm run typecheck    # TypeScript without emitting files
 npm run preview      # Preview the production build locally
 ```
 
-There are no automated tests. Verify changes by building (`npm run build`) to catch type errors before pushing.
+Run `npm test` against a local production build on 127.0.0.1:3448 (see README). Verify changes by building (`npm run build`) to catch type errors before pushing.
 
 ## Architecture Overview
 
-**Next.js App Router + React**. Routes live under `src/app/`, with reusable screen components under `src/views/`. URLs are locale-prefixed (`/ja/...`, `/en/...`). The root `/` redirects to `/ja` in `next.config.ts`.
+**Next.js App Router + React**. Routes live under `src/app/`, with reusable screen components under `src/views/`. URLs are locale-prefixed (`/ja/...`, `/en/...`). `src/proxy.ts` chooses the language for bare paths from the locale cookie or Accept-Language and forwards it to the root layout.
 
 ### Routing & i18n
 
@@ -38,7 +38,7 @@ Single Appwrite project. Content, auth, and Storage calls happen directly from t
 
 ### Admin Area (`/admin`)
 
-Single route serves both login and dashboard — `src/views/AdminPage.tsx` checks the session (`useSession` hook) and renders `LoginForm` or `DashboardPage` accordingly. No separate `/login` route.
+The dashboard tabs have separate routes. `src/views/AdminDashboardShell.tsx` renders `LoginForm` or the selected tab. The admin root redirects to the projects tab.
 
 - Auth: Appwrite Account API (`account.createEmailPasswordSession`), single/few admin users created manually via the Appwrite console — there is no public signup
 - `RequireAuth` (`src/components/auth/RequireAuth.tsx`) gates `/admin/projects/new` and `/admin/projects/:id`, redirecting to `/admin` if unauthenticated
@@ -47,7 +47,7 @@ Single route serves both login and dashboard — `src/views/AdminPage.tsx` check
 - Thumbnails go through a crop step (`react-easy-crop`, locked 16:9) before upload
 - Active Projects use `@dnd-kit` for drag-to-reorder (no manual priority field — `display_order` is set automatically)
 - Admin editor routes import BlockNote/Mantine CSS only on the editor pages that need them
-- Inbox (`src/components/dashboard/ContactInbox.tsx`): contact form messages from the `contact_messages` table, newest first, status new/read/replied (opening marks read, the reply button opens a `mailto:` and marks replied). The table grants read/update/delete to `label:admin` only and no create permission; rows are created only by `/api/contact` with a server key
+- Inbox (`src/components/dashboard/ContactInbox.tsx`): contact form messages from the `contact_messages` table, newest first, status new/read/replied (opening marks read, the reply button opens a `mailto:` and a separate action marks replied). The table grants read/update/delete to `label:admin` only and no create permission; rows are created only by `/api/contact` with a server key
 
 ### Content Storage
 
@@ -57,7 +57,7 @@ Projects store content in two fields:
 
 Article display (`src/views/ProjectDetailPage.tsx`) prefers `content_json` when present, rendered by `src/components/content/BlockNoteContent.tsx`.
 
-**Storage cleanup**: deleting or updating a project walks `content_json` (including nested block `children`) to find uploaded file URLs. Project deletion removes body assets plus the thumbnail; project updates remove assets no longer referenced by the saved content. Thumbnail/avatar/banner replacements also remove the previous file. Cleanup is best-effort and runs only after the corresponding row update succeeds.
+**Storage cleanup**: deleting or updating a project walks `content_json` (including nested block `children`) to find uploaded file URLs. Project deletion removes body assets plus the thumbnail; project updates remove assets no longer referenced by the saved content. Thumbnail/avatar/banner replacements also remove the previous file. Cleanup rechecks references in saved projects, links and the avatar after the change succeeds. Read failures skip deletion.
 
 ### Styling
 
@@ -69,7 +69,7 @@ Article display (`src/views/ProjectDetailPage.tsx`) prefers `content_json` when 
 
 ### Removed vs. the old Next.js version
 
-No CSP middleware, no CSP violation reporting endpoint, no login rate-limiting, and no auth audit-log table. These controls were removed during the former Vite/Appwrite migration and were not reintroduced after returning to Next.js. Appwrite permissions remain the enforcement boundary for content administration.
+The CSP is enforced through `next.config.ts`. Reports go to `/api/csp-report`. There is no app-level login rate limiter or auth audit-log table. Appwrite permissions remain the enforcement boundary for content administration.
 
 ## Key Environment Variables
 

@@ -1,20 +1,11 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { createLocaleI18n, localeResourceKeys } from '@/i18n/config';
-import { loadClientMessages } from '@/i18n/loadMessages';
+import { createLocaleI18n } from '@/i18n/config';
 import { defaultLocale, type AppLocale } from '@/i18n/locales';
 
-type LocaleContextValue = {
-  locale: AppLocale;
-  setLocale: (locale: AppLocale) => void;
-};
-
-const LocaleContext = createContext<LocaleContextValue>({
-  locale: defaultLocale,
-  setLocale: () => {},
-});
+const LocaleContext = createContext<AppLocale>(defaultLocale);
 
 type Props = {
   children: ReactNode;
@@ -23,54 +14,19 @@ type Props = {
 };
 
 export function LocaleProvider({ children, initialLocale, messages }: Props) {
-  const [i18n] = useState(() => createLocaleI18n(initialLocale, messages));
-  const [locale, setLocaleState] = useState<AppLocale>(initialLocale);
-
-  const addBundles = useCallback(
-    (target: AppLocale, bundles: Record<string, unknown>) => {
-      for (const key of localeResourceKeys(target)) {
-        for (const [ns, bundle] of Object.entries(bundles)) {
-          i18n.addResourceBundle(key, ns, bundle, true, true);
-        }
-      }
-    },
-    [i18n],
-  );
-
-  const setLocale = useCallback(
-    (nextLocale: AppLocale) => {
-      setLocaleState(nextLocale);
-      document.documentElement.lang = nextLocale;
-      if (i18n.language === nextLocale) return;
-      // only the page's language is loaded up front; fetch another on first pick
-      if (i18n.hasResourceBundle(nextLocale, 'Navigation')) {
-        void i18n.changeLanguage(nextLocale);
-        return;
-      }
-      void loadClientMessages(nextLocale).then((bundles) => {
-        addBundles(nextLocale, bundles);
-        void i18n.changeLanguage(nextLocale);
-      });
-    },
-    [i18n, addBundles],
-  );
-
+  // The locale route supplies its own messages on navigation.
+  const i18n = useMemo(() => createLocaleI18n(initialLocale, messages), [initialLocale, messages]);
   useEffect(() => {
-    addBundles(initialLocale, messages);
-    setLocale(initialLocale);
-  }, [initialLocale, messages, addBundles, setLocale]);
+    document.documentElement.lang = initialLocale;
+  }, [initialLocale]);
 
   return (
-    <LocaleContext.Provider value={{ locale, setLocale }}>
+    <LocaleContext.Provider value={initialLocale}>
       <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
     </LocaleContext.Provider>
   );
 }
 
 export function useAppLocale() {
-  return useContext(LocaleContext).locale;
-}
-
-export function useSetAppLocale() {
-  return useContext(LocaleContext).setLocale;
+  return useContext(LocaleContext);
 }

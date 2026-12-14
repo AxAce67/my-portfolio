@@ -64,6 +64,7 @@ type ServerMetrics = {
 };
 
 export type ServerStatusSnapshot = {
+  observedAt: string;
   devices: ServerStatusDevice[];
   metrics: ServerMetrics[];
 };
@@ -93,6 +94,7 @@ async function getTailscaleAuthHeader(): Promise<string | null> {
     if (!oauthToken || oauthToken.expiresAt - Date.now() < 5 * 60 * 1000) {
       const response = await fetch('https://api.tailscale.com/api/v2/oauth/token', {
         method: 'POST',
+        signal: AbortSignal.timeout(8000),
         cache: 'no-store',
         body: new URLSearchParams({
           grant_type: 'client_credentials',
@@ -124,6 +126,7 @@ async function getTailscaleDeviceStatus(): Promise<{ devices: ServerStatusDevice
   }
 
   const response = await fetch(`https://api.tailscale.com/api/v2/tailnet/${encodeURIComponent(tailnet)}/devices`, {
+    signal: AbortSignal.timeout(8000),
     cache: 'no-store',
     headers: {
       Authorization: authorization,
@@ -172,6 +175,7 @@ async function getBeszelServerMetrics(): Promise<{ metrics: ServerMetrics[] } | 
 
   const authResponse = await fetch(`${baseUrl}/api/collections/users/auth-with-password`, {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ identity: email, password }),
@@ -188,10 +192,12 @@ async function getBeszelServerMetrics(): Promise<{ metrics: ServerMetrics[] } | 
 
   const [systemsResponse, statsResponse] = await Promise.all([
     fetch(`${baseUrl}/api/collections/systems/records?perPage=100`, {
+      signal: AbortSignal.timeout(8000),
       cache: 'no-store',
       headers: { Authorization: `Bearer ${auth.token}` },
     }),
     fetch(`${baseUrl}/api/collections/system_stats/records?perPage=200&sort=-created&filter=type%3D%221m%22`, {
+      signal: AbortSignal.timeout(8000),
       cache: 'no-store',
       headers: { Authorization: `Bearer ${auth.token}` },
     }),
@@ -213,12 +219,19 @@ async function getBeszelServerMetrics(): Promise<{ metrics: ServerMetrics[] } | 
     }
   }
 
-  const metrics: ServerMetrics[] = (systemsData.items ?? []).map((system) => {
+  // Apply the same public inventory boundary as the Tailscale source.
+  const listed = new Set(selfHostedServers.map((server) =>
+    (server.beszelName ?? server.tailscaleHostname ?? server.id).toLowerCase()
+  ));
+  const systems = (systemsData.items ?? []).filter((system) =>
+    listed.has(system.name.split('.')[0].toLowerCase())
+  );
+  const metrics: ServerMetrics[] = systems.map((system) => {
     const stats = latestStats.get(system.id);
 
     return {
       id: system.id,
-      name: system.name,
+      name: system.name.split('.')[0],
       status: system.status ?? null,
       cpuPercent: asNumber(stats?.cpu ?? system.info?.cpu),
       // stats.s is swap in GB, not a CPU count; threads are in info.t, with the per-thread series as a fallback
@@ -252,6 +265,7 @@ export async function getServerStatusSnapshot(): Promise<ServerStatusSnapshot> {
   if (beszelResult.status === 'rejected') console.error('[serverStatus] Beszel request failed:', beszelResult.reason);
 
   return {
+    observedAt: new Date().toISOString(),
     devices: tailscaleDevices,
     metrics: beszelMetrics,
   };

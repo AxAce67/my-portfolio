@@ -1,4 +1,5 @@
 import { ID, Permission, Query, Role, type Models } from 'appwrite';
+import { listRows } from '@/lib/appwrite/listRows';
 import {
   tablesDB,
   storage,
@@ -105,13 +106,12 @@ function toProjectSummary(row: ProjectRow): AdminProjectSummary {
 }
 
 export async function listAdminProjects(): Promise<AdminProjectSummary[]> {
-  const rows = await tablesDB.listRows<ProjectRow>({
+  const rows = await listRows<ProjectRow>({
     databaseId: DATABASE_ID,
     tableId: PROJECTS_TABLE_ID,
     queries: [
       Query.select(['title', 'status', 'is_published', 'thumbnail_url', 'kind', 'tags']),
       Query.orderDesc('$updatedAt'),
-      Query.limit(100),
     ],
   });
   return rows.rows.map(toProjectSummary);
@@ -128,10 +128,10 @@ export async function setProjectPublished(id: string, isPublished: boolean): Pro
 }
 
 export async function listAdminTags(): Promise<string[]> {
-  const rows = await tablesDB.listRows<ProjectRow>({
+  const rows = await listRows<ProjectRow>({
     databaseId: DATABASE_ID,
     tableId: PROJECTS_TABLE_ID,
-    queries: [Query.select(['tags']), Query.limit(100)],
+    queries: [Query.select(['tags'])],
   });
   const tags = new Set(rows.rows.flatMap((row) => row.tags ?? []));
   return [...tags].sort((a, b) => a.localeCompare(b));
@@ -227,12 +227,32 @@ export async function updateProject(id: string, input: ProjectInput): Promise<vo
     permissions: publicReadPermissions(input.is_published),
   });
 
-  // delete files only after the row update succeeds so a failed save never points at missing assets
-  await Promise.all(
-    orphanedFileIds.map((fileId) =>
-      storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId }).catch(() => {})
-    )
-  );
+  await removeUnusedAssets(orphanedFileIds);
+}
+
+// Recheck persisted references after the write. Include Markdown and inline
+// links as well as block URLs. If any read fails, keep the files.
+async function removeUnusedAssets(ids: Iterable<string>) {
+  const candidates = new Set(ids);
+  if (!candidates.size) return;
+  try {
+    const [projects, links, settings] = await Promise.all([
+      listRows<ProjectRow>({
+        databaseId: DATABASE_ID,
+        tableId: PROJECTS_TABLE_ID,
+        queries: [Query.select(['thumbnail_url', 'content_json', 'content_md', 'service_url'])],
+      }),
+      listAdminMutualLinks(),
+      getAdminSiteSettings(),
+    ]);
+    const references = JSON.stringify([projects.rows, links, settings]);
+    for (const id of candidates) {
+      if (references.includes(`/buckets/${ASSETS_BUCKET_ID}/files/${id}/`)) candidates.delete(id);
+    }
+    await Promise.all([...candidates].map((fileId) => storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId })));
+  } catch (error) {
+    console.warn('[assets] Cleanup incomplete', error);
+  }
 }
 
 function extractFileIdFromUrl(url: string): string | null {
@@ -267,9 +287,7 @@ async function deleteProjectAssets(row: ProjectRow): Promise<void> {
   }
   collectUploadedFileIds(parseContentJson(row.content_json), fileIds);
 
-  await Promise.all(
-    Array.from(fileIds).map((fileId) => storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId }).catch(() => {}))
-  );
+  await removeUnusedAssets(fileIds);
 }
 
 export async function deleteProject(id: string): Promise<void> {
@@ -295,10 +313,10 @@ function toActiveProject(row: ActiveProjectRow): AdminActiveProject {
 }
 
 export async function listAdminActiveProjects(): Promise<AdminActiveProject[]> {
-  const rows = await tablesDB.listRows<ActiveProjectRow>({
+  const rows = await listRows<ActiveProjectRow>({
     databaseId: DATABASE_ID,
     tableId: ACTIVE_PROJECTS_TABLE_ID,
-    queries: [Query.orderAsc('display_order'), Query.orderDesc('$updatedAt'), Query.limit(100)],
+    queries: [Query.orderAsc('display_order'), Query.orderDesc('$updatedAt')],
   });
   return rows.rows.map(toActiveProject);
 }
@@ -359,7 +377,7 @@ export async function updateSiteAvatar(avatarUrl: string): Promise<void> {
     data: { avatar_url: avatarUrl },
   });
   if (oldFileId) {
-    await storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId: oldFileId }).catch(() => {});
+    await removeUnusedAssets([oldFileId]);
   }
 }
 
@@ -400,10 +418,10 @@ function toMutualLink(row: MutualLinkRow): AdminMutualLink {
 }
 
 export async function listAdminMutualLinks(): Promise<AdminMutualLink[]> {
-  const rows = await tablesDB.listRows<MutualLinkRow>({
+  const rows = await listRows<MutualLinkRow>({
     databaseId: DATABASE_ID,
     tableId: MUTUAL_LINKS_TABLE_ID,
-    queries: [Query.orderAsc('display_order'), Query.orderDesc('$updatedAt'), Query.limit(100)],
+    queries: [Query.orderAsc('display_order'), Query.orderDesc('$updatedAt')],
   });
   return rows.rows.map(toMutualLink);
 }
@@ -438,7 +456,7 @@ export async function updateMutualLink(id: string, input: MutualLinkInput): Prom
     data: input,
   });
   if (oldFileId) {
-    await storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId: oldFileId }).catch(() => {});
+    await removeUnusedAssets([oldFileId]);
   }
 }
 
@@ -454,13 +472,13 @@ export async function deleteMutualLink(id: string): Promise<void> {
   }
   await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: MUTUAL_LINKS_TABLE_ID, rowId: id });
   if (fileId) {
-    await storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId }).catch(() => {});
+    await removeUnusedAssets([fileId]);
   }
 }
 
 export async function discardUploadedImage(url: string | null): Promise<void> {
   const fileId = url ? extractFileIdFromUrl(url) : null;
-  if (fileId) await storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId }).catch(() => {});
+  if (fileId) await removeUnusedAssets([fileId]);
 }
 
 
@@ -500,10 +518,10 @@ function toContactMessage(row: ContactMessageRow): AdminContactMessage {
 }
 
 export async function listContactMessages(): Promise<AdminContactMessage[]> {
-  const rows = await tablesDB.listRows<ContactMessageRow>({
+  const rows = await listRows<ContactMessageRow>({
     databaseId: DATABASE_ID,
     tableId: CONTACT_MESSAGES_TABLE_ID,
-    queries: [Query.orderDesc('$createdAt'), Query.limit(500)],
+    queries: [Query.orderDesc('$createdAt')],
   });
   return rows.rows.map(toContactMessage);
 }

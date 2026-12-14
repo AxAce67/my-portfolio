@@ -53,7 +53,18 @@ npm install
 npm run dev
 ```
 
-必要に応じて `.env.example` を元に `.env.local` を作成してください。
+起動前に `.env.example` を参考に `.env.local` へ Appwrite の接続先、プロジェクトID、サイトURLを設定します。サイトマップの生成には公開記事の読み取りが必要です。管理画面は実際の Appwrite プロジェクトに接続します。
+
+## ブラウザーテスト
+
+初回は `npx playwright install chromium --only-shell` でブラウザーを用意します。以下を実行し、起動後に別のターミナルから `npm test` を実行します。
+
+```bash
+npm run build
+npm run preview -- -H 127.0.0.1 -p 3448
+```
+
+公開ページはサーバー側で Appwrite のデータを読み込みます。ブラウザーからの管理操作、認証、監視APIはテスト用の応答に置き換え、実際の保存・削除・メール送信は行いません。
 
 ## Scripts
 

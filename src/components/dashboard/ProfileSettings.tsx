@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ImagePlus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import { useTranslations } from '@/hooks/useTranslations';
 import { DEFAULT_AVATAR_URL } from '@/lib/content/publicContent';
 import { getAdminSiteSettings, updateSiteAvatar } from '@/lib/content/adminContent';
@@ -13,6 +14,7 @@ export default function ProfileSettings() {
   const t = useTranslations('Dashboard.profile');
   const tForm = useTranslations('Dashboard.editorForm');
   const [avatarUrl, setAvatarUrl] = useState(DEFAULT_AVATAR_URL);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -22,6 +24,7 @@ export default function ProfileSettings() {
       .then((settings) => {
         if (settings.avatarUrl) setAvatarUrl(settings.avatarUrl);
       })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -48,6 +51,8 @@ export default function ProfileSettings() {
       setSaving(false);
     }
   }
+
+  if (failed) return <ContentUnavailable />;
 
   return (
     <div className="rounded-xl border border-border bg-card p-4 sm:p-6">

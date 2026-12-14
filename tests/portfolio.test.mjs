@@ -1,0 +1,270 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright';
+
+const base = 'http://127.0.0.1:3448';
+const draftKey = 'portfolio-admin-draft:new';
+const messages = (locale) => JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'));
+const locales = ['ja', 'en', 'fr', 'es', 'pt', 'ko', 'zh-cn', 'zh-tw'];
+let browser;
+before(async () => { browser = await chromium.launch(); });
+after(async () => { await browser?.close(); });
+
+async function fixture(t, mock = () => null) {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+  page.setDefaultTimeout(10000);
+  // No writes leave the browser. Only local pages and their static resources pass through.
+  await page.route('**/*', async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.origin === base && !url.pathname.startsWith('/api/') && req.method() === 'GET') return route.continue();
+    if (url.pathname.endsWith('/account') || url.pathname.includes('/tablesdb/') || url.pathname.includes('/storage/')) {
+      const headers = {
+        'access-control-allow-origin': base,
+        'access-control-allow-credentials': 'true',
+        'access-control-allow-methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+        'access-control-allow-headers': req.headers()['access-control-request-headers'] || '*',
+      };
+      if (req.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 });
+      const json = url.pathname.endsWith('/account') ? { $id: 'test', labels: ['admin'] } : { total: 0, rows: [] };
+      return route.fulfill({ headers, json, ...await mock(req, url) });
+    }
+    if (url.origin === base && url.pathname === '/api/server-status') return route.fulfill(await mock(req, url));
+    return route.abort();
+  });
+  return page;
+}
+
+test('translation keys, placeholders and initial html language', async () => {
+  function schema(value) {
+    if (typeof value === 'string') return value.match(/\{\w+\}/g)?.sort() ?? [];
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, schema(v)]));
+  }
+  for (const locale of locales) {
+    assert.deepEqual(schema(messages(locale)), schema(messages('ja')));
+    const html = await (await fetch(base + '/' + locale)).text();
+    assert.ok(html.includes(`<html lang="${locale}"`));
+    assert.ok(!html.includes(messages(locale).ProjectDetail.unavailableDescription + '</p>'));
+  }
+});
+
+test('avatar matches JSON-LD, language switch updates metadata and body', async (t) => {
+  const page = await fixture(t);
+  await page.goto(base + '/ja');
+  const person = await page.locator('script[type="application/ld+json"]').first()
+    .evaluate(el => JSON.parse(el.textContent).find(entry => entry['@type'] === 'Person'));
+  const avatar = await page.locator('img[alt="Aki profile"]').first().getAttribute('src');
+  assert.equal(new URL(avatar, person.url).href, person.image);
+  await page.locator('.locale-select__trigger:visible').first().click();
+  await page.getByText('English', {exact: true}).first().click();
+  await page.waitForURL(base + '/en');
+  await page.waitForSelector('link[rel="canonical"][href$="/en"]', { state: 'attached' });
+  assert.equal(await page.locator('meta[name=description]').getAttribute('content'), messages('en').Seo.homeDescription);
+  await page.getByText(messages('en').About.profileParagraph3.replace('{servers}', '9')).first().waitFor({state:'attached'});
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('new draft defaults to private, immediate edits autosave, restore keeps body and sends only once', async (t) => {
+  const writes = [];
+  const page = await fixture(t, async (req) => {
+    if (req.method() !== 'POST') return;
+    writes.push(req.postDataJSON());
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return { status: 503, json: { message: 'Offline' } };
+  });
+  await page.goto(base + '/ja/admin/projects/new');
+  const title = page.locator('textarea').first();
+  await title.fill('Test title');
+  assert.equal(await page.getByRole('switch').first().getAttribute('aria-checked'), 'false');
+  await page.waitForFunction(key => JSON.parse(localStorage.getItem(key))?.title === 'Test title', draftKey);
+  await page.evaluate(key => {
+    const draft = JSON.parse(localStorage.getItem(key));
+    draft.content_json = [{ type: 'paragraph', content: 'Recovered body', children: [{ type: 'paragraph', content: 'Nested' }] }];
+    draft.content_md = 'Recovered body';
+    localStorage.setItem(key, JSON.stringify(draft));
+  }, draftKey);
+  await page.reload();
+  await page.getByText('復元する', { exact: true }).click();
+  assert.equal(await title.inputValue(), 'Test title');
+  await page.locator('.bn-editor').getByText('Recovered body', { exact: true }).click();
+  await page.keyboard.type(' more');
+  await page.locator('textarea').nth(1).fill('Description');
+  await page.keyboard.press('Control+s');
+  await page.keyboard.press('Control+s');
+  await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).content_md.includes('more'), draftKey);
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0].permissions, []);
+  assert.equal(writes[0].data.is_published, false);
+  const text = JSON.parse(writes[0].data.content_json)[0].content.map(item => item.text).join('');
+  assert.ok(text.includes(' more'));
+  assert.equal(text.replace(' more', ''), 'Recovered body');
+  assert.match(writes[0].data.content_json, /Nested/);
+});
+
+test('failed monitoring clears online badges and preserves last observation', async (t) => {
+  let failed = false;
+  const page = await fixture(t, () => failed ? { status: 503, json: {} } : {
+    json: { devices: [{ name: 'home-server', online: true }], metrics: [], observedAt: '2026-10-02T03:12:15Z' },
+  });
+  await page.goto(base + '/ja/servers');
+  const refresh = page.getByRole('button', { name: /更新時刻/ });
+  await page.waitForFunction(() => document.body.innerText.includes(':12:15'));
+  const last = await refresh.innerText();
+  await page.getByRole('button', {name:/Tokyo: Home Server オンライン/}).waitFor();
+  failed = true;
+  await refresh.click();
+  await page.getByRole('button', {name:/Tokyo: Home Server 状態不明/}).waitFor();
+  assert.equal(await page.getByText('オンライン', { exact: true }).count(), 1); // map legend only
+  assert.equal(await refresh.innerText(), last);
+});
+
+test('shared images on page two survive cleanup, unreferenced images are removed', async (t) => {
+  const asset = id => `https://appwrite.aki.sh/v1/storage/buckets/portfolio-assets/files/${id}/view`;
+  const project = i => ({
+    $id: 'row' + i, title: 'Article ' + i, status: 'development', tags: [],
+    $updatedAt: '2026-01-01T00:00:00Z', thumbnail_url: i === 101 ? asset('shared') : null,
+  });
+  const deletes = [];
+  const page = await fixture(t, (req,url) => {
+    if (req.method() === 'DELETE') {
+      deletes.push(url.pathname);
+      return {json:{}};
+    }
+    if (url.pathname.endsWith('/projects/rows/row0')) return { json: {
+      ...project(0), thumbnail_url:asset('shared'),
+      content_json:JSON.stringify([{children:[{props:{url:asset('unused')}}]}]),
+    }};
+    if (url.pathname.endsWith('/projects/rows')) {
+      const second = decodeURIComponent(url.search).includes('cursorAfter');
+      return {json:{total:101, rows:second ? [project(101)] : Array.from({length:100}, (_,i)=> project(i))}};
+    }
+  });
+  await page.goto(base + '/ja/admin/projects');
+  await page.getByText('Article 101', {exact:true}).waitFor({state:'attached'});
+  await page.getByRole('button', {name:'削除', exact:true}).first().click();
+  await page.getByRole('dialog').getByRole('button', {name:'削除',exact:true}).click();
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  assert.deepEqual(deletes.map(p => p.split('/').pop()), ['row0','unused']);
+});
+
+test('saving before the draft debounce completes leaves no stale draft', async (t) => {
+  const key = 'portfolio-admin-draft:sample';
+  const page = await fixture(t, (req, url) => {
+    if (url.pathname.endsWith('/rows/sample')) return { json: {
+      $id:'sample', title:'Original', content_json:'[{"type":"paragraph","content":"Hello"}]',
+      $createdAt:'2026-01-01T00:00:00Z', $updatedAt:'2026-01-01T00:00:00Z',
+    }};
+  });
+  await page.goto(base + '/ja/admin/projects/sample');
+  await page.locator('textarea').first().fill('Updated');
+  const saved = page.waitForResponse(r => r.request().method() === 'PATCH');
+  await page.keyboard.press('Control+s');
+  await saved;
+  await page.waitForTimeout(950);
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), key), null);
+});
+
+test('inbox reads six pages once and only marks a reply on explicit confirmation', async (t) => {
+  let reads = 0;
+  const changes = [];
+  const page = await fixture(t, (req,url) => {
+    if (req.method() === 'PATCH') {
+      changes.push(req.postDataJSON().data.status);
+      return {json:{}};
+    }
+    if (!url.pathname.endsWith('/contact_messages/rows')) return;
+    if (++reads > 6) return {status:503,json:{}};
+    const start = (reads - 1) * 100;
+    return {json: {total:501, rows:Array.from({length:reads === 6 ? 1 : 100}, (_,i) => ({
+      $id:String(start+i), $createdAt:'2026-01-01T00:00:00Z', subject:'Mail ' + (start+i),
+      name:'Test', email:'fixture@example.invalid', status:'read',
+    }))}};
+  });
+  await page.goto(base + '/ja/admin/inbox');
+  await page.getByText('Mail 500',{exact:true}).click();
+  const dialog = page.getByRole('dialog');
+  const link = dialog.locator('a[href^="mailto:"]');
+  await link.evaluate(el => el.addEventListener('click', e => e.preventDefault()));
+  await link.click();
+  assert.deepEqual(changes, []);
+  const updated = page.waitForResponse(r => r.request().method() === 'PATCH');
+  await dialog.getByText('返信済みにする').click();
+  await updated;
+  assert.deepEqual(changes, ['replied']);
+  assert.equal(reads, 6);
+});
+
+test('leaving before the debounce flushes the most recent edit', async (t) => {
+  const page = await fixture(t);
+  await page.goto(base + '/ja/admin/projects/new');
+  await page.locator('textarea').first().fill('Last keystroke');
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key))?.title, draftKey), 'Last keystroke');
+});
+
+test('failed admin reads display recovery UI instead of an empty list', async (t) => {
+  const page = await fixture(t, (_, url) => url.pathname.includes('/tablesdb/') ? {status:503,json:{message:'Offline'}} : null);
+  for (const tab of ['projects','profile','links','active']) {
+    await page.goto(base + '/ja/admin/' + tab);
+    await page.getByText(messages('ja').ProjectDetail.unavailableDescription, {exact:true}).waitFor();
+  }
+});
+
+test('live age ticks on mobile and desktop', async (t) => {
+  const page = await fixture(t);
+  await page.goto(base + '/ja');
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({width, height: 820});
+    const age = page.locator('#about p:visible').filter({hasText: /年齢\s*\d+\.\d{11}/});
+    await age.waitFor();
+    const initial = await age.innerText();
+    await page.waitForFunction(previous => [...document.querySelectorAll('#about p')].some(p =>
+      p.offsetWidth && /年齢\s*\d+\.\d{11}/.test(p.innerText) && p.innerText !== previous
+    ), initial);
+    assert.ok(await age.evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+});
+
+test('mobile navigation, skills, theme and loopback ad exclusion', async (t) => {
+  const page = await fixture(t);
+  const ads = [];
+  page.on('request', request => {
+    if (new URL(request.url()).hostname === 'ar-cdn.net') ads.push(request.url());
+  });
+  await page.goto(base + '/ja');
+  await page.getByRole('button', { name: 'Toggle menu' }).click();
+  await page.locator('#mobile-site-menu').getByRole('button', {name:/skills/i}).click();
+  await page.locator('#mobile-site-menu').waitFor({ state: 'hidden' });
+  const category = page.getByRole('button', { name: messages('ja').Skills.categories.ai, exact: true });
+  await category.click();
+  assert.equal(await category.getAttribute('aria-pressed'), 'true');
+  const theme = await page.locator('html').getAttribute('data-theme');
+  await page.locator('[aria-label="Toggle theme"]:visible').first().click();
+  await page.waitForFunction(old => document.documentElement.dataset.theme !== old, theme);
+  assert.deepEqual(ads, []);
+});
+
+test('public archive search opens a matching article and returns to the list', async (t) => {
+  const page = await fixture(t);
+  await page.goto(base + '/ja/projects');
+  const cards = page.locator('main a[href^="/ja/projects/"]');
+  await cards.first().waitFor();
+  const title = (await cards.first().locator('h2,h3').first().innerText()).trim();
+  await page.locator('#projects-q').fill(title);
+  assert.equal(await cards.count(), 1);
+  const path = await cards.first().getAttribute('href');
+  await cards.first().click();
+  await page.waitForURL(base + path);
+  await page.locator('main h1').filter({hasText:title}).waitFor();
+  await page.goBack();
+  await page.waitForURL(base + '/ja/projects');
+  await cards.first().waitFor();
+});

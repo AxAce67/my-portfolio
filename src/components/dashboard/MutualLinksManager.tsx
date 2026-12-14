@@ -22,6 +22,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import { useTranslations } from '@/hooks/useTranslations';
 import {
   createMutualLink,
@@ -187,6 +188,7 @@ export default function MutualLinksManager() {
   const tForm = useTranslations('Dashboard.editorForm');
   const tToast = useTranslations('Dashboard.toast');
   const [links, setLinks] = useState<AdminMutualLink[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<FormState | null>(null);
   const [deletingLinkId, setDeletingLinkId] = useState<string | null>(null);
@@ -210,6 +212,7 @@ export default function MutualLinksManager() {
     setLoading(true);
     listAdminMutualLinks()
       .then(setLinks)
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }
 
@@ -324,6 +327,8 @@ export default function MutualLinksManager() {
   }
 
   const activeDragLink = activeDragId ? links.find((link) => link.id === activeDragId) ?? null : null;
+
+  if (failed) return <ContentUnavailable />;
 
   return (
     <div className="space-y-5">

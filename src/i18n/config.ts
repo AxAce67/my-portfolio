@@ -15,8 +15,6 @@ const i18nOptions = {
   fallbackLng: false,
   // keep i18n.language lowercase to match AppLocale and URL segments
   cleanCode: true,
-  // strings for a newly chosen language arrive a moment after the switch
-  react: { bindI18nStore: 'added' },
   interpolation: {
     escapeValue: false,
     // messages use single-brace {title} placeholders

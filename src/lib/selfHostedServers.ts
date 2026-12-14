@@ -1,14 +1,13 @@
-export type ServerStatus = 'online' | 'offline' | 'maintenance';
+export type ServerStatus = 'online' | 'offline' | 'maintenance' | 'unknown';
 
 export type SelfHostedServer = {
   id: string;
   name: string;
   description: string;
   category: 'web' | 'game' | 'bot' | 'infra';
-  status: ServerStatus;
   specs?: string;
   url?: string;
-  /** Tailscale device name; when set, live status from /api/server-status replaces `status`. */
+  /** Tailscale device name used to match the live observation. */
   tailscaleHostname?: string;
   /** Beszel system name; defaults to `tailscaleHostname` or `id`. */
   beszelName?: string;
@@ -26,7 +25,6 @@ export const serverCities: Record<ServerCity, { name: string; flag: string; lat:
   phoenix: { name: 'Phoenix', flag: '🇺🇸', lat: 33.45, lon: -112.07 },
 };
 
-// `status` is the fallback when /api/server-status has nothing for a machine
 export const selfHostedServers: SelfHostedServer[] = [
   {
     id: 'home-server',
@@ -34,7 +32,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'Home Server',
     description: '自宅（東京）で運用しているサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'home-server',
     beszelName: 'home-server',
   },
@@ -44,7 +41,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'Home NAS',
     description: '自宅（東京）で運用している NAS。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'home-nas',
     beszelName: 'home-nas',
   },
@@ -54,7 +50,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'JP Server',
     description: '日本（大阪）リージョンで運用しているサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'jp-server',
     beszelName: 'jp-server',
   },
@@ -64,7 +59,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'JP Server 2',
     description: '日本（東京）リージョンで運用している2台目のサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'jp-server-2',
     beszelName: 'jp-server-2',
   },
@@ -74,7 +68,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'JP Server 3',
     description: '日本（東京）リージョンで運用している3台目のサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'jp-server-3',
     beszelName: 'jp-server-3',
   },
@@ -84,7 +77,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'SG Server',
     description: 'シンガポールリージョンで運用しているサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'sg-server',
     beszelName: 'sg-server',
   },
@@ -94,7 +86,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'SG Server 2',
     description: 'シンガポールリージョンで運用している2台目のサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'sg-server-2',
     beszelName: 'sg-server-2',
   },
@@ -104,7 +95,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'NL Server',
     description: 'オランダ（アムステルダム）リージョンで運用しているサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'nl-server',
     beszelName: 'nl-server',
   },
@@ -114,7 +104,6 @@ export const selfHostedServers: SelfHostedServer[] = [
     name: 'US Server',
     description: '米国（フェニックス）リージョンで運用しているサーバー。',
     category: 'infra',
-    status: 'online',
     tailscaleHostname: 'us-server',
     beszelName: 'us-server',
   },

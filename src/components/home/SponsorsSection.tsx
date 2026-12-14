@@ -13,6 +13,8 @@ function AdringWidget({ onContentChange }: { onContentChange: (hasContent: boole
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    // Adring rejects this placement on loopback origins.
+    if (['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) return;
 
     const syncTheme = () => {
       const widgetTheme = widgetThemeRef.current;

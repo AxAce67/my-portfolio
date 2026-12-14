@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { Query, type Models } from 'appwrite';
+import { listRows } from '@/lib/appwrite/listRows';
 import {
   tablesDB,
   DATABASE_ID,
@@ -81,8 +82,8 @@ export function parseContentJson(raw: string | null): unknown {
   }
 }
 
-async function fetchPublishedProjectsWithTags(limit?: number): Promise<HomeProject[]> {
-  const rows = await tablesDB.listRows<ProjectRow>({
+async function fetchPublishedProjectsWithTags(limit?: number) {
+  const rows = await listRows<ProjectRow>({
     databaseId: DATABASE_ID,
     tableId: PROJECTS_TABLE_ID,
     queries: [
@@ -90,11 +91,11 @@ async function fetchPublishedProjectsWithTags(limit?: number): Promise<HomeProje
       // lists skip the article bodies to keep the response small
       Query.select(['title', 'description', 'thumbnail_url', 'tags', 'kind', 'status']),
       Query.orderDesc('$updatedAt'),
-      Query.limit(limit ?? 100),
     ],
+    limit,
   });
 
-  return rows.rows.map((row) => ({
+  const projects: HomeProject[] = rows.rows.map((row) => ({
     id: row.$id,
     title: row.title ?? 'Untitled',
     description: row.description ?? '',
@@ -105,17 +106,17 @@ async function fetchPublishedProjectsWithTags(limit?: number): Promise<HomeProje
     kind: toKind(row.kind),
     status: row.status ?? null,
   }));
+  return { projects, total: rows.total };
 }
 
 async function fetchPublishedActiveProjects(): Promise<HomeActiveProject[]> {
-  const rows = await tablesDB.listRows<ActiveProjectRow>({
+  const rows = await listRows<ActiveProjectRow>({
     databaseId: DATABASE_ID,
     tableId: ACTIVE_PROJECTS_TABLE_ID,
     queries: [
       Query.equal('is_published', true),
       Query.orderAsc('display_order'),
       Query.orderAsc('$createdAt'),
-      Query.limit(100),
     ],
   });
 
@@ -124,24 +125,6 @@ async function fetchPublishedActiveProjects(): Promise<HomeActiveProject[]> {
     name: row.name ?? '',
     stage: row.stage ?? 0,
   }));
-}
-
-export async function getPublishedProjectCount(): Promise<number> {
-  try {
-    const rows = await tablesDB.listRows<ProjectRow>({
-      databaseId: DATABASE_ID,
-      tableId: PROJECTS_TABLE_ID,
-      queries: [
-        Query.equal('is_published', true),
-        Query.select(['title']),
-        Query.limit(1),
-      ],
-    });
-    return rows.total;
-  } catch (error) {
-    console.error('[publicContent] Failed to count projects', error);
-    return 0;
-  }
 }
 
 export async function getHomePageData() {
@@ -159,18 +142,14 @@ export async function getHomePageData() {
   }
 
   return {
-    projects: projects.status === 'fulfilled' ? projects.value : [],
-    activeProjects: activeProjects.status === 'fulfilled' ? activeProjects.value : [],
+    projects: projects.status === 'fulfilled' ? projects.value.projects : null,
+    projectCount: projects.status === 'fulfilled' ? projects.value.total : null,
+    activeProjects: activeProjects.status === 'fulfilled' ? activeProjects.value : null,
   };
 }
 
 export async function getProjectsListData() {
-  try {
-    return await fetchPublishedProjectsWithTags();
-  } catch (error) {
-    console.error('[publicContent] Failed to load projects list', error);
-    return [];
-  }
+  return (await fetchPublishedProjectsWithTags()).projects;
 }
 
 async function getCachedProjectDetail(id: string): Promise<ProjectRow | null> {
@@ -251,12 +230,12 @@ type MutualLinkRow = Models.Row & {
   display_order: number | null;
 };
 
-export async function getMutualLinks(): Promise<MutualLink[]> {
+export async function getMutualLinks(): Promise<MutualLink[] | null> {
   try {
-    const rows = await tablesDB.listRows<MutualLinkRow>({
+    const rows = await listRows<MutualLinkRow>({
       databaseId: DATABASE_ID,
       tableId: MUTUAL_LINKS_TABLE_ID,
-      queries: [Query.orderAsc('display_order'), Query.orderAsc('$createdAt'), Query.limit(100)],
+      queries: [Query.orderAsc('display_order'), Query.orderAsc('$createdAt')],
     });
     // rendered as plain <a href>: drop anything but http(s) so javascript:/data: never becomes clickable
     return rows.rows.filter((row) => /^https?:\/\//i.test(row.url ?? '')).map((row) => ({
@@ -268,6 +247,6 @@ export async function getMutualLinks(): Promise<MutualLink[]> {
     }));
   } catch (error) {
     console.error('[publicContent] Failed to load mutual links', error);
-    return [];
+    return null;
   }
 }

@@ -18,7 +18,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "도쿄에 사는 {grade} 학생입니다. 웹사이트와 Discord 봇을 만들고, 제 서버도 직접 운영하고 있습니다.",
     "profileParagraph2": "초등학교 6학년 때 ChatGPT를 알게 되면서 프로그래밍을 시작했습니다. 모르는 부분을 AI에게 물어보며 만들다 보니 만들 수 있는 것이 점점 늘어났습니다.",
-    "profileParagraph3": "서버와 네트워크를 만지는 것을 좋아해서, 지금은 VPS와 집에 있는 컴퓨터 등 9대의 서버를 운영하고 있습니다. dn42에서 제 AS를 운영하고, 누구나 쓸 수 있는 시간 서버를 공개하고, 집에 있는 안테나로 비행기 위치도 수신하고 있습니다.",
+    "profileParagraph3": "서버와 네트워크를 만지는 것을 좋아해서, 지금은 VPS와 집에 있는 컴퓨터 등 {servers}대의 서버를 운영하고 있습니다. dn42에서 제 AS를 운영하고, 누구나 쓸 수 있는 시간 서버를 공개하고, 집에 있는 안테나로 비행기 위치도 수신하고 있습니다.",
     "profileParagraph4": "무언가를 만들 때는 먼저 작게 동작하는 것을 만들고, 써 보면서 고쳐 나갑니다.",
     "statsProjects": "공개된 프로젝트",
     "statsTechnologies": "사용 기술",
@@ -27,8 +27,8 @@
     "momentum": {
       "label": "개발 모멘텀",
       "description": "최근 7일간의 커밋을 바탕으로 현재 코딩 에너지를 가볍게 보여줍니다.",
-      "weeklyCommits": "이번 주 커밋",
-      "streak": "연속 일수",
+      "weeklyCommits": "최근 7일 커밋",
+      "streak": "연속 커밋 (최근 7일)",
       "daySuffix": "일",
       "updated": "업데이트",
       "unavailable": "지금은 미터를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.",
@@ -48,7 +48,11 @@
       "j2": "중학교 2학년",
       "h2": "고등학교 2학년",
       "j3": "중학교 3학년",
-      "h3": "고등학교 3학년"
+      "h3": "고등학교 3학년",
+      "u1": "대학교 1학년",
+      "u2": "대학교 2학년",
+      "u3": "대학교 3학년",
+      "u4": "대학교 4학년"
     },
     "interestsLabel": "관심 있는 것",
     "interests": {
@@ -59,7 +63,7 @@
       },
       "servers": {
         "title": "서버・네트워크",
-        "body": "서버 9대의 현재 상태를 한 페이지에서 볼 수 있게 했어요",
+        "body": "서버 {servers}대의 현재 상태를 한 페이지에서 볼 수 있게 했어요",
         "short": "서버"
       },
       "ai": {
@@ -77,7 +81,8 @@
         "body": "이 사이트와 Atlas, net.aki.sh 등 Next.js로 만든 것들을 모아 두었어요",
         "short": "Web"
       }
-    }
+    },
+    "profileAfterSchool": "도쿄에서 웹사이트와 Discord 봇을 만들고 제 서버도 직접 운영하고 있습니다."
   },
   "Skills": {
     "heading": "Skills",
@@ -300,7 +305,8 @@
       "saveShortcut": "⌘S / Ctrl+S로 저장",
       "statusLabel": "상태",
       "kindLabel": "종류",
-      "preview": "미리보기 열기"
+      "preview": "미리보기 열기",
+      "savePublished": "저장 및 공개"
     },
     "profile": {
       "title": "프로필 사진",
@@ -375,7 +381,8 @@
         "markUnread": "읽지 않음으로 표시",
         "delete": "삭제",
         "close": "닫기",
-        "cancel": "취소"
+        "cancel": "취소",
+        "markReplied": "답장 완료로 표시"
       },
       "deleteModal": {
         "title": "이 문의를 삭제하시겠습니까?",
@@ -426,7 +433,8 @@
     "noContent": "아직 내용이 없습니다.",
     "unavailableTitle": "이 글을 일시적으로 불러올 수 없습니다",
     "unavailableDescription": "공개된 콘텐츠를 불러오지 못했습니다. 잠시 후 페이지를 새로고침해 주세요.",
-    "openService": "사용해 보기"
+    "openService": "사용해 보기",
+    "reload": "새로고침"
   },
   "Login": {
     "title": "대시보드 로그인",
@@ -505,7 +513,8 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "마지막 확인",
     "backAbout": "← About으로 돌아가기",
-    "backTimeline": "← 진행 중 프로젝트로 돌아가기"
+    "backTimeline": "← 진행 중 프로젝트로 돌아가기",
+    "statusUnknown": "상태 불명"
   },
   "Radar": {
     "heading": "Radar",

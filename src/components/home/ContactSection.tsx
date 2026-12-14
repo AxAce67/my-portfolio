@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { CheckCircle2, Send } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { contactLimits } from '@/lib/contact';
 import { ContactMethods } from '@/components/home/ContactMethods';
 
 const SUCCESS_MODAL_MS = 5000;
@@ -302,7 +303,7 @@ export default function ContactSection() {
                     name="name"
                     type="text"
                     required
-                    maxLength={80}
+                    maxLength={contactLimits.name}
                     placeholder={t('namePlaceholder')}
                     autoComplete="name"
                     className="w-full bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-[border-color,background-color,box-shadow] focus:border-border-hover focus:bg-transparent focus:ring-4 focus:ring-foreground/[0.06] placeholder:text-muted-foreground/40"
@@ -318,7 +319,7 @@ export default function ContactSection() {
                     id="contact-email"
                     name="email"
                     type="email"
-                    maxLength={320}
+                    maxLength={contactLimits.email}
                     placeholder={t('emailPlaceholder')}
                     autoComplete="email"
                     inputMode="email"
@@ -337,7 +338,7 @@ export default function ContactSection() {
                   name="subject"
                   type="text"
                   required
-                  maxLength={160}
+                  maxLength={contactLimits.subject}
                   placeholder={t('subjectPlaceholder')}
                   autoComplete="off"
                   className="w-full bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-[border-color,background-color,box-shadow] focus:border-border-hover focus:bg-transparent focus:ring-4 focus:ring-foreground/[0.06] placeholder:text-muted-foreground/40"
@@ -353,13 +354,13 @@ export default function ContactSection() {
                   name="message"
                   required
                   rows={5}
-                  maxLength={5000}
+                  maxLength={contactLimits.message}
                   placeholder={t('messagePlaceholder')}
                   autoComplete="off"
                   className="w-full bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-sm outline-none transition-[border-color,background-color,box-shadow] focus:border-border-hover focus:bg-transparent focus:ring-4 focus:ring-foreground/[0.06] resize-none placeholder:text-muted-foreground/40"
                   onChange={(event) => setMessageLength(event.target.value.length)}
                 />
-                <p className="mt-1.5 text-right text-[11px] font-mono tabular-nums text-muted-foreground/70">{messageLength} / 5000</p>
+                <p className="mt-1.5 text-right text-[11px] font-mono tabular-nums text-muted-foreground/70">{messageLength} / {contactLimits.message}</p>
               </div>
 
               {/* keep the 73px slot from the start so the lazily loaded widget never pushes the page */}

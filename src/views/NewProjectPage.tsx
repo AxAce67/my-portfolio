@@ -55,7 +55,7 @@ export default function NewProjectPage() {
         submitLabel={t('createSubmit')}
         onSubmit={handleSubmit}
         onDirtyChange={setIsDirty}
-        initialValues={{ status: 'development', is_published: true }}
+        initialValues={{ status: 'development', is_published: false }}
       />
     </section>
   );

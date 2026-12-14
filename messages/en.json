@@ -18,7 +18,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "I'm {grade} living in Tokyo. I build websites and Discord bots, and run my own servers.",
     "profileParagraph2": "I started programming in sixth grade, when I first came across ChatGPT. By asking AI whenever I got stuck, the list of things I could build kept growing.",
-    "profileParagraph3": "I love tinkering with servers and networks, and I now run nine servers across VPSes and machines at home. I also run my own AS on dn42, operate a public time server anyone can use, and pick up aircraft positions with an antenna at home.",
+    "profileParagraph3": "I love tinkering with servers and networks, and I now run {servers} servers across VPSes and machines at home. I also run my own AS on dn42, operate a public time server anyone can use, and pick up aircraft positions with an antenna at home.",
     "profileParagraph4": "When I build something, I start with a small version that works, then keep improving it as I use it.",
     "statsProjects": "Published Projects",
     "statsTechnologies": "Technologies Used",
@@ -27,8 +27,8 @@
     "momentum": {
       "label": "Dev Momentum",
       "description": "A playful read on my current coding energy based on commits from the last 7 days.",
-      "weeklyCommits": "Commits this week",
-      "streak": "Streak",
+      "weeklyCommits": "Commits in the last 7 days",
+      "streak": "Streak (last 7 days)",
       "daySuffix": "d",
       "updated": "Updated",
       "unavailable": "Could not read the meter right now. Please try again in a moment.",
@@ -48,7 +48,11 @@
       "j2": "a second-year junior high school student",
       "h2": "a second-year high school student",
       "j3": "a third-year junior high school student",
-      "h3": "a third-year high school student"
+      "h3": "a third-year high school student",
+      "u1": "a first-year university student",
+      "u2": "a second-year university student",
+      "u3": "a third-year university student",
+      "u4": "a fourth-year university student"
     },
     "interestsLabel": "Interests",
     "interests": {
@@ -59,7 +63,7 @@
       },
       "servers": {
         "title": "Servers & networks",
-        "body": "The live status of all nine servers, on one page",
+        "body": "The live status of all {servers} servers, on one page",
         "short": "Servers"
       },
       "ai": {
@@ -77,7 +81,8 @@
         "body": "This site, Atlas, net.aki.sh and more, all built with Next.js",
         "short": "Web"
       }
-    }
+    },
+    "profileAfterSchool": "I live in Tokyo. I build websites and Discord bots, and run my own servers."
   },
   "Skills": {
     "heading": "Skills",
@@ -300,7 +305,8 @@
       "saveShortcut": "Save with ⌘S / Ctrl+S",
       "statusLabel": "Status",
       "kindLabel": "Kind",
-      "preview": "Open preview"
+      "preview": "Open preview",
+      "savePublished": "Save and publish"
     },
     "profile": {
       "title": "Profile Photo",
@@ -375,7 +381,8 @@
         "markUnread": "Mark as unread",
         "delete": "Delete",
         "close": "Close",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "markReplied": "Mark as replied"
       },
       "deleteModal": {
         "title": "Delete this message?",
@@ -426,7 +433,8 @@
     "noContent": "No content yet.",
     "unavailableTitle": "This article is temporarily unavailable",
     "unavailableDescription": "Failed to load the published content. Please wait a moment and reload the page.",
-    "openService": "Try it"
+    "openService": "Try it",
+    "reload": "Reload"
   },
   "Login": {
     "title": "Dashboard Login",
@@ -505,7 +513,8 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "Last seen",
     "backAbout": "← Back to About",
-    "backTimeline": "← Back to In Progress"
+    "backTimeline": "← Back to In Progress",
+    "statusUnknown": "Unknown"
   },
   "Radar": {
     "heading": "Radar",

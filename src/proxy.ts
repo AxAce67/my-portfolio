@@ -24,7 +24,8 @@ function pickLocale(req: NextRequest): AppLocale {
       return { tag, q: q === undefined ? 1 : Number(q) || 0 };
     })
     .sort((a, b) => b.q - a.q);
-  for (const { tag } of tags) {
+  for (const { tag, q } of tags) {
+    if (q <= 0) continue;
     const locale = fromTag(tag);
     if (locale) return locale;
   }
@@ -38,7 +39,9 @@ export function proxy(req: NextRequest) {
 
   // on a language path, remember it so the next bare URL opens in the same language
   if (isAppLocale(first)) {
-    const res = NextResponse.next();
+    const headers = new Headers(req.headers);
+    headers.set('x-site-locale', first);
+    const res = NextResponse.next({ request: { headers } });
     if (req.cookies.get(COOKIE)?.value !== first) {
       res.cookies.set(COOKIE, first, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
     }

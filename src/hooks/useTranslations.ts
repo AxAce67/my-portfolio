@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 
 type Translator = UseTranslationResponse<string, undefined>['t'];
@@ -8,6 +9,9 @@ export function useTranslations(namespace?: string): Translator {
   const prefix = rest.join('.');
   const { t } = useTranslation(ns || undefined);
 
-  if (!prefix) return t;
-  return ((key: string, options?: Record<string, unknown>) => t(`${prefix}.${key}`, options)) as Translator;
+  // Effects that depend on this translator should only rerun when its inputs change.
+  return useMemo(() => {
+    if (!prefix) return t;
+    return ((key: string, options?: Record<string, unknown>) => t(`${prefix}.${key}`, options)) as Translator;
+  }, [prefix, t]);
 }

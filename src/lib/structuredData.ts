@@ -13,7 +13,7 @@ function absoluteUrl(url: string | null | undefined) {
   return new URL(url, getSiteUrl()).toString();
 }
 
-export function createHomeJsonLd(locale: AppLocale) {
+export function createHomeJsonLd(locale: AppLocale, avatarUrl: string) {
   const seo = getLocaleSeo(locale);
   const siteUrl = buildLocaleUrl(locale);
   const language = getLocaleMeta(locale).dateLocale;
@@ -37,7 +37,7 @@ export function createHomeJsonLd(locale: AppLocale) {
       '@type': 'Person',
       name: 'Aki',
       url: siteUrl,
-      image: absoluteUrl('/images/profile/akiz-profile.jpg'),
+      image: absoluteUrl(avatarUrl),
       jobTitle: 'Independent Developer',
       sameAs: [
         'https://github.com/AxAce67',

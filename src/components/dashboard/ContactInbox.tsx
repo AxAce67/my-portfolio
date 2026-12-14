@@ -31,6 +31,7 @@ export default function ContactInbox() {
   const t = useTranslations('Dashboard.inbox');
   const locale = useLocale();
   const [messages, setMessages] = useState<AdminContactMessage[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Filter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -40,9 +41,9 @@ export default function ContactInbox() {
   useEffect(() => {
     listContactMessages()
       .then(setMessages)
-      .catch(() => toast.error(t('loadFailed')))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, [t]);
+  }, []);
 
   const formatDate = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }),
@@ -84,6 +85,8 @@ export default function ContactInbox() {
       setIsPending(false);
     }
   }
+
+  if (failed) return <p role="alert">{t('loadFailed')}</p>;
 
   return (
     <div className="space-y-5">
@@ -172,13 +175,15 @@ export default function ContactInbox() {
             >
               <Mail className="h-4 w-4" />
             </button>
+            {opened.email && opened.status !== 'replied' && (
+              <button type="button" className="btn-outline px-3 py-2 text-sm" onClick={() => void changeStatus(opened.id, 'replied')}>
+                {t('actions.markReplied')}
+              </button>
+            )}
             {opened.email && (
               <a
                 href={replyHref(opened)}
                 className={PRIMARY_BUTTON_CLASS}
-                onClick={() => {
-                  if (opened.status !== 'replied') void changeStatus(opened.id, 'replied');
-                }}
               >
                 <Reply className="h-4 w-4" />
                 {t('actions.reply')}

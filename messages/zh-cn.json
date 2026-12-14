@@ -18,7 +18,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "我是住在东京的{grade}学生，平时做网站和 Discord 机器人，也自己运维服务器。",
     "profileParagraph2": "小学六年级时接触到 ChatGPT，从那时开始学编程。遇到不懂的地方就问 AI，边问边做，能做出来的东西越来越多。",
-    "profileParagraph3": "我喜欢折腾服务器和网络，现在在 VPS 和家里的电脑上运维着 9 台服务器。我还在 dn42 上运营自己的 AS，公开了一台谁都能用的时间服务器，并用家里的天线接收飞机的位置信息。",
+    "profileParagraph3": "我喜欢折腾服务器和网络，现在在 VPS 和家里的电脑上运维着 {servers} 台服务器。我还在 dn42 上运营自己的 AS，公开了一台谁都能用的时间服务器，并用家里的天线接收飞机的位置信息。",
     "profileParagraph4": "做东西时，我会先做出一个能跑的小版本，再一边用一边改。",
     "statsProjects": "已发布项目",
     "statsTechnologies": "使用技术",
@@ -27,8 +27,8 @@
     "momentum": {
       "label": "开发状态",
       "description": "根据最近 7 天的提交记录，大致展示我目前的开发状态。",
-      "weeklyCommits": "本周提交",
-      "streak": "连续天数",
+      "weeklyCommits": "近 7 天提交",
+      "streak": "连续提交（近 7 天）",
       "daySuffix": "天",
       "updated": "更新时间",
       "unavailable": "暂时无法读取仪表，请稍后再试。",
@@ -48,7 +48,11 @@
       "j2": "初中二年级",
       "h2": "高中二年级",
       "j3": "初中三年级",
-      "h3": "高中三年级"
+      "h3": "高中三年级",
+      "u1": "大学一年级",
+      "u2": "大学二年级",
+      "u3": "大学三年级",
+      "u4": "大学四年级"
     },
     "interestsLabel": "感兴趣的事",
     "interests": {
@@ -59,7 +63,7 @@
       },
       "servers": {
         "title": "服务器・网络",
-        "body": "在一个页面上查看 9 台服务器的实时状态",
+        "body": "在一个页面上查看 {servers} 台服务器的实时状态",
         "short": "服务器"
       },
       "ai": {
@@ -77,7 +81,8 @@
         "body": "汇总了本站、Atlas、net.aki.sh 等用 Next.js 做的作品",
         "short": "Web"
       }
-    }
+    },
+    "profileAfterSchool": "我住在东京，平时做网站和 Discord 机器人，也自己运维服务器。"
   },
   "Skills": {
     "heading": "Skills",
@@ -300,7 +305,8 @@
       "saveShortcut": "按 ⌘S / Ctrl+S 保存",
       "statusLabel": "状态",
       "kindLabel": "类型",
-      "preview": "打开预览"
+      "preview": "打开预览",
+      "savePublished": "保存并发布"
     },
     "profile": {
       "title": "头像",
@@ -375,7 +381,8 @@
         "markUnread": "标为未读",
         "delete": "删除",
         "close": "关闭",
-        "cancel": "取消"
+        "cancel": "取消",
+        "markReplied": "标记为已回复"
       },
       "deleteModal": {
         "title": "要删除这条消息吗？",
@@ -426,7 +433,8 @@
     "noContent": "暂时还没有内容。",
     "unavailableTitle": "这篇文章暂时无法加载",
     "unavailableDescription": "已发布内容加载失败。请稍等片刻后刷新页面。",
-    "openService": "去试试"
+    "openService": "去试试",
+    "reload": "重新加载"
   },
   "Login": {
     "title": "控制台登录",
@@ -505,7 +513,8 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "最后在线",
     "backAbout": "← 返回关于",
-    "backTimeline": "← 返回进行中项目"
+    "backTimeline": "← 返回进行中项目",
+    "statusUnknown": "状态未知"
   },
   "Radar": {
     "heading": "Radar",

@@ -157,32 +157,47 @@ function MarqueeRow({ items, reverse, rowKey }: { items: TechItem[]; reverse: bo
     const box = boxRef.current;
     const track = trackRef.current;
     if (!box || !track) return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const st = state.current;
-    const half = () => track.scrollWidth / 2;
+    let half = track.scrollWidth / 2;
     const apply = () => {
-      const h = half();
+      const h = half;
       if (h > 0) st.offset = ((st.offset % h) - h) % h; // keep it in (-h, 0]
       track.style.transform = `translate3d(${st.offset}px,0,0)`;
     };
-    if (reverse) st.offset = -half() / 2;
+    if (reverse) st.offset = -half / 2;
     apply();
 
-    const io = new IntersectionObserver(([entry]) => { st.visible = entry.isIntersecting; });
-    io.observe(box);
+    const resize = new ResizeObserver(() => {
+      half = track.scrollWidth / 2;
+      apply();
+    });
+    resize.observe(track);
 
     let raf = 0;
-    let last = performance.now();
+    let last = 0;
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (st.visible && !st.hover && !st.drag && !reduceMotion) {
+      if (!st.hover && !st.drag) {
         st.offset += (reverse ? SPEED : -SPEED) * dt;
         apply();
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    const syncAnimation = () => {
+      cancelAnimationFrame(raf);
+      if (!st.visible || motion.matches || document.hidden) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      st.visible = entry.isIntersecting;
+      syncAnimation();
+    });
+    io.observe(box);
+    motion.addEventListener('change', syncAnimation);
+    document.addEventListener('visibilitychange', syncAnimation);
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
@@ -196,6 +211,9 @@ function MarqueeRow({ items, reverse, rowKey }: { items: TechItem[]; reverse: bo
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      resize.disconnect();
+      motion.removeEventListener('change', syncAnimation);
+      document.removeEventListener('visibilitychange', syncAnimation);
       box.removeEventListener('wheel', onWheel);
     };
   }, [reverse]);

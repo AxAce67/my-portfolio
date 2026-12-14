@@ -20,8 +20,11 @@ import { areSameCalendarDate, formatLocaleDate } from '@/lib/dates';
 import { navigationStateKeys, readSessionValue, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { toast } from 'sonner';
 import SponsorsSection from '@/components/home/SponsorsSection';
+import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import { ProjectBadges, TagChip } from '@/components/projects/ProjectBadges';
 import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
+import { profileCalendar } from '@/lib/profileCalendar.mjs';
+import { contactEmail } from '@/lib/contact';
 import { selfHostedServers } from '@/lib/selfHostedServers';
 import { interests } from '@/lib/interests';
 import { SiDiscord } from 'react-icons/si';
@@ -35,12 +38,6 @@ const TechStackSection = TechStackSectionStatic;
 import { lazy, Suspense } from 'react';
 const ContactSectionLazy = lazy(() => import('@/components/home/ContactSection'));
 const ContactSection = () => <Suspense fallback={null}><ContactSectionLazy /></Suspense>;
-
-const BIRTH_DATE_JST = {
-  year: 2010,
-  monthIndex: 5,
-  day: 7,
-};
 
 type SkillCategory = 'Languages' | 'Web' | 'Infra' | 'AI';
 type SkillItem = {
@@ -118,30 +115,30 @@ const profileLinks: ProfileLink[] = [
     label: 'Discord',
     href: '',
     copyText: '@xaki67',
-    icon: <SiDiscord className="size-[13px]" />,
+    icon: <SiDiscord aria-hidden="true" className="size-[13px]" />,
   },
   {
     id: 'email',
-    handle: 'hello@aki.sh',
+    handle: contactEmail,
     label: 'Email',
-    href: 'mailto:hello@aki.sh',
+    href: `mailto:${contactEmail}`,
     icon: <Mail className="w-4 h-4" strokeWidth={1.5} />,
   },
 ];
 
 type HomePageSectionsProps = {
-  initialCompletedProjects: CompletedProject[];
-  initialActiveProjects: ActiveProject[];
+  initialCompletedProjects: CompletedProject[] | null;
+  initialActiveProjects: ActiveProject[] | null;
   avatarUrl: string;
-  mutualLinks: MutualLink[];
-  projectCount: number;
+  mutualLinks: MutualLink[] | null;
+  projectCount: number | null;
   returningProjectId?: string | null;
   isLoading?: boolean;
 };
 
 type AboutStatItem = {
   id: string;
-  value: number;
+  value: number | null;
   suffix?: string;
   label: string;
   href?: string;
@@ -261,9 +258,15 @@ export default function HomePageSections({
     <>
       <AboutSection avatarUrl={avatarUrl} projectCount={projectCount} />
       <SkillsSection />
-      <ProjectsSection initialProjects={initialCompletedProjects} returningProjectId={returningProjectId} isLoading={isLoading} />
-      <ActiveProjectsSection initialActiveProjects={initialActiveProjects} isLoading={isLoading} />
-      <MutualLinksSection links={mutualLinks} />
+      {initialCompletedProjects ? (
+        <ProjectsSection initialProjects={initialCompletedProjects} returningProjectId={returningProjectId} isLoading={isLoading} />
+      ) : <ContentUnavailable id="projects" />}
+      {initialActiveProjects ? (
+        <ActiveProjectsSection initialActiveProjects={initialActiveProjects} isLoading={isLoading} />
+      ) : <ContentUnavailable id="timeline" />}
+      {mutualLinks ? (
+        <MutualLinksSection links={mutualLinks} />
+      ) : <ContentUnavailable id="links" />}
       <SponsorsSection />
       <ContactSection />
     </>
@@ -354,7 +357,7 @@ function AboutStatCard({
   badge,
   statId,
 }: {
-  value: number;
+  value: number | null;
   suffix?: string;
   label: string;
   durationMs: number;
@@ -375,7 +378,7 @@ function AboutStatCard({
     <div ref={cardRef} className="flex flex-col items-center justify-center">
       {look && <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${look.glow}`} />}
       <p className="text-2xl sm:text-4xl font-bold tracking-tight tabular-nums">
-        <CountUpNumber end={value} suffix={suffix} durationMs={durationMs} play={isCardInView} />
+        {value === null ? '—' : <CountUpNumber end={value} suffix={suffix} durationMs={durationMs} play={isCardInView} />}
       </p>
       <p className="text-[12px] text-muted-foreground mt-2 tracking-wider uppercase font-mono text-center text-balance">
         {label}
@@ -582,6 +585,12 @@ function MomentumCard({
   );
 }
 
+const BIRTH_DATE_JST = {
+  year: 2010,
+  monthIndex: 5,
+  day: 7,
+};
+
 function getJstDateMs(year: number, monthIndex: number, day: number): number {
   return Date.UTC(year, monthIndex, day, -9, 0, 0, 0);
 }
@@ -604,30 +613,21 @@ function calculateLiveAge(now: Date): number {
   return wholeYears + fractionalYear;
 }
 
-// Japanese school year: children born Apr 2 – Apr 1 start school together
-function schoolGradeKey(now: Date): string {
-  const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  const academicYear = jst.getUTCMonth() >= 3 ? jst.getUTCFullYear() : jst.getUTCFullYear() - 1;
-  const bornAfterApril1 = BIRTH_DATE_JST.monthIndex > 3 || (BIRTH_DATE_JST.monthIndex === 3 && BIRTH_DATE_JST.day > 1);
-  const elementaryStartYear = BIRTH_DATE_JST.year + (bornAfterApril1 ? 7 : 6);
-  const grade = Math.min(Math.max(academicYear - elementaryStartYear + 1, 1), 12);
-  if (grade <= 6) return `e${grade}`;
-  if (grade <= 9) return `j${grade - 6}`;
-  return `h${grade - 9}`;
-}
-
 function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locationLabel: string }) {
+  const line = useRef<HTMLParagraphElement>(null);
+  const visible = useInView(line);
   const [age, setAge] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!visible) return;
     const updateAge = () => setAge(calculateLiveAge(new Date()));
     updateAge();
     const intervalId = window.setInterval(updateAge, 50);
     return () => window.clearInterval(intervalId);
-  }, []);
+  }, [visible]);
 
   return (
-    <p className="text-[11px] font-mono leading-none tracking-wide text-muted-foreground tabular-nums whitespace-nowrap">
+    <p ref={line} className="mt-2 text-[11px] font-mono leading-none tracking-wide text-muted-foreground tabular-nums whitespace-nowrap">
       {ageLabel} <span className="text-foreground/80">{age === null ? '--.-----------' : age.toFixed(11)}</span>
       <span className="mx-1.5 text-muted-foreground/60">·</span>
       <span>{locationLabel}</span>
@@ -635,18 +635,15 @@ function LiveAgeLocation({ ageLabel, locationLabel }: { ageLabel: string; locati
   );
 }
 
-function ProfileIdentity({ role, grade, ageLabel, locationLabel }: { role: string; grade: string; ageLabel: string; locationLabel: string }) {
+function ProfileIdentity({ role, grade, locationLabel }: { role: string; grade: string; locationLabel: string }) {
+  const t = useTranslations('About');
   return (
     <div className="min-w-0">
       <p className="text-xl font-bold leading-none tracking-tight">Aki</p>
-      <p className="mt-1.5 text-[13px] leading-none text-muted-foreground">
-        {role}
-        <span className="mx-1.5 text-muted-foreground/50">·</span>
-        {grade}
+      <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">
+        {role}{grade && <><span className="mx-1.5 text-muted-foreground/50">·</span>{grade}</>}
       </p>
-      <div className="mt-2">
-        <LiveAgeLocation ageLabel={ageLabel} locationLabel={locationLabel} />
-      </div>
+      <LiveAgeLocation ageLabel={t('ageLabel')} locationLabel={locationLabel} />
     </div>
   );
 }
@@ -656,14 +653,16 @@ function InterestSlides() {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const slideRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(slideRef);
   const count = interests.length;
   const go = (step: number) => setIndex((i) => (i + step + count) % count);
 
   useEffect(() => {
-    if (paused || reduceMotion) return;
+    if (!inView || paused || reduceMotion) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 5000);
     return () => window.clearInterval(id);
-  }, [paused, reduceMotion, count]);
+  }, [inView, paused, reduceMotion, count]);
 
   // mount only the current and next photo; shown ones stay mounted so going back still cross-fades
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1 % count]));
@@ -687,12 +686,13 @@ function InterestSlides() {
         <Icon aria-hidden="true" className="size-[18px] text-white" strokeWidth={1.75} />
       </span>
       <p className="mt-auto pt-6 text-xl font-bold tracking-tight text-white">{t(`interests.${item.id}.title`)}</p>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">{t(`interests.${item.id}.body`)}</p>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">{t(`interests.${item.id}.body`, { servers: selfHostedServers.length })}</p>
     </motion.div>
   );
 
   return (
     <div
+      ref={slideRef}
       className="flex h-full flex-col gap-3"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -704,6 +704,7 @@ function InterestSlides() {
           <img
             key={it.id}
             src={it.photo}
+            loading="lazy"
             alt=""
             aria-hidden="true"
             decoding="async"
@@ -763,9 +764,23 @@ function InterestSlides() {
   );
 }
 
-function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectCount: number }) {
+function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectCount: number | null }) {
   const t = useTranslations('About');
   const locale = useLocale();
+  const [{ gradeKey, years }, setCalendar] = useState(() => profileCalendar(Date.now()));
+  useEffect(() => {
+    let timer: number;
+    function refresh() {
+      const now = Date.now();
+      setCalendar(profileCalendar(now));
+      const day = 86400000;
+      timer = window.setTimeout(refresh, day - ((now + 9 * 3600000) % day));
+    }
+    refresh();
+    return () => window.clearTimeout(timer);
+  }, []);
+  const grade = gradeKey ? t(`grade.${gradeKey}`) : '';
+  const introduction = grade ? t('profileParagraph1', { grade }) : t('profileAfterSchool');
   const stats: AboutStatItem[] = [
     { id: 'projects', value: projectCount, label: t('statsProjects'), href: '/projects' },
     {
@@ -774,7 +789,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
       label: t('statsTechnologies'),
       onActivate: () => document.getElementById('skills')?.scrollIntoView({ behavior: 'smooth' }),
     },
-    { id: 'years', value: 2, suffix: '+', label: t('statsYears') },
+    { id: 'years', value: years, suffix: '+', label: t('statsYears') },
     {
       id: 'servers',
       value: selfHostedServers.length,
@@ -804,7 +819,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
     const date = new Date(`${day.date}T00:00:00Z`);
     return {
       key: day.date,
-      shortLabel: new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date),
+      shortLabel: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(date),
       commits: day.commits,
     };
   });
@@ -877,7 +892,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                   loading="lazy"
                   className="w-16 h-16 rounded-full object-cover border border-border"
                 />
-                <ProfileIdentity role={t('role')} grade={t(`grade.${schoolGradeKey(new Date())}`)} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                <ProfileIdentity role={t('role')} grade={grade} locationLabel={t('locationLabel')} />
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {profileLinks.map((link) =>
@@ -914,9 +929,9 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                 <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
                 <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
               </div>
-              <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
+              <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{introduction}</p>
               <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
-              <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
+              <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3', { servers: selfHostedServers.length })}</p>
               <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
             </div>
           </ScrollReveal>
@@ -959,7 +974,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                     loading="lazy"
                     className="w-16 h-16 rounded-full object-cover border border-border"
                   />
-                  <ProfileIdentity role={t('role')} grade={t(`grade.${schoolGradeKey(new Date())}`)} ageLabel={t('ageLabel')} locationLabel={t('locationLabel')} />
+                  <ProfileIdentity role={t('role')} grade={grade} locationLabel={t('locationLabel')} />
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
                   {profileLinks.map((link) =>
@@ -986,9 +1001,9 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
                     <Terminal className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
                     <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{t('profileLabel')}</span>
                   </div>
-                  <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{t('profileParagraph1', { grade: t(`grade.${schoolGradeKey(new Date())}`) })}</p>
+                  <p className="text-[15px] font-medium text-foreground/85 leading-relaxed">{introduction}</p>
                   <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph2')}</p>
-                  <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3')}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph3', { servers: selfHostedServers.length })}</p>
                   <p className="text-[13px] text-muted-foreground leading-relaxed mt-2">{t('profileParagraph4')}</p>
                 </div>
               </TiltCard>
@@ -1086,12 +1101,13 @@ function SkillsSection() {
                   ? 'bg-background text-foreground shadow-xs'
                   : 'text-foreground/70 hover:text-foreground'
                   }`}
+                aria-label={categoryLabels[cat]}
                 aria-pressed={selectedCategory === cat}
               >
                 <span className={`transition-colors ${selectedCategory === cat ? 'text-foreground' : 'text-foreground/60'}`}>
                   {categoryIcons[cat]}
                 </span>
-                <span className="whitespace-nowrap leading-none hidden min-[380px]:inline">{categoryLabels[cat]}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere] leading-tight hidden min-[380px]:inline">{categoryLabels[cat]}</span>
               </button>
             ))}
           </div>

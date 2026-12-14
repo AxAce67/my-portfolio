@@ -142,8 +142,6 @@ export function createProjectMetadata(locale: AppLocale, project: ProjectDetailR
       images: [
         {
           url: imageUrl,
-          width: 1200,
-          height: 630,
           alt: project.title?.trim() || seo.siteName,
         },
       ],

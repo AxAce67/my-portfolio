@@ -8,6 +8,7 @@ import '@blocknote/mantine/style.css';
 import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
 import { TransitionLink } from '@/components/ui/TransitionLink';
+import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import ProjectEditorForm from '@/components/dashboard/ProjectEditorForm';
 import { getAdminProjectById, updateProject, type AdminProjectDetail, type ProjectInput } from '@/lib/content/adminContent';
 
@@ -21,19 +22,25 @@ export default function EditProjectPage() {
   const router = useRouter();
 
   const [project, setProject] = useState<AdminProjectDetail | null>(null);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
     if (!id) return;
+    let cancelled = false;
     getAdminProjectById(id).then((data) => {
+      if (cancelled) return;
       if (!data) {
         router.replace(`/${locale}/admin/projects`);
         return;
       }
       setProject(data);
       setLoading(false);
+    }).catch(() => {
+      if (!cancelled) setFailed(true);
     });
+    return () => { cancelled = true; };
   }, [id, locale, router]);
 
   async function handleSubmit(input: ProjectInput) {
@@ -53,7 +60,8 @@ export default function EditProjectPage() {
     }
   }
 
-  if (loading || !project) {
+  if (failed) return <ContentUnavailable />;
+  if (loading || !project || project.id !== id) {
     return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
   }
 
@@ -71,6 +79,7 @@ export default function EditProjectPage() {
         <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">{t('editTitle')}</span>
       </div>
       <ProjectEditorForm
+        key={id}
         draftKey={id ?? 'unknown'}
         submitLabel={t('saveChanges')}
         onSubmit={handleSubmit}

@@ -18,7 +18,7 @@
     "profileLabel": "Profile",
     "profileParagraph1": "東京に住む{grade}です。Web サイトや Discord Bot を作ったり、自分のサーバーを動かしたりしています。",
     "profileParagraph2": "小学6年生のときに ChatGPT に出会って、プログラミングを始めました。わからないところを AI に聞きながら作っているうちに、作れるものがどんどん増えていきました。",
-    "profileParagraph3": "サーバーやネットワークをいじるのが好きで、今は VPS や自宅のマシンなど、9台のサーバーを運用しています。dn42 で自分の AS を持ったり、誰でも使える時刻サーバーを公開したり、自宅のアンテナで飛行機の位置を受信したりもしています。",
+    "profileParagraph3": "サーバーやネットワークをいじるのが好きで、今は VPS や自宅のマシンなど、{servers}台のサーバーを運用しています。dn42 で自分の AS を持ったり、誰でも使える時刻サーバーを公開したり、自宅のアンテナで飛行機の位置を受信したりもしています。",
     "profileParagraph4": "作るときは、まず小さく動くものを作って、使いながら直していきます。",
     "statsProjects": "公開プロジェクト",
     "statsTechnologies": "使用技術",
@@ -27,8 +27,8 @@
     "momentum": {
       "label": "Development Momentum",
       "description": "直近7日間のコミットから、開発のテンションを可視化しています。",
-      "weeklyCommits": "今週のコミット",
-      "streak": "連続コミット",
+      "weeklyCommits": "直近7日のコミット",
+      "streak": "連続コミット（直近7日）",
       "daySuffix": "日",
       "updated": "更新",
       "unavailable": "メーターの読み取りに失敗しました。少し待って再読み込みしてください。",
@@ -48,7 +48,11 @@
       "j2": "中学2年生",
       "h2": "高校2年生",
       "j3": "中学3年生",
-      "h3": "高校3年生"
+      "h3": "高校3年生",
+      "u1": "大学1年生",
+      "u2": "大学2年生",
+      "u3": "大学3年生",
+      "u4": "大学4年生"
     },
     "interestsLabel": "興味あること",
     "interests": {
@@ -59,7 +63,7 @@
       },
       "servers": {
         "title": "サーバー・ネットワーク",
-        "body": "9 台のサーバーの今の状態を、ひとつのページで見られるようにしています",
+        "body": "{servers} 台のサーバーの今の状態を、ひとつのページで見られるようにしています",
         "short": "サーバー"
       },
       "ai": {
@@ -77,7 +81,8 @@
         "body": "このサイトや Atlas、net.aki.sh など、Next.js で作ったものをまとめています",
         "short": "Web"
       }
-    }
+    },
+    "profileAfterSchool": "東京でWebサイトやDiscord Botを作り、自分のサーバーを運用しています。"
   },
   "Skills": {
     "heading": "Skills",
@@ -300,7 +305,8 @@
       "saveShortcut": "⌘S / Ctrl+S で保存",
       "statusLabel": "状態",
       "kindLabel": "種類",
-      "preview": "プレビューを開く"
+      "preview": "プレビューを開く",
+      "savePublished": "保存して公開"
     },
     "profile": {
       "title": "プロフィール画像",
@@ -375,7 +381,8 @@
         "markUnread": "未読に戻す",
         "delete": "削除",
         "close": "閉じる",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "markReplied": "返信済みにする"
       },
       "deleteModal": {
         "title": "お問い合わせを削除しますか？",
@@ -426,7 +433,8 @@
     "noContent": "本文はまだありません。",
     "unavailableTitle": "記事を一時的に読み込めません",
     "unavailableDescription": "公開データの取得に失敗しました。少し待ってから再読み込みしてください。",
-    "openService": "使ってみる"
+    "openService": "使ってみる",
+    "reload": "再読み込み"
   },
   "Login": {
     "title": "ダッシュボード ログイン",
@@ -505,7 +513,8 @@
     "threadsLabel": "threads",
     "lastSeenLabel": "最終確認",
     "backAbout": "← Aboutへ戻る",
-    "backTimeline": "← In Progressへ戻る"
+    "backTimeline": "← In Progressへ戻る",
+    "statusUnknown": "状態不明"
   },
   "Radar": {
     "heading": "Radar",
