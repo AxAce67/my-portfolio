@@ -21,11 +21,9 @@ function localizedUrl(locale: AppLocale, path: string) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const staticEntries = locales.flatMap((locale) =>
     staticRoutes.map((route) => ({
       url: localizedUrl(locale, route.path),
-      lastModified: now,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
     })),
@@ -33,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const projects = await getProjectsListData();
   const projectEntries = projects.flatMap((project) => {
-    const lastModified = project.updated_at ?? project.created_at ?? now;
+    const lastModified = project.updated_at ?? project.created_at ?? undefined;
 
     return locales.map((locale) => ({
       url: localizedUrl(locale, `/projects/${project.id}`),

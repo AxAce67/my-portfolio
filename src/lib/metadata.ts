@@ -35,13 +35,13 @@ function getRouteCopy(locale: AppLocale, kind: PageKind) {
     case 'projectDetail':
       return { title: `Project | ${seo.siteName}`, description: seo.projectsDescription };
     case 'servers':
-      return { title: `Servers | ${seo.siteName}`, description: messages.Servers.description };
+      return { title: `${messages.Servers.heading} | ${seo.siteName}`, description: messages.Servers.description };
     case 'radar':
-      return { title: `Radar | ${seo.siteName}`, description: messages.Radar.description };
+      return { title: `${messages.Radar.heading} | ${seo.siteName}`, description: messages.Radar.description };
     case 'terms':
-      return { title: `Terms | ${seo.siteName}`, description: messages.Terms.description };
+      return { title: `${messages.Terms.title} | ${seo.siteName}`, description: messages.Terms.description };
     case 'license':
-      return { title: `License | ${seo.siteName}`, description: messages.License.description };
+      return { title: `${messages.License.title} | ${seo.siteName}`, description: messages.License.description };
     case 'admin':
       return { title: `Admin | ${seo.siteName}`, description: seo.homeDescription };
     case 'home':
@@ -55,7 +55,8 @@ export function createPageMetadata(locale: AppLocale, kind: PageKind, path = rou
   const { title, description } = getRouteCopy(locale, kind);
   const canonical = buildLocaleUrl(locale, path);
   const imageUrl = `${getSiteUrl()}${DEFAULT_OG_IMAGE_PATH}`;
-  const noindex = kind === 'admin';
+  // Published articles get their own metadata. This fallback also covers outages.
+  const noindex = kind === 'admin' || kind === 'projectDetail';
 
   return {
     metadataBase: new URL(getSiteUrl()),

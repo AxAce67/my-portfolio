@@ -2,7 +2,7 @@
 
 import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -12,7 +12,6 @@ import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-mot
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 import { Link, useRouter } from '@/i18n/routing';
-import { useRouter as useTransitionRouter } from '@/i18n/routing';
 import TechStackSectionStatic, { techStackCount } from '@/components/sections/TechStackSection';
 import { TiltCard } from '@/components/ui/TiltCard';
 import { canUseSharedElementTransitions, isPlainLeftClick, runRouteTransition, runViewTransition, shouldUseMobileRouteTransitions } from '@/lib/viewTransitions';
@@ -35,7 +34,6 @@ import {
 } from '@/lib/content/publicContent';
 
 const TechStackSection = TechStackSectionStatic;
-import { lazy, Suspense } from 'react';
 const ContactSectionLazy = lazy(() => import('@/components/home/ContactSection'));
 const ContactSection = () => <Suspense fallback={null}><ContactSectionLazy /></Suspense>;
 
@@ -191,7 +189,10 @@ function buildFallbackMomentumDays() {
 }
 
 function isValidMomentumPayload(payload: GitHubMomentumApiResponse | null | undefined): payload is GitHubMomentumApiResponse {
-  return Boolean(payload?.ok && payload.username && Array.isArray(payload.daily));
+  return Boolean(payload?.ok && typeof payload.username === 'string' &&
+    Number.isFinite(Date.parse(payload.updatedAt)) && Number.isInteger(payload.weeklyCommits) &&
+    Number.isInteger(payload.streakDays) && Array.isArray(payload.daily) && payload.daily.length === 7 &&
+    payload.daily.every(day => day && Number.isFinite(Date.parse(day.date + 'T00:00:00Z')) && Number.isInteger(day.commits)));
 }
 
 function readCachedMomentum(): GitHubMomentumApiResponse | null {
@@ -832,10 +833,10 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
 
       try {
         const response = await fetch('/api/github/momentum', {
-          signal: controller.signal,
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25_000)]),
         });
         const payload = (await response.json()) as GitHubMomentumApiResponse;
-        if (!response.ok || !payload.ok) {
+        if (!response.ok || !isValidMomentumPayload(payload)) {
           throw new Error('Failed to fetch momentum from server API');
         }
         writeCachedMomentum(payload);
@@ -845,7 +846,7 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
         // keep shown values when a background refresh fails
         setMomentum((current) =>
           current.hasLoadedOnce
-            ? current
+            ? { ...current, status: 'error' }
             : {
                 ...current,
                 status: 'error',
@@ -867,8 +868,9 @@ function AboutSection({ avatarUrl, projectCount }: { avatarUrl: string; projectC
     };
   }, [fallbackDays]);
 
-  const weeklyValueLabel = momentum.status === 'loading' ? '…' : momentum.weeklyCommits.toString();
-  const streakValueLabel = momentum.status === 'loading' ? '…' : `${momentum.streakDays}${t('momentum.daySuffix')}`;
+  const placeholder = momentum.status === 'loading' ? '…' : '—';
+  const weeklyValueLabel = momentum.updatedAt ? momentum.weeklyCommits.toString() : placeholder;
+  const streakValueLabel = momentum.updatedAt ? `${momentum.streakDays}${t('momentum.daySuffix')}` : placeholder;
   const updatedDateLabel = momentum.updatedAt
     ? new Intl.DateTimeFormat(locale, { month: '2-digit', day: '2-digit' }).format(new Date(momentum.updatedAt))
     : '--';
@@ -1171,7 +1173,6 @@ function ProjectsSection({
   const statusT = useTranslations('ProjectStatus');
   const locale = useLocale();
   const router = useRouter();
-  const transitionRouter = useTransitionRouter();
   const projects = initialProjects;
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [isMobileViewport, setIsMobileViewport] = useState(false);
@@ -1271,7 +1272,7 @@ function ProjectsSection({
                   if (canUseSharedElementTransitions()) {
                     e.preventDefault();
                     runViewTransition(() => {
-                      transitionRouter.push(`/${locale}/projects/${project.id}`);
+                      router.push(`/${locale}/projects/${project.id}`);
                     });
                   }
                 }}
@@ -1716,7 +1717,7 @@ function MutualLinksSection({ links }: { links: MutualLink[] }) {
                     </div>
                   ))}
                 </dl>
-                <img src="/banner.png" alt="aki.sh — Aki's Portfolio" width={200} height={40} className="mt-3 ml-[3.75rem] block h-10 w-[200px] rounded-[3px]" />
+                <img src="/banner.png" loading="lazy" alt="aki.sh — Aki's Portfolio" width={200} height={40} className="mt-3 ml-[3.75rem] block h-10 w-[200px] rounded-[3px]" />
               </div>
             </div>
           </div>

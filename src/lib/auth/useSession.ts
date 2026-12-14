@@ -7,7 +7,7 @@ type SessionState = {
   loading: boolean;
 };
 
-export function useSession(): SessionState & { refresh: () => Promise<void> } {
+export function useSession(): SessionState & { isAdmin: boolean; refresh: () => Promise<void> } {
   const [state, setState] = useState<SessionState>({ user: null, loading: true });
 
   const refresh = useCallback(() => {
@@ -21,5 +21,5 @@ export function useSession(): SessionState & { refresh: () => Promise<void> } {
     refresh();
   }, [refresh]);
 
-  return { ...state, refresh };
+  return { ...state, refresh, isAdmin: state.user?.labels?.includes('admin') === true };
 }

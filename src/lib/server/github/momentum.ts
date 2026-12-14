@@ -105,11 +105,13 @@ function toMomentumResponse(
 }
 
 async function requestGithubGraphql<T>(
+  signal: AbortSignal,
   token: string,
   query: string,
   variables: Record<string, unknown>,
 ): Promise<T> {
   const response = await fetch(GITHUB_GRAPHQL_ENDPOINT, {
+    signal,
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -162,7 +164,7 @@ function splitNameWithOwner(nameWithOwner: string) {
 }
 
 // reads recent branches of recently pushed repos: the contribution graph hides private work and default-branch history misses work branches
-async function fetchMomentumViaGraphql(username: string, token: string, dayKeys: string[]) {
+async function fetchMomentumViaGraphql(signal: AbortSignal, username: string, token: string, dayKeys: string[]) {
   const since = `${dayKeys[0]}T00:00:00Z`;
   const until = `${dayKeys[dayKeys.length - 1]}T23:59:59Z`;
   const dailyMap = new Map<string, number>(dayKeys.map((day) => [day, 0]));
@@ -271,7 +273,7 @@ async function fetchMomentumViaGraphql(username: string, token: string, dayKeys:
 
   while (repositoriesVisited < MAX_REPOSITORIES) {
     const data: RepositoriesQueryData = await requestGithubGraphql<RepositoriesQueryData>(
-      token,
+      signal, token,
       repositoriesQuery,
       { since, until, reposAfter },
     );
@@ -303,7 +305,7 @@ async function fetchMomentumViaGraphql(username: string, token: string, dayKeys:
       do {
         if (branchesAfter) {
           const branchData: BranchesQueryData = await requestGithubGraphql<BranchesQueryData>(
-            token,
+            signal, token,
             branchesQuery,
             { ...parsedRepository, since, until, branchesAfter },
           );
@@ -326,7 +328,7 @@ async function fetchMomentumViaGraphql(username: string, token: string, dayKeys:
           let commitsVisited = commits.length;
 
           while (commitsPageInfo?.hasNextPage && commitsAfter && commitsVisited < MAX_COMMITS_PER_BRANCH) {
-            const commitData: CommitsQueryData = await requestGithubGraphql<CommitsQueryData>(token, commitsQuery, {
+            const commitData: CommitsQueryData = await requestGithubGraphql<CommitsQueryData>(signal, token, commitsQuery, {
               ...parsedRepository,
               qualifiedName: `refs/heads/${branch.name}`,
               since,
@@ -358,15 +360,13 @@ async function fetchMomentumViaGraphql(username: string, token: string, dayKeys:
   return toMomentumResponse(viewerLogin, 'graphql', dayKeys, dailyMap);
 }
 
-async function fetchMomentumViaPublicEvents(username: string, dayKeys: string[]) {
+async function fetchMomentumViaPublicEvents(signal: AbortSignal, username: string, dayKeys: string[]) {
   const dailyMap = new Map<string, number>(dayKeys.map((day) => [day, 0]));
   const weekStartIso = `${dayKeys[0]}T00:00:00Z`;
 
-  const responses = await Promise.all([
-    fetch(`${GITHUB_REST_ENDPOINT}/users/${username}/events/public?per_page=100&page=1`),
-    fetch(`${GITHUB_REST_ENDPOINT}/users/${username}/events/public?per_page=100&page=2`),
-    fetch(`${GITHUB_REST_ENDPOINT}/users/${username}/events/public?per_page=100&page=3`),
-  ]);
+  const responses = await Promise.all([1, 2, 3].map((page) =>
+    fetch(`${GITHUB_REST_ENDPOINT}/users/${username}/events/public?per_page=100&page=${page}`, { signal }),
+  ));
 
   if (responses.some((response) => !response.ok)) {
     throw new Error('GitHub public events request failed');
@@ -396,9 +396,10 @@ export async function getGithubMomentum(): Promise<{ data: MomentumResponse; ok:
   const dayKeys = buildRecentDayKeys();
 
   try {
+    const signal = AbortSignal.timeout(20_000);
     const data = token
-      ? await fetchMomentumViaGraphql(username, token, dayKeys)
-      : await fetchMomentumViaPublicEvents(username, dayKeys);
+      ? await fetchMomentumViaGraphql(signal, username, token, dayKeys)
+      : await fetchMomentumViaPublicEvents(signal, username, dayKeys);
     return { ok: true, data };
   } catch {
     return {

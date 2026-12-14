@@ -1,4 +1,5 @@
 import { type NextRequest } from 'next/server';
+import { readJson } from '@/lib/server/readJson';
 
 // One log line per CSP report (read with `docker logs … | grep csp-report`); URLs are cut at their path and nothing is stored.
 const MAX_BYTES = 8_192;
@@ -14,10 +15,10 @@ function short(value: unknown): string {
 }
 
 export async function POST(request: NextRequest) {
-  const text = (await request.text()).slice(0, MAX_BYTES);
   try {
-    const body = JSON.parse(text) as { 'csp-report'?: Record<string, unknown> };
-    const r = body['csp-report'] ?? {};
+    const body = await readJson(request, MAX_BYTES) as { 'csp-report'?: Record<string, unknown> };
+    const r = body?.['csp-report'];
+    if (!r) return new Response(null, { status: 204 });
     console.warn(
       'csp-report',
       JSON.stringify({

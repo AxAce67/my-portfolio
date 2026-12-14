@@ -82,3 +82,9 @@ npm run typecheck
 DokployではリポジトリルートをBuild Pathにし、Nixpacksでビルドします。`package.json`の`build`/`start`スクリプトが自動検出されるため、`nixpacks.toml`は不要です。DomainのTarget Portは`3000`、Publish Directoryは空欄にします。
 
 公開設定は`NEXT_PUBLIC_*`、Tailscale・Beszel・GitHubの認証情報はサーバー専用環境変数としてDokployのEnvironmentへ登録してください。値はリポジトリへコミットしません。
+
+## 継続的インテグレーション
+
+[Verify portfolio](.github/workflows/verify.yml) は push とプルリクエストで Node.js 22 を使い、依存関係のインストール、Lint、本番ビルド、型検査、Chromium のテストを実行します。CI では [テスト用データ](tests/appwrite-fixture.mjs) をビルドと起動時の Node.js に読み込み、サイトマップにサンプル記事が含まれることを確認します。本番用の認証情報は不要です。テスト用の NODE_OPTIONS は通常の開発やデプロイには設定しないでください。
+
+このワークフローは検証専用です。Dokploy の自動反映は独立しているため、main に直接 push すると検証完了前にデプロイが始まる場合があります。

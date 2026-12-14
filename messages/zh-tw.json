@@ -163,6 +163,7 @@
   "Dashboard": {
     "title": "Portfolio Dashboard",
     "subtitle": "管理你已發布的作品集內容。",
+    "adminRequired": "此帳號沒有管理員權限。",
     "signOut": "登出",
     "tabs": {
       "projects": "專案",

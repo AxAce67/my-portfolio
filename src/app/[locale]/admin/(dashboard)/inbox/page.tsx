@@ -9,7 +9,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return createPageMetadata(getValidLocale(locale), 'admin');
+  return createPageMetadata(getValidLocale(locale), 'admin', '/admin/inbox');
 }
 
 export default function Page() {

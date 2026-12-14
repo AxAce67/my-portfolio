@@ -167,7 +167,9 @@ test('saving before the draft debounce completes leaves no stale draft', async (
   await page.locator('textarea').first().fill('Updated');
   const saved = page.waitForResponse(r => r.request().method() === 'PATCH');
   await page.keyboard.press('Control+s');
-  await saved;
+  const sent = (await saved).request().postDataJSON();
+  assert.equal(sent.data.title, 'Updated');
+  assert.deepEqual(sent.permissions, []);
   await page.waitForTimeout(950);
   assert.equal(await page.evaluate(key => localStorage.getItem(key), key), null);
 });
@@ -267,4 +269,73 @@ test('public archive search opens a matching article and returns to the list', a
   await page.goBack();
   await page.waitForURL(base + '/ja/projects');
   await cards.first().waitFor();
+});
+
+test('non-admin accounts cannot load editor, inbox or dashboard data', async (t) => {
+  const reads = [];
+  const page = await fixture(t, (req, url) => {
+    if (url.pathname.endsWith('/account')) return { json: { $id: 'member', labels: [] } };
+    reads.push(url.pathname);
+  });
+  for (const path of ['projects/new', 'projects/sample', 'projects/sample/preview', 'inbox']) {
+    await page.goto(base + '/ja/admin/' + path);
+    await page.getByText(messages('ja').Dashboard.adminRequired, {exact:true}).waitFor();
+    assert.equal(await page.locator('textarea').count(), 0);
+  }
+  assert.deepEqual(reads, []);
+});
+
+test('GitHub outage does not report zero commits', async (t) => {
+  const page = await fixture(t);
+  await page.goto(base + '/ja');
+  await page.getByText(messages('ja').About.momentum.unavailable).first().waitFor({state:'attached'});
+  const card = page.getByText(messages('ja').About.momentum.weeklyCommits).first();
+  assert.equal(await card.locator('..').locator('p').first().textContent(), '—');
+});
+
+test('oversized contact submissions are rejected before delivery', async () => {
+  const data = {name:'test', email:'', subject:'test', message:'test', token:'test'};
+  for (const body of [{...data, token:'x'.repeat(2049)}, {...data, junk:'あ'.repeat(17000)}]) {
+    const response = await fetch(base + '/api/contact', { method:'POST', body:JSON.stringify(body) });
+    assert.equal(response.status, 400);
+  }
+});
+
+test('language alternatives, social previews and noindex for administration', async (t) => {
+  const page = await fixture(t);
+  for (const path of ['/ja', '/en/radar', '/ja/admin/projects', '/ja/admin/inbox']) {
+    await page.goto(base + path);
+    const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
+    assert.equal(new URL(canonical).pathname, path);
+    assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), canonical);
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'), image);
+    assert.equal(await page.locator('link[hreflang]').count(), locales.length + 1);
+    assert.equal((await page.locator('meta[name="robots"]').getAttribute('content')).includes('noindex'), path.includes('/admin/'));
+  }
+});
+
+test('cached GitHub values remain visible alongside the outage message', async (t) => {
+  const page = await fixture(t);
+  await page.addInitScript(() => {
+    const payload = {
+      ok: true, username: 'example', weeklyCommits: 7, streakDays: 7,
+      daily: Array.from({length:7}, (_, i) => ({date:'2026-01-0' + (i+1), commits:1})),
+      updatedAt: new Date().toISOString(),
+    };
+    localStorage.setItem('aki:github-momentum:v1', JSON.stringify({payload, cachedAt:Date.now()}));
+  });
+  await page.goto(base + '/ja');
+  await page.getByText(messages('ja').About.momentum.unavailable).first().waitFor({state:'attached'});
+  const card = page.getByText(messages('ja').About.momentum.weeklyCommits).first();
+  assert.equal(await card.locator('..').locator('p').first().textContent(), '7');
+});
+
+test('radar fallback remains usable when the external frame is blocked', async (t) => {
+  const page = await fixture(t);
+  await page.goto(base + '/ja/radar');
+  const link = page.getByRole('link', {name:messages('ja').Radar.openExternal}).last();
+  await link.waitFor();
+  assert.equal(await link.getAttribute('href'), await page.locator('iframe').getAttribute('src'));
+  assert.equal(await link.getAttribute('target'), '_blank');
 });

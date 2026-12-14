@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { readJson } from '@/lib/server/readJson';
 import { contactLimits as LIMITS } from '@/lib/contact';
 import { isAppLocale } from '@/i18n/locales';
 import { CONTACT_MESSAGES_TABLE_ID, DATABASE_ID } from '@/lib/appwrite/client';
@@ -49,6 +50,7 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
 
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     body: new URLSearchParams({ secret, response: token, ...(ip !== 'unknown' ? { remoteip: ip } : {}) }),
     cache: 'no-store',
   });
@@ -67,6 +69,7 @@ async function saveMessage(input: ContactMessage): Promise<string | null> {
 
   const response = await fetch(`${endpoint}/tablesdb/${DATABASE_ID}/tables/${CONTACT_MESSAGES_TABLE_ID}/rows`, {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     headers: { 'Content-Type': 'application/json', 'X-Appwrite-Project': project, 'X-Appwrite-Key': key },
     body: JSON.stringify({ rowId: 'unique()', data: { ...input, status: 'new' } }),
     cache: 'no-store',
@@ -90,6 +93,7 @@ async function notifyNtfy(input: ContactMessage, saved: boolean): Promise<boolea
 
   const response = await fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
       topic: 'contact',
@@ -106,7 +110,7 @@ async function notifyNtfy(input: ContactMessage, saved: boolean): Promise<boolea
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    body = (await readJson(request, 48 * 1024)) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
   }
@@ -121,7 +125,7 @@ export async function POST(request: NextRequest) {
   const token = typeof body.token === 'string' ? body.token : '';
   const locale = typeof body.locale === 'string' && isAppLocale(body.locale) ? body.locale : '';
 
-  if (!name || email === null || !subject || !message || !token) {
+  if (!name || email === null || !subject || !message || !token || token.length > 2048) {
     return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
   }
 

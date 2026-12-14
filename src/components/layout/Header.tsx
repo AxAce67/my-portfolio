@@ -202,7 +202,7 @@ export function Header() {
                             className="flex items-center hover:opacity-60 transition-opacity"
                             aria-label="Aki"
                         >
-                            <img src="/favicon.svg" alt="" width={28} height={28} className="w-7 h-7" />
+                            <img src="/favicon.svg" fetchPriority="low" alt="" width={28} height={28} className="w-7 h-7" />
                         </button>
 
                         <div className="hidden md:flex items-center gap-0.5">

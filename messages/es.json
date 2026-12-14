@@ -163,6 +163,7 @@
   "Dashboard": {
     "title": "Portfolio Dashboard",
     "subtitle": "Administra el contenido publicado de tu portafolio.",
+    "adminRequired": "Esta cuenta no tiene permisos de administrador.",
     "signOut": "Cerrar sesión",
     "tabs": {
       "projects": "Proyectos",

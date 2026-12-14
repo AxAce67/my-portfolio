@@ -27,7 +27,7 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
   const pathname = usePathname() ?? '';
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loading, refresh } = useSession();
+  const { user, isAdmin, loading, refresh } = useSession();
   const base = `/${locale}/admin`;
 
   const legacyTab = searchParams?.get('tab');
@@ -55,7 +55,8 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
             {t('signOut')}
           </button>
         </div>
-        <nav className="mt-5 inline-flex w-full sm:w-auto rounded-xl border border-border p-1 bg-muted">
+        {!isAdmin && <p role="alert" className="mt-5">{t('adminRequired')}</p>}
+        {isAdmin && <nav className="mt-5 inline-flex w-full sm:w-auto rounded-xl border border-border p-1 bg-muted">
           {TABS.map((tab) => {
             const href = `${base}${tab.path}`;
             const current = pathname === href;
@@ -71,10 +72,10 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
               </Link>
             );
           })}
-        </nav>
+        </nav>}
       </div>
 
-      {children}
+      {isAdmin && children}
     </section>
   );
 }

@@ -163,6 +163,7 @@
   "Dashboard": {
     "title": "Portfolio Dashboard",
     "subtitle": "공개된 포트폴리오 콘텐츠를 관리합니다.",
+    "adminRequired": "이 계정에는 관리자 권한이 없습니다.",
     "signOut": "로그아웃",
     "tabs": {
       "projects": "프로젝트",

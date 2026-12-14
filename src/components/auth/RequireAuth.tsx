@@ -10,19 +10,19 @@ type Props = {
 };
 
 export default function RequireAuth({ children }: Props) {
-  const { user, loading } = useSession();
+  const { isAdmin, loading } = useSession();
   const locale = useLocale();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !isAdmin) {
       router.replace(`/${locale}/admin/projects`);
     }
-  }, [loading, locale, router, user]);
+  }, [loading, locale, router, isAdmin]);
 
   if (loading) return null;
 
-  if (!user) return null;
+  if (!isAdmin) return null;
 
   return <>{children}</>;
 }

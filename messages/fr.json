@@ -163,6 +163,7 @@
   "Dashboard": {
     "title": "Portfolio Dashboard",
     "subtitle": "Gérez le contenu publié de votre portfolio.",
+    "adminRequired": "Ce compte ne dispose pas des droits d’administration.",
     "signOut": "Se déconnecter",
     "tabs": {
       "projects": "Projets",
