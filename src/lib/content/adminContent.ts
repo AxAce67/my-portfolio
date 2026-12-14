@@ -1,4 +1,5 @@
 import { ID, Permission, Query, Role, type Models } from 'appwrite';
+import { assetIds, referencedImages, saveWithImages } from './assetVisibility';
 import { listRows } from '@/lib/appwrite/listRows';
 import {
   tablesDB,
@@ -118,13 +119,13 @@ export async function listAdminProjects(): Promise<AdminProjectSummary[]> {
 }
 
 export async function setProjectPublished(id: string, isPublished: boolean): Promise<void> {
-  await tablesDB.updateRow({
-    databaseId: DATABASE_ID,
-    tableId: PROJECTS_TABLE_ID,
-    rowId: id,
-    data: { is_published: isPublished },
-    permissions: publicReadPermissions(isPublished),
-  });
+  const tableId = PROJECTS_TABLE_ID;
+  const row = await tablesDB.getRow<ProjectRow>({ databaseId: DATABASE_ID, tableId, rowId: id });
+  await saveWithImages({ table: tableId, id }, row, row, isPublished, () =>
+    tablesDB.updateRow({
+      databaseId: DATABASE_ID, tableId, rowId: id,
+      data: { is_published: isPublished }, permissions: publicReadPermissions(isPublished),
+    }));
 }
 
 export async function listAdminTags(): Promise<string[]> {
@@ -182,123 +183,67 @@ function projectInputToData(input: ProjectInput) {
   };
 }
 
-export async function createProject(input: ProjectInput): Promise<string> {
-  const row = await tablesDB.createRow({
-    databaseId: DATABASE_ID,
-    tableId: PROJECTS_TABLE_ID,
-    rowId: ID.unique(),
-    data: projectInputToData(input),
+// Only thumbnails and uploaded media blocks are eligible for automatic deletion.
+// Markdown, inline links and other references still protect these files from cleanup.
+function ownedImages(row: ProjectRow) {
+  const ids = assetIds(row.thumbnail_url);
+  function visit(blocks: unknown) {
+    if (!Array.isArray(blocks)) return;
+    for (const block of blocks) {
+      for (const id of assetIds(block?.props?.url)) ids.add(id);
+      visit(block?.children);
+    }
+  }
+  visit(parseContentJson(row.content_json));
+  return ids;
+}
+
+async function saveProject(input: ProjectInput, existing?: ProjectRow) {
+  const tableId = PROJECTS_TABLE_ID;
+  const rowId = existing?.$id ?? ID.unique();
+  const data = projectInputToData(input);
+  const options = {
+    databaseId: DATABASE_ID, tableId, rowId, data,
     permissions: publicReadPermissions(input.is_published),
-  });
-  return row.$id;
+  };
+  const next = { ...existing, ...data };
+  const saved = await saveWithImages({ table: tableId, id: rowId }, existing, next, input.is_published,
+    () => existing ? tablesDB.updateRow(options) : tablesDB.createRow(options));
+  if (existing) {
+    const kept = assetIds(next);
+    await removeUnusedAssets([...ownedImages(existing)].filter(id => !kept.has(id)));
+  }
+  return saved.$id;
+}
+
+export function createProject(input: ProjectInput): Promise<string> {
+  return saveProject(input);
 }
 
 export async function updateProject(id: string, input: ProjectInput): Promise<void> {
-  let orphanedFileIds: string[] = [];
-
-  try {
-    const existing = await tablesDB.getRow<ProjectRow>({ databaseId: DATABASE_ID, tableId: PROJECTS_TABLE_ID, rowId: id });
-
-    const oldFileIds = new Set<string>();
-    if (existing.thumbnail_url) {
-      const fileId = extractFileIdFromUrl(existing.thumbnail_url);
-      if (fileId) oldFileIds.add(fileId);
-    }
-    collectUploadedFileIds(parseContentJson(existing.content_json), oldFileIds);
-
-    const newFileIds = new Set<string>();
-    const resolvedThumbnailUrl = input.thumbnail_url !== undefined ? input.thumbnail_url : existing.thumbnail_url;
-    if (resolvedThumbnailUrl) {
-      const fileId = extractFileIdFromUrl(resolvedThumbnailUrl);
-      if (fileId) newFileIds.add(fileId);
-    }
-    collectUploadedFileIds(input.content_json, newFileIds);
-
-    orphanedFileIds = Array.from(oldFileIds).filter((fileId) => !newFileIds.has(fileId));
-  } catch {
-    // saving goes on without the old row
-  }
-
-  await tablesDB.updateRow({
-    databaseId: DATABASE_ID,
-    tableId: PROJECTS_TABLE_ID,
-    rowId: id,
-    data: projectInputToData(input),
-    permissions: publicReadPermissions(input.is_published),
-  });
-
-  await removeUnusedAssets(orphanedFileIds);
+  const row = await tablesDB.getRow<ProjectRow>({ databaseId: DATABASE_ID, tableId: PROJECTS_TABLE_ID, rowId: id });
+  await saveProject(input, row);
 }
 
-// Recheck persisted references after the write. Include Markdown and inline
-// links as well as block URLs. If any read fails, keep the files.
+// Recheck after saving. A file shared with a draft is still in use.
 async function removeUnusedAssets(ids: Iterable<string>) {
   const candidates = new Set(ids);
   if (!candidates.size) return;
   try {
-    const [projects, links, settings] = await Promise.all([
-      listRows<ProjectRow>({
-        databaseId: DATABASE_ID,
-        tableId: PROJECTS_TABLE_ID,
-        queries: [Query.select(['thumbnail_url', 'content_json', 'content_md', 'service_url'])],
-      }),
-      listAdminMutualLinks(),
-      getAdminSiteSettings(),
-    ]);
-    const references = JSON.stringify([projects.rows, links, settings]);
-    for (const id of candidates) {
-      if (references.includes(`/buckets/${ASSETS_BUCKET_ID}/files/${id}/`)) candidates.delete(id);
-    }
-    await Promise.all([...candidates].map((fileId) => storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId })));
+    const { all } = await referencedImages();
+    for (const id of all) candidates.delete(id);
+    await Promise.all([...candidates].map(fileId => storage.deleteFile({ bucketId: ASSETS_BUCKET_ID, fileId })));
   } catch (error) {
     console.warn('[assets] Cleanup incomplete', error);
   }
 }
 
-function extractFileIdFromUrl(url: string): string | null {
-  // Only our own bucket: mutual-link banners may point at other sites.
-  const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT?.replace(/\/+$/, '');
-  if (endpoint && !url.startsWith(`${endpoint}/`)) return null;
-  const match = url.match(new RegExp(`/buckets/${ASSETS_BUCKET_ID}/files/([^/]+)/`));
-  return match ? match[1] : null;
-}
-
-// image/file/video/audio blocks all store their URL at props.url, including nested children
-function collectUploadedFileIds(node: unknown, ids: Set<string>) {
-  if (Array.isArray(node)) {
-    node.forEach((item) => collectUploadedFileIds(item, ids));
-    return;
-  }
-  if (!node || typeof node !== 'object') return;
-
-  const block = node as { props?: { url?: unknown }; children?: unknown };
-  if (typeof block.props?.url === 'string') {
-    const fileId = extractFileIdFromUrl(block.props.url);
-    if (fileId) ids.add(fileId);
-  }
-  if (block.children) collectUploadedFileIds(block.children, ids);
-}
-
-async function deleteProjectAssets(row: ProjectRow): Promise<void> {
-  const fileIds = new Set<string>();
-  if (row.thumbnail_url) {
-    const fileId = extractFileIdFromUrl(row.thumbnail_url);
-    if (fileId) fileIds.add(fileId);
-  }
-  collectUploadedFileIds(parseContentJson(row.content_json), fileIds);
-
-  await removeUnusedAssets(fileIds);
-}
-
 export async function deleteProject(id: string): Promise<void> {
-  let row: ProjectRow | null = null;
-  try {
-    row = await tablesDB.getRow<ProjectRow>({ databaseId: DATABASE_ID, tableId: PROJECTS_TABLE_ID, rowId: id });
-  } catch {
-    // still try to delete the row
-  }
-  await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: PROJECTS_TABLE_ID, rowId: id });
-  if (row) await deleteProjectAssets(row);
+  const tableId = PROJECTS_TABLE_ID;
+  const row = await tablesDB.getRow<ProjectRow>({ databaseId: DATABASE_ID, tableId, rowId: id });
+  await saveWithImages({ table: tableId, id }, row, null, false,
+    () => tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId, rowId: id }));
+  await removeUnusedAssets(ownedImages(row));
 }
 
 function toActiveProject(row: ActiveProjectRow): AdminActiveProject {
@@ -356,29 +301,11 @@ export async function getAdminSiteSettings(): Promise<{ avatarUrl: string | null
 }
 
 export async function updateSiteAvatar(avatarUrl: string): Promise<void> {
-  let oldFileId: string | null = null;
-  try {
-    const existing = await tablesDB.getRow<Models.Row & { avatar_url: string | null }>({
-      databaseId: DATABASE_ID,
-      tableId: SITE_SETTINGS_TABLE_ID,
-      rowId: 'main',
-    });
-    if (existing.avatar_url && existing.avatar_url !== avatarUrl) {
-      oldFileId = extractFileIdFromUrl(existing.avatar_url);
-    }
-  } catch {
-    // saving goes on without the old setting
-  }
-
-  await tablesDB.updateRow({
-    databaseId: DATABASE_ID,
-    tableId: SITE_SETTINGS_TABLE_ID,
-    rowId: 'main',
-    data: { avatar_url: avatarUrl },
-  });
-  if (oldFileId) {
-    await removeUnusedAssets([oldFileId]);
-  }
+  const tableId = SITE_SETTINGS_TABLE_ID;
+  const existing = await getAdminSiteSettings();
+  await saveWithImages({ table: tableId, id: 'main' }, existing, avatarUrl, true,
+    () => tablesDB.updateRow({ databaseId: DATABASE_ID, tableId, rowId: 'main', data: { avatar_url: avatarUrl } }));
+  if (existing.avatarUrl !== avatarUrl) await removeUnusedAssets(assetIds(existing));
 }
 
 type MutualLinkRow = Models.Row & {
@@ -427,60 +354,35 @@ export async function listAdminMutualLinks(): Promise<AdminMutualLink[]> {
 }
 
 export async function createMutualLink(input: MutualLinkInput): Promise<string> {
-  const row = await tablesDB.createRow({
-    databaseId: DATABASE_ID,
-    tableId: MUTUAL_LINKS_TABLE_ID,
-    rowId: ID.unique(),
-    data: input,
-  });
+  const tableId = MUTUAL_LINKS_TABLE_ID;
+  const id = ID.unique();
+  const row = await saveWithImages({ table: tableId, id }, null, input, true,
+    () => tablesDB.createRow({ databaseId: DATABASE_ID, tableId, rowId: id, data: input }));
   return row.$id;
 }
 
-export async function updateMutualLink(id: string, input: MutualLinkInput): Promise<void> {
-  let oldFileId: string | null = null;
-  if (input.banner_url !== undefined) {
-    try {
-      const existing = await tablesDB.getRow<MutualLinkRow>({ databaseId: DATABASE_ID, tableId: MUTUAL_LINKS_TABLE_ID, rowId: id });
-      if (existing.banner_url && existing.banner_url !== input.banner_url) {
-        oldFileId = extractFileIdFromUrl(existing.banner_url);
-      }
-    } catch {
-      // saving goes on without the old row
-    }
-  }
-
-  await tablesDB.updateRow({
-    databaseId: DATABASE_ID,
-    tableId: MUTUAL_LINKS_TABLE_ID,
-    rowId: id,
-    data: input,
+async function changeMutualLink(id: string, input: MutualLinkInput | null) {
+  const tableId = MUTUAL_LINKS_TABLE_ID;
+  const options = { databaseId: DATABASE_ID, tableId, rowId: id };
+  const row = await tablesDB.getRow<MutualLinkRow>(options);
+  await saveWithImages({ table: tableId, id }, row, input, Boolean(input), async () => {
+    if (input) await tablesDB.updateRow({ ...options, data: input });
+    else await tablesDB.deleteRow(options);
   });
-  if (oldFileId) {
-    await removeUnusedAssets([oldFileId]);
-  }
+  if (row.banner_url !== input?.banner_url) await removeUnusedAssets(assetIds(row.banner_url));
 }
 
-export async function deleteMutualLink(id: string): Promise<void> {
-  let fileId: string | null = null;
-  try {
-    const row = await tablesDB.getRow<MutualLinkRow>({ databaseId: DATABASE_ID, tableId: MUTUAL_LINKS_TABLE_ID, rowId: id });
-    if (row.banner_url) {
-      fileId = extractFileIdFromUrl(row.banner_url);
-    }
-  } catch {
-    // still try to delete the row
-  }
-  await tablesDB.deleteRow({ databaseId: DATABASE_ID, tableId: MUTUAL_LINKS_TABLE_ID, rowId: id });
-  if (fileId) {
-    await removeUnusedAssets([fileId]);
-  }
+export function updateMutualLink(id: string, input: MutualLinkInput): Promise<void> {
+  return changeMutualLink(id, input);
+}
+
+export function deleteMutualLink(id: string): Promise<void> {
+  return changeMutualLink(id, null);
 }
 
 export async function discardUploadedImage(url: string | null): Promise<void> {
-  const fileId = url ? extractFileIdFromUrl(url) : null;
-  if (fileId) await removeUnusedAssets([fileId]);
+  await removeUnusedAssets(assetIds(url));
 }
-
 
 export type ContactMessageStatus = 'new' | 'read' | 'replied';
 

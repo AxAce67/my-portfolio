@@ -29,7 +29,7 @@ async function fixture(t, mock = () => null) {
       const headers = {
         'access-control-allow-origin': base,
         'access-control-allow-credentials': 'true',
-        'access-control-allow-methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+        'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
         'access-control-allow-headers': req.headers()['access-control-request-headers'] || '*',
       };
       if (req.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 });
@@ -138,6 +138,7 @@ test('shared images on page two survive cleanup, unreferenced images are removed
       deletes.push(url.pathname);
       return {json:{}};
     }
+    if (url.pathname.includes('/storage/')) return {json: { $permissions: [] }};
     if (url.pathname.endsWith('/projects/rows/row0')) return { json: {
       ...project(0), thumbnail_url:asset('shared'),
       content_json:JSON.stringify([{children:[{props:{url:asset('unused')}}]}]),
@@ -339,3 +340,41 @@ test('radar fallback remains usable when the external frame is blocked', async (
   assert.equal(await link.getAttribute('href'), await page.locator('iframe').getAttribute('src'));
   assert.equal(await link.getAttribute('target'), '_blank');
 });
+
+for (const action of ['publish', 'unpublish', 'fail']) {
+  test('image access follows article visibility on ' + action, async (t) => {
+    const asset = id => 'https://appwrite.aki.sh/v1/storage/buckets/portfolio-assets/files/' + id + '/view';
+    const row = {
+      $id: 'sample', title: 'Sample', is_published: action === 'unpublish', tags: [],
+      $updatedAt: '2026-01-01T00:00:00Z', thumbnail_url: asset('photo'),
+      content_json: JSON.stringify([{children:[{props:{url:asset('nested')}}]}]),
+      content_md: '![shared](' + asset('shared') + ') [other](' + asset('other').replace('appwrite.aki.sh','other.example') + ')',
+    };
+    const writes = [];
+    const page = await fixture(t, (req, url) => {
+      if (url.pathname.includes('/storage/')) {
+        const file = url.pathname.split('/').pop();
+        if (req.method() === 'PUT') writes.push([file,req.postDataJSON().permissions]);
+        return {json:{$permissions:file === 'shared' || row.is_published ? ['read("any")'] : []}};
+      }
+      if (url.pathname.endsWith('/projects/rows')) {
+        return { json: { total:2, rows:[row, {...row,$id:'second',is_published:true,thumbnail_url:asset('shared'),content_json:null}] }};
+      }
+      if (url.pathname.endsWith('/rows/sample')) {
+        if (req.method() === 'PATCH') {
+          writes.push(['article',req.postDataJSON().permissions]);
+          if (action === 'fail') return {status:503,json:{message:'Offline'}};
+        }
+        return { json:row };
+      }
+    });
+    await page.goto(base + '/ja/admin/projects');
+    const done = page.waitForResponse(r => r.request().method() === 'PATCH');
+    await page.getByRole('switch').first().click();
+    await done;
+    if (action === 'fail') await page.getByText(messages('ja').Dashboard.projects.publishFailed).first().waitFor();
+    const acl = action === 'unpublish' ? [] : ['read("any")'];
+    assert.deepEqual(writes, [['photo',acl],['nested',acl],['article',acl],
+      ...(action === 'fail' ? [['photo',[]],['nested',[]]] : [])]);
+  });
+}

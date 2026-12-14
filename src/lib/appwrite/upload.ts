@@ -24,6 +24,6 @@ function assertImageFile(file: File) {
 
 export async function uploadImage(file: File): Promise<string> {
   assertImageFile(file);
-  const created = await storage.createFile({ bucketId: ASSETS_BUCKET_ID, fileId: ID.unique(), file });
+  const created = await storage.createFile({ bucketId: ASSETS_BUCKET_ID, fileId: ID.unique(), file, permissions: [] });
   return storage.getFileView({ bucketId: ASSETS_BUCKET_ID, fileId: created.$id });
 }
