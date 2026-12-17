@@ -18,6 +18,9 @@ import { canUseSharedElementTransitions, isPlainLeftClick, runRouteTransition, r
 import { areSameCalendarDate, formatLocaleDate } from '@/lib/dates';
 import { navigationStateKeys, readSessionValue, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { toast } from 'sonner';
+import ServiceLogos from '@/components/home/ServiceLogos';
+import BlogPostList from '@/components/blog/BlogPostList';
+import type { BlogPost } from '@/lib/blog';
 import SponsorsSection from '@/components/home/SponsorsSection';
 import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import { ProjectBadges, TagChip } from '@/components/projects/ProjectBadges';
@@ -132,6 +135,7 @@ type HomePageSectionsProps = {
   projectCount: number | null;
   returningProjectId?: string | null;
   isLoading?: boolean;
+  posts: BlogPost[] | null;
 };
 
 type AboutStatItem = {
@@ -252,6 +256,7 @@ export default function HomePageSections({
   avatarUrl,
   mutualLinks,
   projectCount,
+  posts,
   returningProjectId = null,
   isLoading = false,
 }: HomePageSectionsProps) {
@@ -265,6 +270,7 @@ export default function HomePageSections({
       {initialActiveProjects ? (
         <ActiveProjectsSection initialActiveProjects={initialActiveProjects} isLoading={isLoading} />
       ) : <ContentUnavailable id="timeline" />}
+      <BlogSection posts={posts} />
       {mutualLinks ? (
         <MutualLinksSection links={mutualLinks} />
       ) : <ContentUnavailable id="links" />}
@@ -1234,6 +1240,8 @@ function ProjectsSection({
           </div>
         </ScrollReveal>
 
+        <ServiceLogos />
+
         {projects.length === 0 && (
           <p className="text-sm text-muted-foreground">{isLoading ? t('loading') : t('noPublishedProjects')}</p>
         )}
@@ -1628,6 +1636,39 @@ function ActiveProjectsSection({
             </div>
           )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function BlogSection({ posts }: { posts: BlogPost[] | null }) {
+  const t = useTranslations('Blog');
+  const projectsT = useTranslations('Projects');
+
+  return (
+    <section id="blog" className="py-10 sm:py-12 lg:py-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal delay={0.1}>
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">{t('heading')}</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground mb-5 sm:mb-6">{t('description')}</p>
+        </ScrollReveal>
+        <BlogPostList posts={posts} headingLevel="h3" />
+        <ScrollReveal delay={0.2}>
+          {!!posts?.length && (
+            <div className="mt-6 flex justify-end">
+              <TransitionLink
+                href="/blog"
+                className="btn-outline px-4 py-2 text-xs"
+                onClick={() => {
+                  writeSessionValue(navigationStateKeys.homeScrollY, String(window.scrollY));
+                  writeSessionValue(navigationStateKeys.homeReferrerHash, 'blog');
+                }}
+              >
+                {projectsT('viewAll')}
+              </TransitionLink>
+            </div>
+          )}
+        </ScrollReveal>
       </div>
     </section>
   );

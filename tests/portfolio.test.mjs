@@ -55,6 +55,20 @@ test('translation keys, placeholders and initial html language', async () => {
   }
 });
 
+test('blog lists Zenn posts newest first and links out', async (t) => {
+  const page = await fixture(t);
+  for (const [path, section] of [['/en', '#blog'], ['/en/blog', 'main']]) {
+    await page.goto(base + path);
+    const posts = page.locator(`${section} a[href^="https://zenn.dev/aki2957/articles/"]`);
+    assert.equal(await posts.count(), 2);
+    const [newer, older] = await posts.allTextContents();
+    assert.match(newer, /🧪.*Newer <b> post.*2026\.02\.01.*5.*In Japanese/);
+    assert.match(older, /Older & plain/);
+    // The unofficial API returned another user's article under the same slug.
+    assert.doesNotMatch(older, /🚫/);
+  }
+});
+
 test('avatar matches JSON-LD, language switch updates metadata and body', async (t) => {
   const page = await fixture(t);
   await page.goto(base + '/ja');

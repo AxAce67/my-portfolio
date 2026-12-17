@@ -3,6 +3,7 @@ import { getValidLocale } from '@/i18n/locales';
 import { createPageMetadata } from '@/lib/metadata';
 import { createHomeJsonLd, serializeJsonLd } from '@/lib/structuredData';
 import { DEFAULT_AVATAR_URL, getHomePageData, getMutualLinks, getSiteSettings } from '@/lib/content/publicContent';
+import { getBlogPosts } from '@/lib/server/zenn';
 import HomePage from '@/views/HomePage';
 
 type Props = {
@@ -17,10 +18,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   const appLocale = getValidLocale(locale);
-  const [homeData, siteSettings, mutualLinks] = await Promise.all([
+  const [homeData, siteSettings, mutualLinks, posts] = await Promise.all([
     getHomePageData(),
     getSiteSettings(),
     getMutualLinks(),
+    getBlogPosts(),
   ]);
 
   const avatarUrl = siteSettings.avatarUrl ?? DEFAULT_AVATAR_URL;
@@ -36,6 +38,7 @@ export default async function Page({ params }: Props) {
         avatarUrl={avatarUrl}
         mutualLinks={mutualLinks}
         projectCount={homeData.projectCount}
+        posts={posts?.slice(0, 4) ?? null}
       />
     </>
   );

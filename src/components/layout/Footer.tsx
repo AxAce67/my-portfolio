@@ -23,6 +23,7 @@ const socialLinks: { icon: IconType; href: string; label: string; copyText?: str
 const siteLinks = [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects' },
+    { label: 'Blog', href: '/blog' },
     { label: 'Radar', href: '/radar' },
     { label: 'Servers', href: '/servers' },
 ];

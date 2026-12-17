@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useMarquee } from '@/hooks/useMarquee';
 import { useTranslations } from '@/hooks/useTranslations';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -144,100 +145,11 @@ function TechCard({ item, idx, prefix, fluid = false }: { item: TechItem; idx: n
   );
 }
 
-// moved from JS, not CSS, so it can pause on hover and be dragged; items render twice and the offset wraps at half the track
-const SPEED = 45; // px per second
-
 function MarqueeRow({ items, reverse, rowKey }: { items: TechItem[]; reverse: boolean; rowKey: string }) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const applyRef = useRef<() => void>(() => {});
-  const state = useRef({ offset: 0, hover: false, drag: null as null | { x: number; offset: number; id: number }, visible: true });
-
-  useEffect(() => {
-    const box = boxRef.current;
-    const track = trackRef.current;
-    if (!box || !track) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const st = state.current;
-    let half = track.scrollWidth / 2;
-    const apply = () => {
-      const h = half;
-      if (h > 0) st.offset = ((st.offset % h) - h) % h; // keep it in (-h, 0]
-      track.style.transform = `translate3d(${st.offset}px,0,0)`;
-    };
-    if (reverse) st.offset = -half / 2;
-    apply();
-
-    const resize = new ResizeObserver(() => {
-      half = track.scrollWidth / 2;
-      apply();
-    });
-    resize.observe(track);
-
-    let raf = 0;
-    let last = 0;
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (!st.hover && !st.drag) {
-        st.offset += (reverse ? SPEED : -SPEED) * dt;
-        apply();
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    const syncAnimation = () => {
-      cancelAnimationFrame(raf);
-      if (!st.visible || motion.matches || document.hidden) return;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-    };
-    const io = new IntersectionObserver(([entry]) => {
-      st.visible = entry.isIntersecting;
-      syncAnimation();
-    });
-    io.observe(box);
-    motion.addEventListener('change', syncAnimation);
-    document.addEventListener('visibilitychange', syncAnimation);
-
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      st.offset -= e.deltaX;
-      apply();
-    };
-    box.addEventListener('wheel', onWheel, { passive: false });
-    applyRef.current = apply;
-
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      resize.disconnect();
-      motion.removeEventListener('change', syncAnimation);
-      document.removeEventListener('visibilitychange', syncAnimation);
-      box.removeEventListener('wheel', onWheel);
-    };
-  }, [reverse]);
+  const { boxRef, trackRef, boxProps } = useMarquee({ reverse });
 
   return (
-    <div
-      ref={boxRef}
-      className="cursor-grab touch-pan-y select-none overflow-hidden py-2 active:cursor-grabbing"
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') state.current.hover = true; }}
-      onPointerLeave={(e) => { if (e.pointerType === 'mouse') state.current.hover = false; }}
-      onPointerDown={(e) => {
-        state.current.drag = { x: e.clientX, offset: state.current.offset, id: e.pointerId };
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={(e) => {
-        const drag = state.current.drag;
-        if (!drag || drag.id !== e.pointerId) return;
-        state.current.offset = drag.offset + (e.clientX - drag.x);
-        applyRef.current();
-      }}
-      onPointerUp={() => { state.current.drag = null; }}
-      onPointerCancel={() => { state.current.drag = null; }}
-      onDragStart={(e) => e.preventDefault()}
-    >
+    <div ref={boxRef} {...boxProps} className="cursor-grab touch-pan-y select-none overflow-hidden py-2 active:cursor-grabbing">
       <div ref={trackRef} className="flex w-max gap-4 will-change-transform">
         {[...items, ...items].map((item, idx) => (
           <TechCard key={`${rowKey}-${idx}`} item={item} idx={idx} prefix={rowKey} />

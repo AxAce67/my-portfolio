@@ -5,8 +5,18 @@ const project = {
   $createdAt: '2026-01-01T00:00:00Z', $updatedAt: '2026-01-02T00:00:00Z',
   content_md: 'Sample article', tags: ['example'], is_published: true, kind: 'project',
 };
+const feedItem = (slug, title, date) => `<item><title>${title}</title><description>Excerpt</description><link>https://zenn.dev/aki2957/articles/${slug}</link><pubDate>Thu, ${date} GMT</pubDate></item>`;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
+  if (url.origin === 'https://zenn.dev') {
+    return url.pathname.endsWith('/feed')
+      ? new Response(`<?xml version="1.0"?><rss><channel>${feedItem('old', 'Older &amp; plain', '01 Jan 2026 00:00:00')}${
+        feedItem('new', '<![CDATA[Newer <b> post]]>', '31 Jan 2026 20:00:00')}</channel></rss>`)
+      : Response.json({ articles: [
+        { slug: 'new', emoji: '🧪', liked_count: 5, user: { username: 'aki2957' } },
+        { slug: 'old', emoji: '🚫', liked_count: 9, user: { username: 'someone-else' } },
+      ] });
+  }
   if (url.origin !== 'https://appwrite.aki.sh') return originalFetch(input, init);
   if ((init?.method ?? input.method ?? 'GET') !== 'GET') throw new Error('Unexpected Appwrite mutation');
   const path = url.pathname;

@@ -5,6 +5,7 @@
     "technologies": "Tech Stack",
     "projects": "Projects",
     "timeline": "In Progress",
+    "blog": "Blog",
     "contact": "Contact",
     "links": "Links"
   },
@@ -408,6 +409,15 @@
     "loading": "불러오는 중…",
     "showMore": "{count}개 더 보기",
     "showLess": "접기"
+  },
+  "Blog": {
+    "heading": "Blog",
+    "description": "Zenn에 쓴 글",
+    "empty": "아직 글이 없습니다.",
+    "unavailable": "지금은 글 목록을 불러올 수 없습니다.",
+    "openZenn": "Zenn에서 보기",
+    "likes": "좋아요",
+    "inJapanese": "일본어 글"
   },
   "ProjectList": {
     "backToTop": "← 프로젝트로 돌아가기",

@@ -5,6 +5,7 @@
     "technologies": "Tech Stack",
     "projects": "Projects",
     "timeline": "In Progress",
+    "blog": "Blog",
     "contact": "Contact",
     "links": "Links"
   },
@@ -408,6 +409,15 @@
     "loading": "Carregando…",
     "showMore": "Ver mais {count}",
     "showLess": "Ver menos"
+  },
+  "Blog": {
+    "heading": "Blog",
+    "description": "Artigos que escrevo no Zenn",
+    "empty": "Ainda não há artigos.",
+    "unavailable": "Não foi possível carregar a lista de artigos agora.",
+    "openZenn": "Abrir o Zenn",
+    "likes": "Curtidas",
+    "inJapanese": "Em japonês"
   },
   "ProjectList": {
     "backToTop": "← Voltar aos projetos",

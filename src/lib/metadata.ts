@@ -4,12 +4,13 @@ import type { ProjectDetailRecord } from '@/lib/content/publicContent';
 import { getMessages } from '@/i18n/messages';
 import { DEFAULT_OG_IMAGE_PATH, buildLocaleUrl, getLocaleSeo, getOpenGraphLocale, getSiteUrl } from '@/lib/seo';
 
-type PageKind = 'home' | 'projects' | 'projectDetail' | 'servers' | 'radar' | 'terms' | 'license' | 'admin';
+type PageKind = 'home' | 'projects' | 'projectDetail' | 'blog' | 'servers' | 'radar' | 'terms' | 'license' | 'admin';
 
 const routePaths: Record<PageKind, string> = {
   home: '/',
   projects: '/projects',
   projectDetail: '/projects',
+  blog: '/blog',
   servers: '/servers',
   radar: '/radar',
   terms: '/terms',
@@ -34,6 +35,8 @@ function getRouteCopy(locale: AppLocale, kind: PageKind) {
       return { title: seo.projectsTitle, description: seo.projectsDescription };
     case 'projectDetail':
       return { title: `Project | ${seo.siteName}`, description: seo.projectsDescription };
+    case 'blog':
+      return { title: `${messages.Blog.heading} | ${seo.siteName}`, description: messages.Blog.description };
     case 'servers':
       return { title: `${messages.Servers.heading} | ${seo.siteName}`, description: messages.Servers.description };
     case 'radar':

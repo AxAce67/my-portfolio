@@ -5,6 +5,7 @@
     "technologies": "Tech Stack",
     "projects": "Projects",
     "timeline": "In Progress",
+    "blog": "Blog",
     "contact": "Contact",
     "links": "Links"
   },
@@ -408,6 +409,15 @@
     "loading": "加载中…",
     "showMore": "显示另外 {count} 个",
     "showLess": "收起"
+  },
+  "Blog": {
+    "heading": "Blog",
+    "description": "我在 Zenn 上写的文章",
+    "empty": "还没有文章。",
+    "unavailable": "暂时无法加载文章列表。",
+    "openZenn": "在 Zenn 上查看",
+    "likes": "点赞",
+    "inJapanese": "日语文章"
   },
   "ProjectList": {
     "backToTop": "← 返回项目",

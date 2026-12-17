@@ -10,7 +10,7 @@ import { isAppLocale, usePathname, useRouter } from '@/i18n/routing';
 import { runRouteTransition } from '@/lib/viewTransitions';
 import { clearProjectReturnState, navigationStateKeys, writeSessionValue } from '@/lib/navigationState';
 
-const navItems = ['about', 'skills', 'projects', 'timeline', 'links', 'contact'] as const;
+const navItems = ['about', 'skills', 'projects', 'timeline', 'blog', 'links', 'contact'] as const;
 // sponsors has no nav item; keep Links highlighted while it is on screen
 const SECTION_ALIASES: Record<string, string> = { sponsors: 'links' };
 
@@ -20,6 +20,7 @@ const sectionIds: Record<string, string> = {
     technologies: 'skills',
     projects: 'projects',
     timeline: 'timeline',
+    blog: 'blog',
     links: 'links',
     contact: 'contact',
 };
