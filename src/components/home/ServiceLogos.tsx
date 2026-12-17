@@ -8,6 +8,7 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 const services = [
   { name: 'Seeqk', href: 'https://seeqk.com', logo: 'seeqk', ratio: 794.4 / 212.2, heavy: true },
   { name: 'Atlas', href: 'https://atlas.aki.sh', logo: 'atlas', ratio: 693.2 / 150.4 },
+  { name: 'OpenKYC-JP', href: 'https://openkyc.me', logo: 'openkyc', ratio: 888.8 / 159.2 },
   { name: 'CraftMCP', href: 'https://craftmcp.aki.sh', logo: 'craftmcp', ratio: 755.625 / 139.5 },
   { name: 'CordPilot', href: 'https://cordpilot.aki.sh', logo: 'cordpilot', ratio: 751.875 / 148.875 },
   { name: 'net.aki.sh', href: 'https://net.aki.sh', logo: 'net', ratio: 1, showName: true },
