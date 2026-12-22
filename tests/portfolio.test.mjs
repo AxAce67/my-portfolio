@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 
+// The profile text shows how many servers are listed in src/lib/selfHostedServers.ts.
+const serverCount = (readFileSync(new URL('../src/lib/selfHostedServers.ts', import.meta.url), 'utf8').match(/tailscaleHostname:/g) ?? []).length;
+
 const base = 'http://127.0.0.1:3448';
 const draftKey = 'portfolio-admin-draft:new';
 const messages = (locale) => JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'));
@@ -81,7 +84,7 @@ test('avatar matches JSON-LD, language switch updates metadata and body', async 
   await page.waitForURL(base + '/en');
   await page.waitForSelector('link[rel="canonical"][href$="/en"]', { state: 'attached' });
   assert.equal(await page.locator('meta[name=description]').getAttribute('content'), messages('en').Seo.homeDescription);
-  await page.getByText(messages('en').About.profileParagraph3.replace('{servers}', '9')).first().waitFor({state:'attached'});
+  await page.getByText(messages('en').About.profileParagraph3.replace('{servers}', String(serverCount))).first().waitFor({state:'attached'});
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
