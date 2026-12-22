@@ -21,13 +21,14 @@ const securityHeaders = [
       // Mutual-link banners can live on any site.
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https://appwrite.aki.sh wss://appwrite.aki.sh https://analytics.aki.sh https://ntp-jp.aki.sh https://ar-cdn.net https://*.ar-cdn.net https://cloudflareinsights.com",
+      "connect-src 'self' https://appwrite.aki.sh wss://appwrite.aki.sh https://analytics.aki.sh https://errors.aki.sh https://ntp-jp.aki.sh https://ar-cdn.net https://*.ar-cdn.net https://cloudflareinsights.com",
       "frame-src https://challenges.cloudflare.com https://tar1090.aki.sh",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
       "object-src 'none'",
-      'report-uri /api/csp-report',
+      // Violations go to GlitchTip (errors.aki.sh, project portfolio).
+      'report-uri https://errors.aki.sh/api/2/security/?glitchtip_key=c7b02c5c499a4f04afdbad2eea747818',
     ].join('; '),
   },
 ];

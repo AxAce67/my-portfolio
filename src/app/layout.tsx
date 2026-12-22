@@ -77,7 +77,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
         <Script
           src="https://analytics.aki.sh/script.js"
-          data-website-id="37176f59-41f2-4fd6-b3f8-949a03f12d5c"
+          data-website-id="097815ef-8712-4f7f-b586-14aee526039e"
           data-domains="aki.sh"
           strategy="afterInteractive"
         />

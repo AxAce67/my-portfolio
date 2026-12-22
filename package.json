@@ -26,6 +26,7 @@
     "@fontsource-variable/geist-mono": "5.3.1",
     "@mantine/core": "^9.7.3",
     "@mantine/hooks": "^9.7.3",
+    "@sentry/nextjs": "^11.28.0",
     "appwrite": "^26.0.0",
     "framer-motion": "^14.6.0",
     "i18next": "^26.3.1",
