@@ -31,6 +31,7 @@ const siteLinks = [
 const serviceLinks = [
     { label: 'Atlas', href: 'https://atlas.aki.sh' },
     { label: 'net.aki.sh', href: 'https://net.aki.sh' },
+    { label: 'CraftShelf', href: 'https://shelf.aki.sh' },
     { label: 'dn42', href: 'https://dn42.aki.sh' },
     { label: 'NTP', href: 'https://ntp-jp.aki.sh' },
 ];
