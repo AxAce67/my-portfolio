@@ -1,5 +1,6 @@
 // Preload only in CI's Node processes. No Appwrite accounts or production data needed.
 const originalFetch = globalThis.fetch;
+let views = 1233;
 const project = {
   $id: 'example', title: 'Example project', description: 'Sample description',
   $createdAt: '2026-01-01T00:00:00Z', $updatedAt: '2026-01-02T00:00:00Z',
@@ -18,6 +19,8 @@ globalThis.fetch = async (input, init) => {
       ] });
   }
   if (url.origin !== 'https://appwrite.aki.sh') return originalFetch(input, init);
+  if (url.pathname.endsWith('/counters/rows/github-profile/count/increment')) return Response.json({ count: ++views });
+  if (url.pathname.endsWith('/counters/rows/github-profile')) return Response.json({ count: views });
   if ((init?.method ?? input.method ?? 'GET') !== 'GET') throw new Error('Unexpected Appwrite mutation');
   const path = url.pathname;
   if (path.endsWith('/projects/rows/example')) return Response.json(project);

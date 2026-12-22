@@ -11,6 +11,7 @@ jobs:
       NEXT_PUBLIC_APPWRITE_ENDPOINT: https://appwrite.aki.sh/v1
       NEXT_PUBLIC_APPWRITE_PROJECT_ID: test
       NEXT_PUBLIC_SITE_URL: https://aki.sh
+      APPWRITE_CONTACT_API_KEY: test
     steps:
       - uses: actions/checkout@v6
         with:

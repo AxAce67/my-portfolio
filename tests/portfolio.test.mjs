@@ -443,3 +443,15 @@ test('compact admin stage buttons and current tab fit a 320px screen', async (t)
     assert.ok(rect.x >= 0 && rect.x + rect.width <= 320 && rect.width >= 24 && rect.height >= 24);
   }
 });
+
+test('the profile badge counts only what GitHub fetches, and is never cached', async () => {
+  const see = (agent, method = 'GET') => fetch(base + '/views.svg', { method, headers: { 'user-agent': agent } });
+  const shown = async () => />(\d[\d,]*)<\/text>/.exec(await (await see('Mozilla/5.0')).text())[1];
+  assert.equal(await shown(), '1,233');
+  const counted = await see('github-camo (abc123)');
+  assert.equal(counted.headers.get('content-type'), 'image/svg+xml');
+  assert.match(counted.headers.get('cache-control'), /no-store/);
+  await see('github-camo (abc123)', 'HEAD');
+  await see('Googlebot/2.1');
+  assert.equal(await shown(), '1,234');
+});
