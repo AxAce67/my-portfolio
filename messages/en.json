@@ -29,7 +29,7 @@
       "label": "Dev Momentum",
       "description": "A playful read on my current coding energy based on commits from the last 7 days.",
       "weeklyCommits": "Commits in the last 7 days",
-      "streak": "Streak (last 7 days)",
+      "streak": "Commit streak",
       "daySuffix": "d",
       "updated": "Updated",
       "unavailable": "Could not read the meter right now. Please try again in a moment.",

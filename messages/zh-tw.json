@@ -29,7 +29,7 @@
       "label": "開發狀態",
       "description": "根據最近 7 天的提交記錄，大致呈現我目前的開發狀態。",
       "weeklyCommits": "近 7 天提交",
-      "streak": "連續提交（近 7 天）",
+      "streak": "連續提交",
       "daySuffix": "天",
       "updated": "更新時間",
       "unavailable": "暫時無法讀取儀表，請稍後再試。",

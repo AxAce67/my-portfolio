@@ -29,7 +29,7 @@
       "label": "Development Momentum",
       "description": "直近7日間のコミットから、開発のテンションを可視化しています。",
       "weeklyCommits": "直近7日のコミット",
-      "streak": "連続コミット（直近7日）",
+      "streak": "連続コミット",
       "daySuffix": "日",
       "updated": "更新",
       "unavailable": "メーターの読み取りに失敗しました。少し待って再読み込みしてください。",

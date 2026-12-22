@@ -29,7 +29,7 @@
       "label": "Rythme de développement",
       "description": "Une lecture légère de mon énergie actuelle de développement à partir des commits des 7 derniers jours.",
       "weeklyCommits": "Commits sur 7 jours",
-      "streak": "Série sur 7 jours",
+      "streak": "Série de commits",
       "daySuffix": "j",
       "updated": "Mis à jour",
       "unavailable": "Le baromètre est indisponible pour le moment. Merci de réessayer plus tard.",

@@ -29,7 +29,7 @@
       "label": "Ritmo de desarrollo",
       "description": "Una lectura ligera de mi energía actual para programar basada en los commits de los últimos 7 días.",
       "weeklyCommits": "Commits en 7 días",
-      "streak": "Racha (últimos 7 días)",
+      "streak": "Racha de commits",
       "daySuffix": "d",
       "updated": "Actualizado",
       "unavailable": "No se pudo leer el medidor ahora mismo. Inténtalo de nuevo en un momento.",
