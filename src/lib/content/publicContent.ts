@@ -13,6 +13,7 @@ import type { AppLocale } from '@/i18n/locales';
 import {
   localizeBody, localizeText, parseTranslations, searchLocales, type ContentLocale,
 } from '@/lib/content/translations';
+import { publicBlockImages, publicImageUrl, publicMarkdownImages } from '@/lib/content/publicImages';
 
 type ProjectRow = Models.Row & {
   title: string | null;
@@ -111,7 +112,7 @@ async function fetchPublishedProjectsWithTags(locale: AppLocale, limit?: number)
       id: row.$id,
       title: text.title ?? 'Untitled',
       description: text.description ?? '',
-      thumbnail_url: row.thumbnail_url ?? null,
+      thumbnail_url: row.thumbnail_url ? publicImageUrl(row.thumbnail_url) : null,
       created_at: row.$createdAt ?? null,
       updated_at: row.$updatedAt ?? null,
       tags: row.tags ?? [],
@@ -172,7 +173,7 @@ export async function getProjectSitemapData() {
     tableId: PROJECTS_TABLE_ID,
     queries: [
       Query.equal('is_published', true),
-      Query.select(['content_md_en']),
+      Query.select(['content_md_en', 'thumbnail_url']),
       Query.orderDesc('$updatedAt'),
     ],
   });
@@ -180,6 +181,7 @@ export async function getProjectSitemapData() {
     id: row.$id,
     updated_at: row.$updatedAt ?? row.$createdAt ?? null,
     locales: searchLocales(row),
+    image: row.thumbnail_url ? publicImageUrl(row.thumbnail_url) : null,
   }));
 }
 
@@ -210,16 +212,16 @@ export const getProjectById = cache(async (id: string, locale: AppLocale): Promi
       id: row.$id,
       ...localizeText({ ...row, translations: parseTranslations(row.translations) }, locale),
       ...localizeBody({
-        content_md: row.content_md ?? null,
-        content_json: parseContentJson(row.content_json),
-        content_md_en: row.content_md_en ?? null,
-        content_json_en: parseContentJson(row.content_json_en),
+        content_md: publicMarkdownImages(row.content_md),
+        content_json: publicBlockImages(parseContentJson(row.content_json)),
+        content_md_en: publicMarkdownImages(row.content_md_en),
+        content_json_en: publicBlockImages(parseContentJson(row.content_json_en)),
       }, locale),
       search_locales: searchLocales(row),
       created_at: row.$createdAt ?? null,
       updated_at: row.$updatedAt ?? null,
       is_published: row.is_published ?? null,
-      thumbnail_url: row.thumbnail_url ?? null,
+      thumbnail_url: row.thumbnail_url ? publicImageUrl(row.thumbnail_url) : null,
       tags: row.tags ?? [],
       kind: toKind(row.kind),
       status: row.status ?? null,
@@ -242,7 +244,7 @@ export async function getSiteSettings(): Promise<{ avatarUrl: string | null }> {
       tableId: SITE_SETTINGS_TABLE_ID,
       rowId: 'main',
     });
-    return { avatarUrl: row.avatar_url || null };
+    return { avatarUrl: row.avatar_url ? publicImageUrl(row.avatar_url) : null };
   } catch (error) {
     console.error('[publicContent] Failed to load site settings', error);
     return { avatarUrl: null };

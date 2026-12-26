@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { locales, type AppLocale } from '@/i18n/locales';
 import { getProjectSitemapData } from '@/lib/content/publicContent';
-import { buildLocaleUrl } from '@/lib/seo';
+import { buildLocaleUrl, getSiteUrl } from '@/lib/seo';
 
 // Without this the sitemap is generated once at build time and never lists
 // projects published afterwards.
@@ -39,6 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified,
       changeFrequency: 'monthly' as const,
       priority: 0.75,
+      // the address goes into the XML as it is, so one with a query is left out
+      images: project.image?.startsWith('/media/') ? [getSiteUrl() + project.image] : undefined,
     }));
   });
 

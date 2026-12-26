@@ -58,7 +58,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // pages only: not api, Next's own files, or anything with a dot (favicon.svg, robots.txt, .well-known)
-  matcher: ['/((?!api|_next|.*\\..*).*)'],
+  // pages only: not api, article pictures, Next's own files, or anything with a dot (favicon.svg, robots.txt, .well-known)
+  matcher: ['/((?!api|media/|_next|.*\\..*).*)'],
 };
 

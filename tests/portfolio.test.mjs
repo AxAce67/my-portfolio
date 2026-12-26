@@ -370,6 +370,26 @@ test('articles show each language what it has, and search engines only the langu
   assert.deepEqual(listed, ['en translated', 'ja example', 'ja translated']);
 });
 
+test('article pictures come from this site, where search engines may read them', async () => {
+  const html = await (await fetch(base + '/ja/projects/illustrated')).text();
+  assert.match(html, /<img[^>]*src="\/media\/diagram"/);
+  assert.match(html, /srcSet="\/media\/cover\?w=480 480w/);
+  assert.match(html, /property="og:image" content="https:\/\/[^"]*\/media\/cover"/);
+  assert.doesNotMatch(html, /<img[^>]*appwrite\.aki\.sh/);
+  assert.match(html, /<a href="https:\/\/appwrite\.aki\.sh[^"]*diagram/); // a link stays as written
+  assert.match(await (await fetch(base + '/sitemap.xml')).text(), /<image:loc>[^<]*\/media\/cover<\/image:loc>/);
+
+  const get = async (path) => {
+    const response = await fetch(base + path, { redirect: 'manual' });
+    return [response.status, response.headers.get('content-type'), await response.text()];
+  };
+  assert.deepEqual(await get('/media/cover'), [200, 'image/png', 'view']);
+  assert.deepEqual(await get('/media/cover?w=800'), [200, 'image/webp', 'preview800']);
+  for (const path of ['/media/private', '/media/script', '/media/cover?w=801', '/media/..%2Fcover']) {
+    assert.equal((await get(path))[0], 404, path);
+  }
+});
+
 test('translations are edited beside the original and saved with it', async (t) => {
   const writes = [];
   const row = {
