@@ -19,7 +19,7 @@ export default async function Page({ params }: Props) {
   const { locale } = await params;
   const appLocale = getValidLocale(locale);
   const [homeData, siteSettings, mutualLinks, posts] = await Promise.all([
-    getHomePageData(),
+    getHomePageData(appLocale),
     getSiteSettings(),
     getMutualLinks(),
     getBlogPosts(),

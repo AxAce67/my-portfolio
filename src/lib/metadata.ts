@@ -18,8 +18,8 @@ const routePaths: Record<PageKind, string> = {
   admin: '/admin/projects',
 };
 
-function getAlternateLanguages(path: string) {
-  const languages = Object.fromEntries(locales.map((locale) => [locale, buildLocaleUrl(locale, path)]));
+function getAlternateLanguages(path: string, available: readonly AppLocale[] = locales) {
+  const languages = Object.fromEntries(available.map((locale) => [locale, buildLocaleUrl(locale, path)]));
   return {
     ...languages,
     'x-default': buildLocaleUrl(defaultLocale, path),
@@ -119,6 +119,8 @@ export function createProjectMetadata(locale: AppLocale, project: ProjectDetailR
   const description = project.description?.trim() || seo.projectsDescription;
   const canonical = buildLocaleUrl(locale, path);
   const imageUrl = toAbsoluteUrl(project.thumbnail_url);
+  // A page whose body is in another language would repeat that language's page in search results.
+  const searchable = project.search_locales.some((available) => available === locale);
 
   return {
     metadataBase: new URL(getSiteUrl()),
@@ -126,10 +128,10 @@ export function createProjectMetadata(locale: AppLocale, project: ProjectDetailR
     description,
     alternates: {
       canonical,
-      languages: getAlternateLanguages(path),
+      languages: getAlternateLanguages(path, project.search_locales),
     },
     robots: {
-      index: true,
+      index: searchable,
       follow: true,
     },
     keywords: project.tags.length > 0 ? project.tags : undefined,

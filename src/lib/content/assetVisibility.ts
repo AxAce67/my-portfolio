@@ -24,7 +24,7 @@ export function assetIds(value: unknown): Set<string> {
 
 export async function referencedImages(exclude?: Source) {
   const sources = [
-    [PROJECTS_TABLE_ID, ['is_published', 'thumbnail_url', 'content_json', 'content_md', 'service_url']],
+    [PROJECTS_TABLE_ID, ['is_published', 'thumbnail_url', 'content_json', 'content_md', 'content_json_en', 'content_md_en', 'service_url']],
     [SITE_SETTINGS_TABLE_ID, ['avatar_url']],
     [MUTUAL_LINKS_TABLE_ID, ['banner_url', 'url']],
   ] as const;

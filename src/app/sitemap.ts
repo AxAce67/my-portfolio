@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { locales, type AppLocale } from '@/i18n/locales';
-import { getProjectsListData } from '@/lib/content/publicContent';
+import { getProjectSitemapData } from '@/lib/content/publicContent';
 import { buildLocaleUrl } from '@/lib/seo';
 
 // Without this the sitemap is generated once at build time and never lists
@@ -30,11 +30,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  const projects = await getProjectsListData();
+  const projects = await getProjectSitemapData();
   const projectEntries = projects.flatMap((project) => {
-    const lastModified = project.updated_at ?? project.created_at ?? undefined;
+    const lastModified = project.updated_at ?? undefined;
 
-    return locales.map((locale) => ({
+    return project.locales.map((locale) => ({
       url: localizedUrl(locale, `/projects/${project.id}`),
       lastModified,
       changeFrequency: 'monthly' as const,

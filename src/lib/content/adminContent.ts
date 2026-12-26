@@ -13,6 +13,7 @@ import {
   ASSETS_BUCKET_ID,
 } from '@/lib/appwrite/client';
 import { parseContentJson } from '@/lib/content/publicContent';
+import { parseTranslations, type ProjectTranslations } from '@/lib/content/translations';
 
 export type ProjectStatus = 'idea' | 'design' | 'development' | 'running' | 'completed' | 'on_hold';
 export type ProjectKind = 'project' | 'service';
@@ -28,6 +29,9 @@ type ProjectRow = Models.Row & {
   tags: string[] | null;
   kind: ProjectKind | null;
   service_url: string | null;
+  translations: string | null;
+  content_md_en: string | null;
+  content_json_en: string | null;
 };
 
 type ActiveProjectRow = Models.Row & {
@@ -54,6 +58,9 @@ export type AdminProjectDetail = {
   description: string;
   content_md: string;
   content_json: unknown;
+  translations: ProjectTranslations;
+  content_md_en: string;
+  content_json_en: unknown;
   status: ProjectStatus;
   is_published: boolean;
   thumbnail_url: string | null;
@@ -69,6 +76,9 @@ export type ProjectInput = {
   description: string;
   content_md: string;
   content_json: unknown;
+  translations: ProjectTranslations;
+  content_md_en: string;
+  content_json_en: unknown;
   status: ProjectStatus;
   is_published: boolean;
   thumbnail_url?: string | null;
@@ -147,6 +157,9 @@ export async function getAdminProjectById(id: string): Promise<AdminProjectDetai
       description: row.description ?? '',
       content_md: row.content_md ?? '',
       content_json: parseContentJson(row.content_json),
+      translations: parseTranslations(row.translations),
+      content_md_en: row.content_md_en ?? '',
+      content_json_en: parseContentJson(row.content_json_en),
       status: row.status ?? 'idea',
       is_published: row.is_published ?? false,
       thumbnail_url: row.thumbnail_url ?? null,
@@ -174,6 +187,10 @@ function projectInputToData(input: ProjectInput) {
     description: input.description,
     content_md: input.content_md,
     content_json: JSON.stringify(input.content_json ?? []),
+    // An empty body still holds one empty block; saved as no body, the page falls back to Japanese.
+    translations: JSON.stringify(input.translations),
+    content_md_en: input.content_md_en.trim() ? input.content_md_en : '',
+    content_json_en: input.content_md_en.trim() ? JSON.stringify(input.content_json_en ?? []) : '',
     status: input.status,
     is_published: input.is_published,
     kind: input.kind,
@@ -195,6 +212,7 @@ function ownedImages(row: ProjectRow) {
     }
   }
   visit(parseContentJson(row.content_json));
+  visit(parseContentJson(row.content_json_en));
   return ids;
 }
 

@@ -9,6 +9,10 @@ import {
   SITE_SETTINGS_TABLE_ID,
   MUTUAL_LINKS_TABLE_ID,
 } from '@/lib/appwrite/client';
+import type { AppLocale } from '@/i18n/locales';
+import {
+  localizeBody, localizeText, parseTranslations, searchLocales, type ContentLocale,
+} from '@/lib/content/translations';
 
 type ProjectRow = Models.Row & {
   title: string | null;
@@ -21,6 +25,9 @@ type ProjectRow = Models.Row & {
   tags: string[] | null;
   kind: string | null;
   service_url: string | null;
+  translations: string | null;
+  content_md_en: string | null;
+  content_json_en: string | null;
 };
 
 export type ProjectKind = 'project' | 'service';
@@ -40,6 +47,9 @@ export type ProjectDetailRecord = {
   description: string | null;
   content_md: string | null;
   content_json: unknown;
+  /** The language the body is written in, which can differ from the page's. */
+  content_locale: ContentLocale;
+  search_locales: ContentLocale[];
   created_at: string | null;
   updated_at: string | null;
   is_published: boolean | null;
@@ -82,30 +92,33 @@ export function parseContentJson(raw: string | null): unknown {
   }
 }
 
-async function fetchPublishedProjectsWithTags(limit?: number) {
+async function fetchPublishedProjectsWithTags(locale: AppLocale, limit?: number) {
   const rows = await listRows<ProjectRow>({
     databaseId: DATABASE_ID,
     tableId: PROJECTS_TABLE_ID,
     queries: [
       Query.equal('is_published', true),
       // lists skip the article bodies to keep the response small
-      Query.select(['title', 'description', 'thumbnail_url', 'tags', 'kind', 'status']),
+      Query.select(['title', 'description', 'thumbnail_url', 'tags', 'kind', 'status', 'translations']),
       Query.orderDesc('$updatedAt'),
     ],
     limit,
   });
 
-  const projects: HomeProject[] = rows.rows.map((row) => ({
-    id: row.$id,
-    title: row.title ?? 'Untitled',
-    description: row.description ?? '',
-    thumbnail_url: row.thumbnail_url ?? null,
-    created_at: row.$createdAt ?? null,
-    updated_at: row.$updatedAt ?? null,
-    tags: row.tags ?? [],
-    kind: toKind(row.kind),
-    status: row.status ?? null,
-  }));
+  const projects: HomeProject[] = rows.rows.map((row) => {
+    const text = localizeText({ ...row, translations: parseTranslations(row.translations) }, locale);
+    return {
+      id: row.$id,
+      title: text.title ?? 'Untitled',
+      description: text.description ?? '',
+      thumbnail_url: row.thumbnail_url ?? null,
+      created_at: row.$createdAt ?? null,
+      updated_at: row.$updatedAt ?? null,
+      tags: row.tags ?? [],
+      kind: toKind(row.kind),
+      status: row.status ?? null,
+    };
+  });
   return { projects, total: rows.total };
 }
 
@@ -127,9 +140,9 @@ async function fetchPublishedActiveProjects(): Promise<HomeActiveProject[]> {
   }));
 }
 
-export async function getHomePageData() {
+export async function getHomePageData(locale: AppLocale) {
   const [projects, activeProjects] = await Promise.allSettled([
-    fetchPublishedProjectsWithTags(8),
+    fetchPublishedProjectsWithTags(locale, 8),
     fetchPublishedActiveProjects(),
   ]);
 
@@ -148,8 +161,26 @@ export async function getHomePageData() {
   };
 }
 
-export async function getProjectsListData() {
-  return (await fetchPublishedProjectsWithTags()).projects;
+export async function getProjectsListData(locale: AppLocale) {
+  return (await fetchPublishedProjectsWithTags(locale)).projects;
+}
+
+/** Every published article with the languages it is offered to search engines in. */
+export async function getProjectSitemapData() {
+  const { rows } = await listRows<ProjectRow>({
+    databaseId: DATABASE_ID,
+    tableId: PROJECTS_TABLE_ID,
+    queries: [
+      Query.equal('is_published', true),
+      Query.select(['content_md_en']),
+      Query.orderDesc('$updatedAt'),
+    ],
+  });
+  return rows.map((row) => ({
+    id: row.$id,
+    updated_at: row.$updatedAt ?? row.$createdAt ?? null,
+    locales: searchLocales(row),
+  }));
 }
 
 async function getCachedProjectDetail(id: string): Promise<ProjectRow | null> {
@@ -168,7 +199,7 @@ async function getCachedProjectDetail(id: string): Promise<ProjectRow | null> {
 }
 
 // generateMetadata and the page ask for the same project in one request
-export const getProjectById = cache(async (id: string): Promise<ProjectDetailResult> => {
+export const getProjectById = cache(async (id: string, locale: AppLocale): Promise<ProjectDetailResult> => {
   try {
     const row = await getCachedProjectDetail(id);
     if (!row) {
@@ -177,10 +208,14 @@ export const getProjectById = cache(async (id: string): Promise<ProjectDetailRes
 
     const project: ProjectDetailRecord = {
       id: row.$id,
-      title: row.title ?? null,
-      description: row.description ?? null,
-      content_md: row.content_md ?? null,
-      content_json: parseContentJson(row.content_json),
+      ...localizeText({ ...row, translations: parseTranslations(row.translations) }, locale),
+      ...localizeBody({
+        content_md: row.content_md ?? null,
+        content_json: parseContentJson(row.content_json),
+        content_md_en: row.content_md_en ?? null,
+        content_json_en: parseContentJson(row.content_json_en),
+      }, locale),
+      search_locales: searchLocales(row),
       created_at: row.$createdAt ?? null,
       updated_at: row.$updatedAt ?? null,
       is_published: row.is_published ?? null,

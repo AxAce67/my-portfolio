@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   const appLocale = getValidLocale(locale);
-  const rows = await getProjectsListData().catch((error) => {
+  const rows = await getProjectsListData(appLocale).catch((error) => {
     console.error('[projects] Could not load archive', error);
     return null;
   });

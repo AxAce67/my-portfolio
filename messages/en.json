@@ -309,7 +309,10 @@
       "statusLabel": "Status",
       "kindLabel": "Kind",
       "preview": "Open preview",
-      "savePublished": "Save and publish"
+      "savePublished": "Save and publish",
+      "languageLabel": "Language to edit",
+      "englishNote": "The English title, description and body. Anything left empty is shown in Japanese.",
+      "translationNote": "The title and description in this language. Anything left empty is shown in English, and the body is the English one."
     },
     "profile": {
       "title": "Profile Photo",
@@ -447,7 +450,9 @@
     "unavailableTitle": "This article is temporarily unavailable",
     "unavailableDescription": "Failed to load the published content. Please wait a moment and reload the page.",
     "openService": "Try it",
-    "reload": "Reload"
+    "reload": "Reload",
+    "bodyInEnglish": "The body of this article is in English.",
+    "bodyInJapanese": "The body of this article is in Japanese."
   },
   "Login": {
     "title": "Dashboard Login",

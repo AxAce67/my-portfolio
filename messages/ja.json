@@ -309,7 +309,10 @@
       "statusLabel": "状態",
       "kindLabel": "種類",
       "preview": "プレビューを開く",
-      "savePublished": "保存して公開"
+      "savePublished": "保存して公開",
+      "languageLabel": "編集する言語",
+      "englishNote": "英語の題名、説明、本文です。空のところは日本語で表示されます。",
+      "translationNote": "この言語の題名と説明です。空のところは英語で表示され、本文は英語のものが出ます。"
     },
     "profile": {
       "title": "プロフィール画像",
@@ -447,7 +450,9 @@
     "unavailableTitle": "記事を一時的に読み込めません",
     "unavailableDescription": "公開データの取得に失敗しました。少し待ってから再読み込みしてください。",
     "openService": "使ってみる",
-    "reload": "再読み込み"
+    "reload": "再読み込み",
+    "bodyInEnglish": "この記事の本文は英語です。",
+    "bodyInJapanese": "この記事の本文は日本語です。"
   },
   "Login": {
     "title": "ダッシュボード ログイン",

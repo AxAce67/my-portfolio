@@ -309,7 +309,10 @@
       "statusLabel": "Estado",
       "kindLabel": "Tipo",
       "preview": "Abrir vista previa",
-      "savePublished": "Guardar y publicar"
+      "savePublished": "Guardar y publicar",
+      "languageLabel": "Idioma que se edita",
+      "englishNote": "Título, descripción y texto en inglés. Lo que quede vacío se muestra en japonés.",
+      "translationNote": "Título y descripción en este idioma. Lo que quede vacío se muestra en inglés, y el texto es el inglés."
     },
     "profile": {
       "title": "Foto de perfil",
@@ -447,7 +450,9 @@
     "unavailableTitle": "Este artículo no está disponible temporalmente",
     "unavailableDescription": "No se pudo cargar el contenido publicado. Espera un momento y vuelve a recargar la página.",
     "openService": "Probarlo",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "bodyInEnglish": "El texto de este artículo está en inglés.",
+    "bodyInJapanese": "El texto de este artículo está en japonés."
   },
   "Login": {
     "title": "Inicio de sesión del panel",

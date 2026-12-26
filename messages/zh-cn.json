@@ -309,7 +309,10 @@
       "statusLabel": "状态",
       "kindLabel": "类型",
       "preview": "打开预览",
-      "savePublished": "保存并发布"
+      "savePublished": "保存并发布",
+      "languageLabel": "编辑语言",
+      "englishNote": "英文的标题、说明和正文。留空的部分会显示日文。",
+      "translationNote": "该语言的标题和说明。留空的部分会显示英文，正文使用英文版。"
     },
     "profile": {
       "title": "头像",
@@ -447,7 +450,9 @@
     "unavailableTitle": "这篇文章暂时无法加载",
     "unavailableDescription": "已发布内容加载失败。请稍等片刻后刷新页面。",
     "openService": "去试试",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "bodyInEnglish": "本文正文为英文。",
+    "bodyInJapanese": "本文正文为日文。"
   },
   "Login": {
     "title": "控制台登录",

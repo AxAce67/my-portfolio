@@ -7,6 +7,8 @@ import { useLocale } from '@/hooks/useLocale';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 import ProjectDetailPage from '@/views/ProjectDetailPage';
 import { getAdminProjectById } from '@/lib/content/adminContent';
+import { localizeBody, localizeText, searchLocales } from '@/lib/content/translations';
+import { getValidLocale } from '@/i18n/locales';
 import type { ProjectDetailResult } from '@/lib/content/publicContent';
 
 // The published article layout, fed from the admin read so drafts can be
@@ -28,10 +30,9 @@ export default function PreviewProjectPage() {
                 status: 'ok',
                 project: {
                   id: project.id,
-                  title: project.title,
-                  description: project.description,
-                  content_md: project.content_md,
-                  content_json: project.content_json,
+                  ...localizeText(project, getValidLocale(locale)),
+                  ...localizeBody(project, getValidLocale(locale)),
+                  search_locales: searchLocales(project),
                   created_at: project.created_at,
                   updated_at: project.updated_at,
                   is_published: project.is_published,
@@ -46,7 +47,7 @@ export default function PreviewProjectPage() {
         ),
       () => setResult({ status: 'unavailable', project: null }),
     );
-  }, [id]);
+  }, [id, locale]);
 
   return (
     <>

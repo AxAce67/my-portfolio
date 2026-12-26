@@ -343,6 +343,69 @@ test('language alternatives, social previews and noindex for administration', as
   }
 });
 
+test('articles show each language what it has, and search engines only the languages of the body', async (t) => {
+  const page = await fixture(t);
+  const cases = [
+    ['ja/projects/translated', '元の題名', '元の説明', '元の本文', 'ja', null, ['ja', 'en'], true],
+    ['en/projects/translated', 'English title', 'English description', 'English body', 'en', null, ['ja', 'en'], true],
+    ['ko/projects/translated', '한국어 제목', 'English description', 'English body', 'en', 'bodyInEnglish', ['ja', 'en'], false],
+    ['fr/projects/translated', 'English title', 'English description', 'English body', 'en', 'bodyInEnglish', ['ja', 'en'], false],
+    ['en/projects/example', 'Example project', 'Sample description', 'Sample article', 'ja', 'bodyInJapanese', ['ja'], false],
+  ];
+  for (const [path, title, description, body, bodyLang, note, offered, indexed] of cases) {
+    await page.goto(`${base}/${path}`);
+    assert.equal(await page.locator('h1').innerText(), title, path);
+    assert.ok((await page.title()).startsWith(title + ' |'), path);
+    assert.equal(await page.locator('meta[name=description]').getAttribute('content'), description, path);
+    assert.equal(await page.locator(`.article-content[lang="${bodyLang}"]`).innerText(), body, path);
+    if (note) await page.getByText(messages(path.split('/')[0]).ProjectDetail[note]).waitFor();
+    const languages = await page.locator('link[hreflang]').evaluateAll(links => links.map(link => link.hreflang));
+    assert.deepEqual(languages, [...offered, 'x-default'], path);
+    assert.equal((await page.locator('meta[name="robots"]').getAttribute('content')).includes('noindex'), !indexed, path);
+  }
+  await page.goto(base + '/ko/projects');
+  await page.getByText('한국어 제목').first().waitFor();
+  const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+  const listed = [...sitemap.matchAll(/\/([\w-]+)\/projects\/(example|translated)</g)].map(match => `${match[1]} ${match[2]}`).sort();
+  assert.deepEqual(listed, ['en translated', 'ja example', 'ja translated']);
+});
+
+test('translations are edited beside the original and saved with it', async (t) => {
+  const writes = [];
+  const row = {
+    $id: 'edit', $createdAt: '2026-01-01T00:00:00Z', $updatedAt: '2026-01-02T00:00:00Z', title: '元の題名', description: '元の説明',
+    content_md: '元の本文', content_json: JSON.stringify([{ type: 'paragraph', content: '元の本文' }]), tags: [], is_published: false, kind: 'project', status: 'idea',
+    translations: JSON.stringify({ ko: { title: '한국어 제목', description: '설명' } }),
+  };
+  const page = await fixture(t, async (req, url) => {
+    if (req.method() === 'PATCH') { writes.push(req.postDataJSON()); return { json: row }; }
+    if (url.pathname.endsWith('/projects/rows/edit')) return { json: row };
+  });
+  await page.goto(base + '/ja/admin/projects/edit');
+  const title = page.locator('textarea').first();
+  assert.equal(await title.inputValue(), '元の題名');
+  await page.getByRole('button', { name: '한국어' }).click();
+  assert.equal(await title.inputValue(), '한국어 제목');
+  assert.equal(await page.locator('.bn-editor:visible').count(), 0);
+  await page.getByRole('button', { name: 'English' }).click();
+  assert.equal(await title.inputValue(), '');
+  await title.fill('English title');
+  await page.locator('.bn-editor:visible').click();
+  await page.keyboard.type('English body');
+  const saved = page.waitForResponse(response => response.request().method() === 'PATCH');
+  await page.keyboard.press('Control+s');
+  await saved;
+  assert.equal(writes.length, 1);
+  const { data } = writes[0];
+  assert.equal(data.title, '元の題名');
+  assert.match(data.content_json, /元の本文/);
+  assert.match(data.content_json_en, /English body/);
+  assert.match(data.content_md_en, /English body/);
+  assert.deepEqual(JSON.parse(data.translations), {
+    ko: { title: '한국어 제목', description: '설명' }, en: { title: 'English title', description: '' },
+  });
+});
+
 test('cached GitHub values remain visible alongside the outage message', async (t) => {
   const page = await fixture(t);
   await page.addInitScript(() => {

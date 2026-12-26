@@ -82,7 +82,7 @@ export function createProjectJsonLd(locale: AppLocale, project: ProjectDetailRec
     dateCreated: project.created_at ?? undefined,
     dateModified: project.updated_at ?? project.created_at ?? undefined,
     keywords: project.tags.length > 0 ? project.tags.join(', ') : undefined,
-    inLanguage: getLocaleMeta(locale).dateLocale,
+    inLanguage: getLocaleMeta(project.content_locale).dateLocale,
     author: {
       '@type': 'Person',
       name: 'Aki',

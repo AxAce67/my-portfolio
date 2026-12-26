@@ -13,7 +13,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   const appLocale = getValidLocale(locale);
-  const result = await getProjectById(id);
+  const result = await getProjectById(id, appLocale);
 
   if (result.status !== 'ok') {
     return createPageMetadata(appLocale, 'projectDetail', `/projects/${id}`);
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { locale, id } = await params;
   const appLocale = getValidLocale(locale);
-  const result = await getProjectById(id);
+  const result = await getProjectById(id, appLocale);
 
   if (result.status === 'not_found') notFound();
 

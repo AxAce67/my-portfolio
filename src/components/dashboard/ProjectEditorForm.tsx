@@ -4,6 +4,10 @@ import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
 import { areSameCalendarDate, formatLocaleDate, formatRelativeTime } from '@/lib/dates';
 import { uploadImage, UploadValidationError } from '@/lib/appwrite/upload';
+import {
+  ORIGINAL_LOCALE, type ProjectTranslations, type TranslatedLocale,
+} from '@/lib/content/translations';
+import { getLocaleMeta, locales, type AppLocale } from '@/i18n/locales';
 import { listAdminTags, type ProjectInput, type ProjectKind, type ProjectStatus } from '@/lib/content/adminContent';
 import BlockNoteEditorField from './BlockNoteEditorField';
 import ThumbnailCropModal from './ThumbnailCropModal';
@@ -22,6 +26,9 @@ type ProjectEditorFormProps = {
     description?: string;
     content_md?: string;
     content_json?: unknown;
+    translations?: ProjectTranslations;
+    content_md_en?: string;
+    content_json_en?: unknown;
     status?: ProjectStatus;
     is_published?: boolean;
     thumbnail_url?: string | null;
@@ -38,6 +45,10 @@ type DraftState = {
   description: string;
   content_md: string;
   content_json: unknown;
+  // absent in drafts saved before translations existed
+  translations?: ProjectTranslations;
+  content_md_en?: string;
+  content_json_en?: unknown;
   status: ProjectStatus;
   is_published: boolean;
   kind?: ProjectKind;
@@ -72,6 +83,10 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   const [knownTags, setKnownTags] = useState<string[]>([]);
   const [contentMd, setContentMd] = useState(initialValues?.content_md ?? '');
   const [contentJson, setContentJson] = useState<unknown>(initialValues?.content_json ?? []);
+  const [translations, setTranslations] = useState<ProjectTranslations>(initialValues?.translations ?? {});
+  const [contentMdEn, setContentMdEn] = useState(initialValues?.content_md_en ?? '');
+  const [contentJsonEn, setContentJsonEn] = useState<unknown>(initialValues?.content_json_en ?? []);
+  const [editLocale, setEditLocale] = useState<AppLocale>(ORIGINAL_LOCALE);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(initialValues?.thumbnail_url ?? null);
   const [thumbnailError, setThumbnailError] = useState<string | null>(null);
@@ -108,9 +123,23 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   const flushDraft = useRef<(() => void) | null>(null);
   const draft = useMemo<DraftState>(() => ({
     title, description, content_md: contentMd, content_json: contentJson,
+    translations, content_md_en: contentMdEn, content_json_en: contentJsonEn,
     status, is_published: isPublished, kind, service_url: serviceUrl, tags,
-  }), [title, description, contentMd, contentJson, status, isPublished, kind, serviceUrl, tags]);
+  }), [title, description, contentMd, contentJson, translations, contentMdEn, contentJsonEn, status, isPublished, kind, serviceUrl, tags]);
   const previousDraft = useRef(draft);
+  const original = editLocale === ORIGINAL_LOCALE;
+  const shownText = original
+    ? { title, description }
+    : translations[editLocale as TranslatedLocale] ?? { title: '', description: '' };
+
+  function changeText(change: Partial<typeof shownText>) {
+    if (original) {
+      if (change.title !== undefined) setTitle(change.title);
+      if (change.description !== undefined) setDescription(change.description);
+      return;
+    }
+    setTranslations((current) => ({ ...current, [editLocale]: { ...shownText, ...change } }));
+  }
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
@@ -120,14 +149,14 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
-  }, [description, pendingDraft]);
+  }, [shownText.description, pendingDraft]);
 
   useEffect(() => {
     const el = titleRef.current;
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
-  }, [title, pendingDraft]);
+  }, [shownText.title, pendingDraft]);
 
   useEffect(() => {
     listAdminTags().then(setKnownTags, () => setKnownTags([]));
@@ -183,6 +212,9 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     setDescription(draft.description);
     setContentMd(draft.content_md);
     setContentJson(draft.content_json);
+    setTranslations(draft.translations ?? initialValues?.translations ?? {});
+    setContentMdEn(draft.content_md_en ?? initialValues?.content_md_en ?? '');
+    setContentJsonEn(draft.content_json_en ?? initialValues?.content_json_en ?? []);
     setStatus(draft.status);
     setIsPublished(draft.is_published);
     setKind(draft.kind ?? 'project');
@@ -213,6 +245,12 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (savingRef.current || pendingDraft || cropSrc) return;
+    // The browser only checks the title that is on screen.
+    if (!title.trim()) {
+      setEditLocale(ORIGINAL_LOCALE);
+      window.requestAnimationFrame(() => titleRef.current?.reportValidity());
+      return;
+    }
     savingRef.current = true;
     setSubmitting(true);
     try {
@@ -232,6 +270,9 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
           description,
           content_md: contentMd,
           content_json: contentJson,
+          translations,
+          content_md_en: contentMdEn,
+          content_json_en: contentJsonEn,
           status,
           is_published: isPublished,
           kind,
@@ -381,23 +422,39 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
       </div>
 
       <div className="max-w-3xl mx-auto">
-        <header className="mt-7 mb-10">
+        <div role="group" aria-label={t('languageLabel')} className="flex flex-wrap gap-1 border-b border-border pb-3">
+          {locales.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === editLocale}
+              onClick={() => setEditLocale(option)}
+              className={`inline-flex h-8 items-center rounded-lg px-3 text-xs transition-colors ${option === editLocale ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              {getLocaleMeta(option).label}
+            </button>
+          ))}
+        </div>
+        {!original && (
+          <p className="mt-3 text-xs text-muted-foreground">{t(editLocale === 'en' ? 'englishNote' : 'translationNote')}</p>
+        )}
+        <header className="mt-7 mb-10" lang={editLocale}>
           <textarea
             ref={titleRef}
-            value={title}
-            onChange={(event) => setTitle(event.target.value.replace(/\n/g, ' '))}
+            value={shownText.title}
+            onChange={(event) => changeText({ title: event.target.value.replace(/\n/g, ' ') })}
             onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
-            required
+            required={original}
             rows={1}
-            placeholder={t('titlePlaceholder')}
+            placeholder={original ? t('titlePlaceholder') : title || t('titlePlaceholder')}
             className="w-full bg-transparent border-none resize-none overflow-hidden text-4xl sm:text-5xl font-bold tracking-tight leading-tight text-balance placeholder:text-muted-foreground/40"
           />
           <textarea
             ref={descriptionRef}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
+            value={shownText.description}
+            onChange={(event) => changeText({ description: event.target.value })}
             rows={1}
-            placeholder={t('descriptionPlaceholder')}
+            placeholder={original ? t('descriptionPlaceholder') : description || t('descriptionPlaceholder')}
             className="w-full bg-transparent border-none resize-none overflow-hidden text-base sm:text-lg text-muted-foreground leading-relaxed mt-4 placeholder:text-muted-foreground/40"
           />
           {initialValues?.created_at && (
@@ -452,7 +509,8 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
         {thumbnailError && <p className="mt-2 text-xs text-red-500 px-px">{thumbnailError}</p>}
       </div>
 
-      <div className="max-w-3xl mx-auto border-t border-border pt-8">
+      {/* Both bodies stay mounted, so switching languages keeps the undo history. */}
+      <div className="max-w-3xl mx-auto border-t border-border pt-8" hidden={!original}>
         <BlockNoteEditorField
           key={restored ? 'restored' : 'initial'}
           initialMarkdown={restored ? restored.content_md : initialValues?.content_md}
@@ -460,6 +518,17 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
           onContentChange={({ contentJson: nextContentJson, contentMd: nextContentMd }) => {
             setContentJson(nextContentJson);
             setContentMd(nextContentMd);
+          }}
+        />
+      </div>
+      <div className="max-w-3xl mx-auto border-t border-border pt-8" lang="en" hidden={editLocale !== 'en'}>
+        <BlockNoteEditorField
+          key={restored ? 'restored-en' : 'initial-en'}
+          initialMarkdown={restored?.content_md_en ?? initialValues?.content_md_en}
+          initialContentJson={restored?.content_json_en ?? initialValues?.content_json_en}
+          onContentChange={({ contentJson: nextContentJson, contentMd: nextContentMd }) => {
+            setContentJsonEn(nextContentJson);
+            setContentMdEn(nextContentMd);
           }}
         />
       </div>

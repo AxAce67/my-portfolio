@@ -133,7 +133,13 @@ export default function ProjectDetailPage({ initialResult }: Props) {
         </div>
       ) : null}
 
-      <div className="max-w-3xl mx-auto border-t border-border pt-7 article-content">
+      <div className="max-w-3xl mx-auto border-t border-border pt-7">
+        {project.content_locale !== locale && (
+          <p className="mb-6 text-sm text-muted-foreground">
+            {t(project.content_locale === 'en' ? 'bodyInEnglish' : 'bodyInJapanese')}
+          </p>
+        )}
+        <div lang={project.content_locale} className="article-content">
         {Array.isArray(project.content_json) && (project.content_json as unknown[]).length > 0 ? (
           <BlockNoteContent blocks={project.content_json} />
         ) : project.content_md ? (
@@ -141,6 +147,7 @@ export default function ProjectDetailPage({ initialResult }: Props) {
         ) : (
           <p className="text-sm text-muted-foreground">{t('noContent')}</p>
         )}
+        </div>
       </div>
 
       {/* the way back, where the reading ends */}
