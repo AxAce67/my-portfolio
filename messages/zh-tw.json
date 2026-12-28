@@ -115,6 +115,8 @@
     "viewList": "列表",
     "viewGrid": "格狀",
     "viewAll": "查看全部",
+    "showMore": "顯示另外 {count} 個",
+    "showLess": "收起",
     "createdAt": "建立於",
     "updatedAt": "更新於",
     "noPublishedProjects": "即將推出，感謝你的耐心等待。",

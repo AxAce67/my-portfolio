@@ -115,6 +115,8 @@
     "viewList": "リスト",
     "viewGrid": "グリッド",
     "viewAll": "一覧を見る",
+    "showMore": "もっと見る（{count}件）",
+    "showLess": "閉じる",
     "createdAt": "作成",
     "updatedAt": "更新",
     "noPublishedProjects": "ただいま準備中です。もうしばらくお待ちください。",

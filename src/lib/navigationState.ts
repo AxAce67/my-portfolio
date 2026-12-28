@@ -3,6 +3,7 @@ export const navigationStateKeys = {
   homeScrollY: 'homeScrollY',
   homeFromProjectId: 'homeFromProjectId',
   homeReferrerHash: 'homeReferrerHash',
+  homeProjectsExpanded: 'homeProjectsExpanded',
   projectsViewMode: 'projectsViewMode',
   projectsReferrer: 'projectsReferrer',
   archiveFilters: 'archiveFilters',

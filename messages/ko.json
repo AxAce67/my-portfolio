@@ -115,6 +115,8 @@
     "viewList": "목록",
     "viewGrid": "그리드",
     "viewAll": "전체 보기",
+    "showMore": "{count}개 더 보기",
+    "showLess": "접기",
     "createdAt": "작성일",
     "updatedAt": "수정일",
     "noPublishedProjects": "곧 공개됩니다. 기다려 주셔서 감사합니다.",

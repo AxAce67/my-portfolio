@@ -113,11 +113,13 @@ export function ScrollReveal({
 
 export function StaggerContainer({
     children,
+    id,
     className = '',
     staggerDelay = 0.1,
     forceVisible = false,
 }: {
     children: ReactNode;
+    id?: string;
     className?: string;
     staggerDelay?: number;
     forceVisible?: boolean;
@@ -128,12 +130,13 @@ export function StaggerContainer({
     const mode = useRevealMode(ref, useCompactMotion ? '-24px' : '-80px', true, Boolean(prefersReducedMotion || forceVisible));
 
     if (prefersReducedMotion || forceVisible) {
-        return <div className={className}>{children}</div>;
+        return <div id={id} className={className}>{children}</div>;
     }
 
     return (
         <motion.div
             ref={ref}
+            id={id}
             initial={false}
             animate={mode === 'hidden' ? 'hidden' : 'visible'}
             variants={{

@@ -2,11 +2,11 @@
 
 import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import Image from '@/components/ui/Image';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Sparkles, ChevronLeft, ChevronRight, Copy, Server } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Terminal, Code2, Globe, Box, Mail, List, LayoutGrid, Sparkles, ChevronDown, ChevronLeft, ChevronRight, Copy, Server } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
@@ -1165,6 +1165,10 @@ function SkillsSection() {
   );
 }
 
+// two full rows on the three-column grid
+const PROJECTS_SHOWN_FIRST = 6;
+const subscribeToNothing = () => () => {};
+
 function ProjectsSection({
   initialProjects,
   returningProjectId,
@@ -1179,6 +1183,27 @@ function ProjectsSection({
   const locale = useLocale();
   const router = useRouter();
   const projects = initialProjects;
+  // known from the first render when coming back from an article, so the page is tall enough to restore the scroll position
+  const wasExpanded = useSyncExternalStore(
+    subscribeToNothing,
+    () => readSessionValue(navigationStateKeys.homeProjectsExpanded) === '1',
+    () => false,
+  );
+  const [expandedChoice, setExpandedChoice] = useState<boolean | null>(null);
+  const isExpanded = expandedChoice ?? wasExpanded;
+  const hiddenCount = projects.length - PROJECTS_SHOWN_FIRST;
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const toggleExpanded = () => {
+    const next = !isExpanded;
+    setExpandedChoice(next);
+    if (next) {
+      writeSessionValue(navigationStateKeys.homeProjectsExpanded, '1');
+      return;
+    }
+    removeSessionValue(navigationStateKeys.homeProjectsExpanded);
+    // the page gets shorter, so keep the button in view
+    window.requestAnimationFrame(() => actionsRef.current?.scrollIntoView({ block: 'center' }));
+  };
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   // returning from a project: show the card at once so its view transition has an opaque target
@@ -1246,14 +1271,19 @@ function ProjectsSection({
           <p className="text-sm text-muted-foreground">{isLoading ? t('loading') : t('noPublishedProjects')}</p>
         )}
         <StaggerContainer
+          id="projects-grid"
           className={effectiveViewMode === 'grid' ? 'grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5' : 'space-y-4'}
           staggerDelay={0.1}
           forceVisible={forceCardVisible}
         >
-          {projects.map((project) => {
+          {projects.map((project, index) => {
             const showUpdatedAt = !!project.updated_at && !areSameCalendarDate(project.created_at, project.updated_at);
             return (
-            <StaggerItem key={project.id} forceVisible={forceCardVisible}>
+            <StaggerItem
+              key={project.id}
+              className={!isExpanded && index >= PROJECTS_SHOWN_FIRST ? 'hidden' : ''}
+              forceVisible={forceCardVisible}
+            >
               <Link
                 href={`/projects/${project.id}`}
                 prefetch
@@ -1392,7 +1422,19 @@ function ProjectsSection({
         </StaggerContainer>
 
         {projects.length > 0 && (
-          <div className="mt-6 flex justify-end">
+          <div ref={actionsRef} className="mt-6 flex justify-end gap-3">
+            {hiddenCount > 0 && (
+              <button
+                type="button"
+                onClick={toggleExpanded}
+                aria-expanded={isExpanded}
+                aria-controls="projects-grid"
+                className="btn-outline gap-1.5 px-4 py-2 text-xs"
+              >
+                {isExpanded ? t('showLess') : t('showMore', { count: hiddenCount })}
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+            )}
             <TransitionLink 
               href="/projects" 
               prefetch 

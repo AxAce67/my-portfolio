@@ -93,7 +93,7 @@ export function parseContentJson(raw: string | null): unknown {
   }
 }
 
-async function fetchPublishedProjectsWithTags(locale: AppLocale, limit?: number) {
+async function fetchPublishedProjectsWithTags(locale: AppLocale) {
   const rows = await listRows<ProjectRow>({
     databaseId: DATABASE_ID,
     tableId: PROJECTS_TABLE_ID,
@@ -103,7 +103,6 @@ async function fetchPublishedProjectsWithTags(locale: AppLocale, limit?: number)
       Query.select(['title', 'description', 'thumbnail_url', 'tags', 'kind', 'status', 'translations']),
       Query.orderDesc('$updatedAt'),
     ],
-    limit,
   });
 
   const projects: HomeProject[] = rows.rows.map((row) => {
@@ -143,7 +142,7 @@ async function fetchPublishedActiveProjects(): Promise<HomeActiveProject[]> {
 
 export async function getHomePageData(locale: AppLocale) {
   const [projects, activeProjects] = await Promise.allSettled([
-    fetchPublishedProjectsWithTags(locale, 8),
+    fetchPublishedProjectsWithTags(locale),
     fetchPublishedActiveProjects(),
   ]);
 

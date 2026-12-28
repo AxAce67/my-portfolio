@@ -115,6 +115,8 @@
     "viewList": "Liste",
     "viewGrid": "Grille",
     "viewAll": "Tout voir",
+    "showMore": "Voir {count} de plus",
+    "showLess": "Voir moins",
     "createdAt": "Créé",
     "updatedAt": "Mis à jour",
     "noPublishedProjects": "Bientôt disponible. Merci pour votre patience.",
