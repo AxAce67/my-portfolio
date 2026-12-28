@@ -121,8 +121,8 @@ export function Footer() {
                         </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 max-md:order-last max-md:mt-4 max-md:justify-center max-md:gap-y-4 md:mt-auto md:gap-y-2">
-                            <div className="max-md:order-1 max-md:flex max-md:basis-full max-md:justify-center"><NtpClock /></div>
-                            <span className="text-muted-foreground/40 max-md:hidden" aria-hidden="true">·</span>
+                            <div className="flex max-md:order-1 max-md:basis-full max-md:justify-center"><NtpClock /></div>
+                            <span className="text-xs text-muted-foreground/40 max-md:hidden" aria-hidden="true">·</span>
                             <p className="text-xs font-mono text-muted-foreground max-md:order-2">&copy; {year} Aki</p>
                             <p className="flex items-center gap-3 text-xs text-muted-foreground max-md:order-3 sm:hidden">
                                 <span className="text-muted-foreground/40" aria-hidden="true">·</span>
