@@ -494,6 +494,10 @@ test('menu keeps focus inside, restores the opener and unlocks on desktop', asyn
   await page.setViewportSize({width:700, height:720});
   await page.goto(base + '/ja');
   const toggle = page.getByRole('button', {name:'Toggle menu'});
+  // a click before React takes over the button is lost, which happens on a slow machine
+  await toggle.evaluate(async (el) => {
+    while (!Object.keys(el).some((key) => key.startsWith('__reactProps'))) await new Promise(requestAnimationFrame);
+  });
   await toggle.click();
   await page.waitForSelector('#mobile-site-menu nav button:focus');
   assert.equal(await page.locator('#mobile-site-menu').evaluate(el => getComputedStyle(el).position), 'fixed');
