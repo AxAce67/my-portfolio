@@ -12,8 +12,6 @@ import { navigationStateKeys, readSessionNumber, readSessionValue, removeSession
 import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
 import type { ProjectKind } from '@/lib/content/publicContent';
 
-const PAGE_SIZE = 12;
-
 export type ProjectListItem = {
   id: string;
   title: string | null;
@@ -40,7 +38,6 @@ export default function ProjectsListClient({ projects }: Props) {
   const locale = useLocale();
   const router = useRouter();
   const [keyword, setKeyword] = useState('');
-  const [page, setPage] = useState(1);
   // returning from a project: show the card at once so its view transition has an opaque target
   const [forceCardVisible, setForceCardVisible] = useState(false);
 
@@ -59,7 +56,6 @@ export default function ProjectsListClient({ projects }: Props) {
     if (y !== null) {
       setForceCardVisible(true);
       setKeyword(params.get('q') ?? '');
-      setPage(Math.max(1, Number.parseInt(params.get('page') ?? '', 10) || 1));
       removeSessionValue(navigationStateKeys.projectsScrollY);
       removeSessionValue(navigationStateKeys.archiveFilters);
       window.scrollTo(0, y);
@@ -92,10 +88,6 @@ export default function ProjectsListClient({ projects }: Props) {
       return title.includes(q) || description.includes(q) || tags.includes(q);
     });
   }, [projects, keyword, kindFilter, tagFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const normalizedPage = Math.min(page, totalPages);
-  const currentItems = filtered.slice((normalizedPage - 1) * PAGE_SIZE, normalizedPage * PAGE_SIZE);
 
   const [[backHref, backLabel]] = useState<[string, string | null]>(() => {
     if (typeof window === 'undefined') return ['/', null];
@@ -143,10 +135,7 @@ export default function ProjectsListClient({ projects }: Props) {
             id="projects-q"
             name="q"
             value={keyword}
-            onChange={(event) => {
-              setKeyword(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setKeyword(event.target.value)}
             placeholder={t('searchPlaceholder')}
             autoComplete="off"
             className="w-full rounded-xl border border-border bg-card pl-10 pr-4 py-2.5 text-sm focus:border-border-hover"
@@ -158,10 +147,7 @@ export default function ProjectsListClient({ projects }: Props) {
               key={option}
               type="button"
               aria-pressed={kindFilter === option}
-              onClick={() => {
-                setKindFilter(option);
-                setPage(1);
-              }}
+              onClick={() => setKindFilter(option)}
               className={`min-h-10 sm:min-h-8 rounded-full border px-3 py-1 text-xs transition-colors ${kindFilter === option
                 ? 'border-foreground bg-foreground text-background'
                 : 'border-border text-muted-foreground hover:text-foreground hover:border-border-hover'}`}
@@ -174,10 +160,7 @@ export default function ProjectsListClient({ projects }: Props) {
             <select
               id="projects-tag"
               value={tagFilter ?? ''}
-              onChange={(event) => {
-                setTagFilter(event.target.value || null);
-                setPage(1);
-              }}
+              onChange={(event) => setTagFilter(event.target.value || null)}
               className={`max-w-full appearance-none rounded-full border bg-card pl-3 pr-8 py-1 text-xs font-mono ${tagFilter
                 ? 'border-foreground text-foreground'
                 : 'border-border text-muted-foreground hover:border-border-hover'}`}
@@ -195,12 +178,12 @@ export default function ProjectsListClient({ projects }: Props) {
       </div>
 
       <StaggerContainer
-        key={`${keyword}-${kindFilter}-${tagFilter}-${normalizedPage}`}
+        key={`${keyword}-${kindFilter}-${tagFilter}`}
         className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
         staggerDelay={0.08}
         forceVisible={forceCardVisible}
       >
-        {currentItems.map((project, index) => {
+        {filtered.map((project, index) => {
           return (
             <StaggerItem key={project.id}>
               <Link
@@ -215,7 +198,7 @@ export default function ProjectsListClient({ projects }: Props) {
                   writeSessionValue(navigationStateKeys.projectsReferrer, 'archive');
                   // Keep free-text searches out of the URL and restore both ways back.
                   const filters = new URLSearchParams({
-                    q: keyword, page: String(normalizedPage), kind: kindFilter, tag: tagFilter ?? '',
+                    q: keyword, kind: kindFilter, tag: tagFilter ?? '',
                   });
                   writeSessionValue(navigationStateKeys.archiveFilters, filters.toString());
                   writeSessionValue(navigationStateKeys.projectsScrollY, String(window.scrollY));
@@ -288,7 +271,6 @@ export default function ProjectsListClient({ projects }: Props) {
                     setKeyword('');
                     setKindFilter('all');
                     setTagFilter(null);
-                    setPage(1);
                     document.getElementById('projects-q')?.focus();
                   }}
                 >
@@ -299,28 +281,6 @@ export default function ProjectsListClient({ projects }: Props) {
           </div>
         )}
       </StaggerContainer>
-
-      {filtered.length > PAGE_SIZE && (
-        <div className="mt-8 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            className={`btn-outline px-3 py-1.5 text-xs ${normalizedPage > 1 ? '' : 'pointer-events-none opacity-50'}`}
-          >
-            {t('prev')}
-          </button>
-          <p className="text-xs font-mono text-muted-foreground">
-            {normalizedPage} / {totalPages}
-          </p>
-          <button
-            type="button"
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            className={`btn-outline px-3 py-1.5 text-xs ${normalizedPage < totalPages ? '' : 'pointer-events-none opacity-50'}`}
-          >
-            {t('next')}
-          </button>
-        </div>
-      )}
     </section>
   );
 }
