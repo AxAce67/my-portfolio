@@ -1,6 +1,8 @@
 import { useEffect, useRef, type DragEvent, type FocusEvent, type MouseEvent, type PointerEvent } from 'react';
 
 const DRAG_THRESHOLD = 5; // px; less than this is still a click
+const GLIDE_TIME = 0.4; // seconds; how slowly a flick loses speed
+const MAX_GLIDE = 3000; // px per second
 
 type Options = {
   reverse?: boolean;
@@ -13,12 +15,16 @@ export function useMarquee({ reverse = false, speed = 45, copies = 2 }: Options 
   const boxRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const applyRef = useRef<() => void>(() => {});
+  const syncRef = useRef<() => void>(() => {});
   const state = useRef({
     offset: 0,
     hover: false,
     focus: false,
     dragged: false,
     drag: null as null | { x: number; offset: number; id: number },
+    recent: [] as { x: number; time: number }[], // the last 100 ms of the finger, for the speed on release
+    glide: 0, // px per second left from a flick
+    caught: false, // this press stopped a glide, so it is not a click
     visible: true,
   });
 
@@ -48,7 +54,14 @@ export function useMarquee({ reverse = false, speed = 45, copies = 2 }: Options 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!st.hover && !st.focus && !st.drag) {
+      if (st.glide) {
+        st.offset += st.glide * dt;
+        st.glide *= Math.exp(-dt / GLIDE_TIME);
+        if (Math.abs(st.glide) < speed) st.glide = 0;
+        apply();
+      } else if (motion.matches) {
+        return; // with reduced motion only a flick moves the row
+      } else if (!st.hover && !st.focus && !st.drag) {
         st.offset += (reverse ? speed : -speed) * dt;
         apply();
       }
@@ -56,7 +69,7 @@ export function useMarquee({ reverse = false, speed = 45, copies = 2 }: Options 
     };
     const syncAnimation = () => {
       cancelAnimationFrame(raf);
-      if (!st.visible || motion.matches || document.hidden) return;
+      if (!st.visible || (motion.matches && !st.glide) || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(tick);
     };
@@ -76,6 +89,7 @@ export function useMarquee({ reverse = false, speed = 45, copies = 2 }: Options 
     };
     box.addEventListener('wheel', onWheel, { passive: false });
     applyRef.current = apply;
+    syncRef.current = syncAnimation;
 
     return () => {
       cancelAnimationFrame(raf);
@@ -96,12 +110,17 @@ export function useMarquee({ reverse = false, speed = 45, copies = 2 }: Options 
       if (e.pointerType === 'mouse') state.current.hover = false;
     },
     onPointerDown: (e: PointerEvent) => {
-      state.current.dragged = false;
-      state.current.drag = { x: e.clientX, offset: state.current.offset, id: e.pointerId };
+      const st = state.current;
+      st.dragged = false;
+      st.caught = st.glide !== 0;
+      st.glide = 0;
+      st.recent = [{ x: e.clientX, time: e.timeStamp }];
+      st.drag = { x: e.clientX, offset: st.offset, id: e.pointerId };
     },
     onPointerMove: (e: PointerEvent) => {
       const st = state.current;
       if (!st.drag || st.drag.id !== e.pointerId) return;
+      st.recent = [...st.recent.filter((p) => e.timeStamp - p.time < 100), { x: e.clientX, time: e.timeStamp }];
       const moved = e.clientX - st.drag.x;
       if (!st.dragged) {
         if (Math.abs(moved) < DRAG_THRESHOLD) return;
@@ -112,11 +131,23 @@ export function useMarquee({ reverse = false, speed = 45, copies = 2 }: Options 
       st.offset = st.drag.offset + moved;
       applyRef.current();
     },
-    onPointerUp: () => { state.current.drag = null; },
+    onPointerUp: (e: PointerEvent) => {
+      const st = state.current;
+      const flicked = st.drag?.id === e.pointerId && st.dragged && e.pointerType !== 'mouse';
+      st.drag = null;
+      if (!flicked) return;
+      // a finger that rested before lifting leaves no recent points, so the row stays where it was put
+      const first = st.recent.find((p) => e.timeStamp - p.time < 100);
+      const time = first ? (e.timeStamp - first.time) / 1000 : 0;
+      if (!first || time <= 0) return;
+      st.glide = Math.max(-MAX_GLIDE, Math.min(MAX_GLIDE, (e.clientX - first.x) / time));
+      syncRef.current();
+    },
     onPointerCancel: () => { state.current.drag = null; },
     onClickCapture: (e: MouseEvent) => {
-      if (!state.current.dragged) return;
+      if (!state.current.dragged && !state.current.caught) return;
       state.current.dragged = false;
+      state.current.caught = false;
       e.preventDefault();
       e.stopPropagation();
     },
