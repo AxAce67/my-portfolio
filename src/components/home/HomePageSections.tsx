@@ -16,7 +16,7 @@ import TechStackSectionStatic, { techStackCount } from '@/components/sections/Te
 import { TiltCard } from '@/components/ui/TiltCard';
 import { canUseSharedElementTransitions, isPlainLeftClick, runRouteTransition, runViewTransition, shouldUseMobileRouteTransitions } from '@/lib/viewTransitions';
 import { areSameCalendarDate, formatLocaleDate } from '@/lib/dates';
-import { navigationStateKeys, readSessionValue, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
+import { navigationStateKeys, readSessionNumber, readSessionValue, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { toast } from 'sonner';
 import ServiceLogos from '@/components/home/ServiceLogos';
 import BlogPostList from '@/components/blog/BlogPostList';
@@ -1165,8 +1165,9 @@ function SkillsSection() {
   );
 }
 
-// two full rows on the three-column grid
-const PROJECTS_SHOWN_FIRST = 6;
+// two rows of the three-column grid first, then one more row for each press of the button
+const PROJECTS_FIRST = 6;
+const PROJECTS_STEP = 3;
 const subscribeToNothing = () => () => {};
 
 function ProjectsSection({
@@ -1184,23 +1185,23 @@ function ProjectsSection({
   const router = useRouter();
   const projects = initialProjects;
   // known from the first render when coming back from an article, so the page is tall enough to restore the scroll position
-  const wasExpanded = useSyncExternalStore(
+  const savedCount = useSyncExternalStore(
     subscribeToNothing,
-    () => readSessionValue(navigationStateKeys.homeProjectsExpanded) === '1',
-    () => false,
+    () => readSessionNumber(navigationStateKeys.homeProjectsShown) ?? PROJECTS_FIRST,
+    () => PROJECTS_FIRST,
   );
-  const [expandedChoice, setExpandedChoice] = useState<boolean | null>(null);
-  const isExpanded = expandedChoice ?? wasExpanded;
-  const hiddenCount = projects.length - PROJECTS_SHOWN_FIRST;
+  const [chosenCount, setChosenCount] = useState<number | null>(null);
+  const shownCount = chosenCount ?? savedCount;
+  const hiddenCount = Math.max(0, projects.length - shownCount);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const toggleExpanded = () => {
-    const next = !isExpanded;
-    setExpandedChoice(next);
-    if (next) {
-      writeSessionValue(navigationStateKeys.homeProjectsExpanded, '1');
+  const showMoreOrClose = () => {
+    if (hiddenCount > 0) {
+      setChosenCount(shownCount + PROJECTS_STEP);
+      writeSessionValue(navigationStateKeys.homeProjectsShown, String(shownCount + PROJECTS_STEP));
       return;
     }
-    removeSessionValue(navigationStateKeys.homeProjectsExpanded);
+    setChosenCount(PROJECTS_FIRST);
+    removeSessionValue(navigationStateKeys.homeProjectsShown);
     // the page gets shorter, so keep the button in view
     window.requestAnimationFrame(() => actionsRef.current?.scrollIntoView({ block: 'center' }));
   };
@@ -1281,7 +1282,7 @@ function ProjectsSection({
             return (
             <StaggerItem
               key={project.id}
-              className={!isExpanded && index >= PROJECTS_SHOWN_FIRST ? 'hidden' : ''}
+              className={index >= shownCount ? 'hidden' : ''}
               forceVisible={forceCardVisible}
             >
               <Link
@@ -1423,16 +1424,16 @@ function ProjectsSection({
 
         {projects.length > 0 && (
           <div ref={actionsRef} className="mt-6 flex justify-end gap-3">
-            {hiddenCount > 0 && (
+            {projects.length > PROJECTS_FIRST && (
               <button
                 type="button"
-                onClick={toggleExpanded}
-                aria-expanded={isExpanded}
+                onClick={showMoreOrClose}
+                aria-expanded={hiddenCount === 0}
                 aria-controls="projects-grid"
                 className="btn-outline gap-1.5 px-4 py-2 text-xs"
               >
-                {isExpanded ? t('showLess') : t('showMore', { count: hiddenCount })}
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                {hiddenCount > 0 ? t('showMore', { count: Math.min(hiddenCount, PROJECTS_STEP) }) : t('showLess')}
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${hiddenCount > 0 ? '' : 'rotate-180'}`} aria-hidden="true" />
               </button>
             )}
             <TransitionLink 
