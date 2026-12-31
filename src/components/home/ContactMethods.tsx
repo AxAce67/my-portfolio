@@ -2,7 +2,7 @@ import { PublicAnchor, PublicEmail } from '@/components/content/PublicEmail';
 import { ArrowUpRight, Copy, Mail } from 'lucide-react';
 import { Twitter } from '@/components/ui/brandIcons';
 import { DiscordIcon } from '@/components/ui/DiscordIcon';
-import { toast } from 'sonner';
+import { useCopyText } from '@/hooks/useCopyText';
 import { contactEmail } from '@/lib/contact';
 import { useTranslations } from '@/hooks/useTranslations';
 
@@ -14,8 +14,9 @@ type ContactMethodsProps = {
 export function ContactMethods({ className = '', thirdMethod = 'form' }: ContactMethodsProps) {
   const t = useTranslations('Contact');
 
+  const copy = useCopyText();
   const copyDiscordUsername = () => {
-    navigator.clipboard.writeText('@xaki67').then(() => toast.success(t('discordCopied')));
+    void copy('@xaki67', t('discordCopied'));
   };
 
   const scrollToContactForm = () => {

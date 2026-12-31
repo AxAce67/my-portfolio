@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build.mjs",
+    "sourcemaps:check": "node scripts/upload-sourcemaps.mjs --check",
+    "sourcemaps:upload": "node scripts/upload-sourcemaps.mjs",
     "start": "next start -H 0.0.0.0",
     "preview": "next start",
     "lint": "eslint .",

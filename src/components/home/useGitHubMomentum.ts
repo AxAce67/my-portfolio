@@ -10,6 +10,7 @@ type CachedGitHubMomentum = {
 };
 
 const GITHUB_MOMENTUM_CACHE_KEY = 'aki:github-momentum:v1';
+const REFRESH_MS = 5 * 60 * 1000;
 const GITHUB_MOMENTUM_STALE_MS = 24 * 60 * 60 * 1000;
 
 function isValidMomentumPayload(payload: MomentumResponse | null | undefined): payload is MomentumResponse {
@@ -19,13 +20,15 @@ function isValidMomentumPayload(payload: MomentumResponse | null | undefined): p
     payload.daily.every(day => day && Number.isFinite(Date.parse(day.date + 'T00:00:00Z')) && Number.isInteger(day.commits)));
 }
 
-function readCachedMomentum(): MomentumResponse | null {
+function readCachedMomentum(): CachedGitHubMomentum | null {
   if (typeof window === 'undefined') return null;
 
   try {
     const cached = JSON.parse(window.localStorage.getItem(GITHUB_MOMENTUM_CACHE_KEY) ?? 'null') as CachedGitHubMomentum | null;
-    if (!cached || Date.now() - cached.cachedAt > GITHUB_MOMENTUM_STALE_MS) return null;
-    return isValidMomentumPayload(cached.payload) ? cached.payload : null;
+    if (!cached || !Number.isFinite(cached.cachedAt)) return null;
+    const age = Date.now() - cached.cachedAt;
+    if (age < 0 || age > GITHUB_MOMENTUM_STALE_MS) return null;
+    return isValidMomentumPayload(cached.payload) ? cached : null;
   } catch {
     return null;
   }
@@ -59,13 +62,21 @@ export function useGitHubMomentum(initialTime: number) {
 
   useLayoutEffect(() => {
     const cached = readCachedMomentum();
-    if (cached) setMomentum(cached);
+    if (cached) setMomentum(cached.payload);
   }, []);
 
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
 
   const fetchMomentum = useCallback(async () => {
+    // A reload or another tab may have filled the cache since the last poll.
+    const cached = readCachedMomentum();
+    if (cached && Date.now() - cached.cachedAt < REFRESH_MS &&
+        Date.now() - Date.parse(cached.payload.updatedAt) < REFRESH_MS) {
+      setMomentum(cached.payload);
+      setFailed(false);
+      return;
+    }
     const controller = new AbortController();
     request.current = controller;
     try {
@@ -85,7 +96,7 @@ export function useGitHubMomentum(initialTime: number) {
       if (!controller.signal.aborted) setFailed(true);
     }
   }, []);
-  useVisiblePolling(fetchMomentum, 5 * 60 * 1000);
+  useVisiblePolling(fetchMomentum, REFRESH_MS);
 
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const daySummaries = (momentum?.daily ?? fallbackDays).map(({ date, commits }) => ({

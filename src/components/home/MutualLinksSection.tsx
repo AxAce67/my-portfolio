@@ -1,12 +1,12 @@
 import { useTranslations } from '@/hooks/useTranslations';
 import { ArrowUpRight, Copy } from 'lucide-react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
-import { toast } from 'sonner';
+import { useCopyText } from '@/hooks/useCopyText';
 import type { MutualLink } from '@/lib/content/publicContent';
 
 export default function MutualLinksSection({ links }: { links: MutualLink[] }) {
   const t = useTranslations('MutualLinks');
-  const contactT = useTranslations('Contact');
+  const copy = useCopyText();
 
   return (
     <section id="links" className="py-10 sm:py-12 lg:py-16">
@@ -77,7 +77,7 @@ export default function MutualLinksSection({ links }: { links: MutualLink[] }) {
                       <dd className="min-w-0 flex-1">
                         <button
                           type="button"
-                          onClick={() => void navigator.clipboard.writeText(value).then(() => toast.success(contactT('copied', { value })))}
+                          onClick={() => void copy(value)}
                           className="group/copy flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 font-mono text-[12px] transition-colors hover:border-border-hover"
                         >
                           <span className="truncate">{value}</span>

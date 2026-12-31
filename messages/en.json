@@ -13,6 +13,10 @@
     "subtitle": "Building what I love. That's it."
   },
   "About": {
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "pauseSlides": "Pause slideshow",
+    "resumeSlides": "Resume slideshow",
     "heading": "About",
     "ageLabel": "Age",
     "locationLabel": "🇯🇵 Tokyo",
@@ -123,6 +127,7 @@
     "loading": "Loading…"
   },
   "Contact": {
+    "copyFailed": "Copy failed. Select and copy the text below.",
     "heading": "Contact",
     "description": "Questions, requests, or feedback — feel free to reach out.",
     "optional": "Optional",

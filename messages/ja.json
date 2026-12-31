@@ -13,6 +13,10 @@
     "subtitle": "好きなものを作る。それだけ。"
   },
   "About": {
+    "previousSlide": "前のスライド",
+    "nextSlide": "次のスライド",
+    "pauseSlides": "自動再生を停止",
+    "resumeSlides": "自動再生を再開",
     "heading": "About",
     "ageLabel": "年齢",
     "locationLabel": "🇯🇵 Tokyo",
@@ -123,6 +127,7 @@
     "loading": "読み込み中…"
   },
   "Contact": {
+    "copyFailed": "コピーできませんでした。下の文字を選択してコピーしてください。",
     "heading": "Contact",
     "description": "ご質問・ご依頼・フィードバック等、お気軽にどうぞ！",
     "optional": "任意",

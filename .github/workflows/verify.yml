@@ -28,6 +28,7 @@ jobs:
         run: |
           export NODE_OPTIONS="--import=$PWD/tests/appwrite-fixture.mjs"
           npm run build
+          npm run sourcemaps:check
           npm run typecheck
           node_modules/.bin/next start -H 127.0.0.1 -p 3448 &
           server=$!

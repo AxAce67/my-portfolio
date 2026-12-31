@@ -8,7 +8,7 @@ import { ArrowUpRight, Mail } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
 import { DiscordIcon } from '@/components/ui/DiscordIcon';
 import { FadeLink } from '@/components/ui/FadeLink';
-import { toast } from 'sonner';
+import { useCopyText } from '@/hooks/useCopyText';
 import { NtpClock } from '@/components/layout/NtpClock';
 import { navigationStateKeys, writeSessionValue } from '@/lib/navigationState';
 
@@ -69,6 +69,7 @@ export function Footer({ initialYear }: { initialYear: number }) {
     const aboutT = useTranslations('About');
     const heroT = useTranslations('Hero');
     const contactT = useTranslations('Contact');
+    const copy = useCopyText();
     const [year, setYear] = useState(initialYear);
     useEffect(() => setYear(new Date().getUTCFullYear()), []);
     // third-party counter: hide it on failure, including before React attached onError
@@ -101,7 +102,7 @@ export function Footer({ initialYear }: { initialYear: number }) {
                                     <button
                                         key={label}
                                         type="button"
-                                        onClick={() => navigator.clipboard.writeText(copyText).then(() => toast.success(contactT('discordCopied')))}
+                                        onClick={() => void copy(copyText, contactT('discordCopied'))}
                                         className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-border hover:text-foreground md:size-9 md:border-transparent"
                                         aria-label={`${label} ${copyText}`}
                                     >

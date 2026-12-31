@@ -13,6 +13,10 @@
     "subtitle": "做自己喜歡的東西。就這樣。"
   },
   "About": {
+    "previousSlide": "上一張",
+    "nextSlide": "下一張",
+    "pauseSlides": "暫停自動播放",
+    "resumeSlides": "繼續自動播放",
     "heading": "About",
     "ageLabel": "年齡",
     "locationLabel": "🇯🇵 Tokyo",
@@ -123,6 +127,7 @@
     "loading": "載入中…"
   },
   "Contact": {
+    "copyFailed": "複製失敗。請選取下方文字並複製。",
     "heading": "Contact",
     "description": "如有問題、委託或回饋，歡迎隨時聯絡。",
     "optional": "選填",

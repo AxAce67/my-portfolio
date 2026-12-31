@@ -13,6 +13,10 @@
     "subtitle": "Construo o que eu gosto. Só isso."
   },
   "About": {
+    "previousSlide": "Slide anterior",
+    "nextSlide": "Próximo slide",
+    "pauseSlides": "Pausar apresentação",
+    "resumeSlides": "Retomar apresentação",
     "heading": "About",
     "ageLabel": "Idade",
     "locationLabel": "🇯🇵 Tokyo",
@@ -123,6 +127,7 @@
     "loading": "Carregando…"
   },
   "Contact": {
+    "copyFailed": "Não foi possível copiar. Selecione e copie o texto abaixo.",
     "heading": "Contact",
     "description": "Perguntas, propostas ou feedback: fique à vontade para entrar em contato.",
     "optional": "Opcional",

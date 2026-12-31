@@ -13,6 +13,10 @@
     "subtitle": "Je construis ce que j'aime. C'est tout."
   },
   "About": {
+    "previousSlide": "Diapositive précédente",
+    "nextSlide": "Diapositive suivante",
+    "pauseSlides": "Mettre en pause",
+    "resumeSlides": "Reprendre le diaporama",
     "heading": "About",
     "ageLabel": "Âge",
     "locationLabel": "🇯🇵 Tokyo",
@@ -123,6 +127,7 @@
     "loading": "Chargement…"
   },
   "Contact": {
+    "copyFailed": "Copie impossible. Sélectionnez et copiez le texte ci-dessous.",
     "heading": "Contact",
     "description": "Questions, demandes ou retours : n'hésitez pas à me contacter.",
     "optional": "Facultatif",

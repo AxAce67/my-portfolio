@@ -1,6 +1,6 @@
 import { useTranslations } from '@/hooks/useTranslations';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 import { navigationStateKeys, writeSessionValue } from '@/lib/navigationState';
@@ -12,16 +12,19 @@ export default function InterestSlides() {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const panelId = 'about-interest-panel';
   const slideRef = useRef<HTMLDivElement>(null);
   const inView = useInView(slideRef);
   const count = interests.length;
   const go = (step: number) => setIndex((i) => (i + step + count) % count);
 
   useEffect(() => {
-    if (!inView || paused || reduceMotion) return;
+    if (!inView || paused || focused || hovered || reduceMotion) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), 5000);
     return () => window.clearInterval(id);
-  }, [inView, paused, reduceMotion, count]);
+  }, [inView, paused, focused, hovered, reduceMotion, count]);
 
   // mount only the current and next photo; shown ones stay mounted so going back still cross-fades
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1 % count]));
@@ -52,13 +55,13 @@ export default function InterestSlides() {
   return (
     <div
       ref={slideRef}
-      className="flex h-full flex-col gap-3"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      className="group/slides flex h-full flex-col gap-3"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
-      <div className="relative isolate min-h-40 md:min-h-32 flex-1 overflow-hidden rounded-xl border border-border bg-neutral-900 p-5">
+      <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${index}`} className="relative isolate min-h-40 md:min-h-32 flex-1 overflow-hidden rounded-xl border border-border bg-neutral-900 p-5">
         {interests.map((it, i) => loaded.has(i) && (
           <img
             key={it.id}
@@ -97,6 +100,17 @@ export default function InterestSlides() {
               key={it.id}
               type="button"
               role="tab"
+              id={`${panelId}-${i}`}
+              aria-controls={panelId}
+              tabIndex={i === index ? 0 : -1}
+              onKeyDown={event => {
+                const target = { ArrowRight: (i + 1) % count, ArrowLeft: (i + count - 1) % count, Home: 0, End: count - 1 };
+                if (!Object.hasOwn(target, event.key)) return;
+                event.preventDefault();
+                const nextIndex = target[event.key as keyof typeof target];
+                setIndex(nextIndex);
+                document.getElementById(`${panelId}-${nextIndex}`)?.focus();
+              }}
               aria-selected={i === index}
               aria-label={t(`interests.${it.id}.title`)}
               onClick={() => setIndex(i)}
@@ -110,11 +124,23 @@ export default function InterestSlides() {
           ))}
         </div>
         <div className="flex items-center gap-1">
-          <span className="mr-1 text-[11px] font-mono tabular-nums text-muted-foreground">{index + 1} / {count}</span>
-          <button type="button" aria-label="previous" onClick={() => go(-1)} className="flex size-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors">
+          <span className="relative mr-1 text-[11px] font-mono tabular-nums text-muted-foreground">
+            {index + 1} / {count}
+            <button
+              type="button"
+              title={t(paused ? 'resumeSlides' : 'pauseSlides')}
+              aria-label={t(paused ? 'resumeSlides' : 'pauseSlides')}
+              onClick={() => setPaused(value => !value)}
+              className="motion-reduce:hidden absolute right-full top-1/2 mr-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-full opacity-0 hover:bg-muted focus-visible:opacity-100 group-hover/slides:opacity-100 pointer-coarse:opacity-100 aria-pressed:opacity-100"
+              aria-pressed={paused}
+            >
+              {paused ? <Play className="size-3" /> : <Pause className="size-3" />}
+            </button>
+          </span>
+          <button type="button" aria-label={t('previousSlide')} onClick={() => go(-1)} className="flex size-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors">
             <ChevronLeft className="size-4" />
           </button>
-          <button type="button" aria-label="next" onClick={() => go(1)} className="flex size-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors">
+          <button type="button" aria-label={t('nextSlide')} onClick={() => go(1)} className="flex size-7 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors">
             <ChevronRight className="size-4" />
           </button>
         </div>

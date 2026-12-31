@@ -23,3 +23,9 @@ cp -n .env.example .env.local
 `npm run dev` を実行し、[localhost:3000](http://localhost:3000/ja) を開いてください。
 
 管理画面での編集は接続先のデータに反映されます。テスト用データでの検証手順は [GitHub Actions](.github/workflows/verify.yml) を参照してください。
+
+## ブラウザのエラー調査
+
+`npm run build` はブラウザ向けソースマップと対応する JavaScript を `.next/private-sourcemaps/` に保存し、公開する `.next/static/` からマップを取り除きます。元のソースを含むため、非公開のビルド成果物として扱います。配信対象のビルドで `npm run sourcemaps:check` を実行すると、各ファイルのデバッグ ID を照合できます。
+
+GlitchTip への送信は任意です。[GlitchTip CLI](https://glitchtip.com/documentation/cli/) と `SENTRY_AUTH_TOKEN` を利用できる非公開の実行環境で、配信するビルドと同じ成果物に対して `npm run sourcemaps:upload` を実行します。送信先は errors.aki.sh の main / akis-portfolio です。トークンはビルド時や通常のテストには不要です。

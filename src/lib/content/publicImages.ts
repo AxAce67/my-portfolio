@@ -6,9 +6,6 @@ import { ASSETS_BUCKET_ID } from '@/lib/appwrite/client';
  * the storage address, where the signed-in admin can also see private files.
  */
 
-/** Widths the pages offer; the route makes no other size. */
-export const IMAGE_WIDTHS = [480, 800, 1200, 1600];
-
 export const FILE_ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
 
 export function publicImageUrl(url: string): string {

@@ -13,6 +13,10 @@
     "subtitle": "좋아하는 것을 만든다. 그뿐입니다."
   },
   "About": {
+    "previousSlide": "이전 슬라이드",
+    "nextSlide": "다음 슬라이드",
+    "pauseSlides": "자동 재생 일시정지",
+    "resumeSlides": "자동 재생 다시 시작",
     "heading": "About",
     "ageLabel": "나이",
     "locationLabel": "🇯🇵 Tokyo",
@@ -123,6 +127,7 @@
     "loading": "불러오는 중…"
   },
   "Contact": {
+    "copyFailed": "복사하지 못했습니다. 아래 텍스트를 선택하여 복사하세요.",
     "heading": "Contact",
     "description": "질문, 의뢰, 피드백이 있다면 편하게 연락해 주세요.",
     "optional": "선택",

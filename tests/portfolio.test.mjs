@@ -319,7 +319,7 @@ test('mobile and desktop share a single GitHub refresh and cache its result', as
   const payload = {
     ok: true, username: 'example', weeklyCommits: 14, streakDays: 7, source: 'graphql',
     daily: Array.from({ length: 7 }, (_, i) => ({ date: '2026-01-0' + (i + 1), commits: 2 })),
-    updatedAt: '2026-01-07T12:00:00Z',
+    updatedAt: new Date().toISOString(),
   };
   await page.route('**/api/github/momentum', route => {
     requests++;
@@ -335,6 +335,9 @@ test('mobile and desktop share a single GitHub refresh and cache its result', as
   assert.equal(requests, 1);
   const cached = await page.evaluate(() => JSON.parse(localStorage.getItem('aki:github-momentum:v1')));
   assert.deepEqual(cached.payload, payload);
+  await page.reload();
+  await page.getByText(label, { exact:true }).locator('..').getByText('14', {exact:true}).waitFor();
+  assert.equal(requests, 1);
 });
 
 test('GitHub outage does not report zero commits', async (t) => {
@@ -497,7 +500,7 @@ test('cached GitHub values remain visible alongside the outage message', async (
       daily: Array.from({length:7}, (_, i) => ({date:'2026-01-0' + (i+1), commits:1})),
       updatedAt: new Date().toISOString(),
     };
-    localStorage.setItem('aki:github-momentum:v1', JSON.stringify({payload, cachedAt:Date.now()}));
+    localStorage.setItem('aki:github-momentum:v1', JSON.stringify({payload, cachedAt:Date.now() - 6 * 60_000}));
   });
   await page.goto(base + '/ja');
   await page.getByText(messages('ja').About.momentum.unavailable).first().waitFor({state:'attached'});
@@ -723,4 +726,89 @@ test('scrolling still moves the header highlight after translation replaces navi
   await links.last().locator('span.absolute').waitFor({state:'attached'});
   await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
   await links.last().locator('span.absolute').waitFor({state:'detached'});
+});
+
+test('article reload restores an archive link without a hydration mismatch', async t => {
+  const page = await fixture(t);
+  await page.addInitScript(() => sessionStorage.setItem('projectsReferrer','archive'));
+  await page.goto(base + '/ja/projects/example');
+  const links = page.getByRole('link', {name:messages('ja').ProjectDetail.backToArchive});
+  await links.nth(1).waitFor();
+  assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), ['/ja/projects','/ja/projects']);
+});
+
+test('clipboard denial and missing clipboard show a selectable fallback', async t => {
+  const page = await fixture(t);
+  for (const denied of [true,false]) {
+    await page.goto(base + '/ja');
+    await page.locator('footer a[href^="mailto:"]').first().waitFor({state:'attached'});
+    await page.evaluate(deny => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable:true,
+        value:deny ? {writeText: async () => {throw new DOMException('Denied','NotAllowedError')}} : undefined,
+      });
+    }, denied);
+    await page.locator('#about').getByRole('button',{name:'Discord',exact:true}).click();
+    const toast = page.locator('[data-sonner-toast]');
+    await toast.getByText(messages('ja').Contact.copyFailed).waitFor();
+    await toast.getByText('@xaki67').waitFor();
+  }
+});
+
+test('profile has one responsive layout and supports slide navigation with a keyboard', async t => {
+  const page = await fixture(t);
+  await page.goto(base + '/ja');
+  await page.locator('footer a[href^="mailto:"]').first().waitFor({state:'attached'});
+  const tabs = page.locator('#about [role=tab]');
+  assert.equal(await page.locator('#about img[alt="Aki profile"]').count(),1);
+  await page.locator('#about #momentum-fill').waitFor({state:'attached'});
+  await tabs.first().focus();
+  for (const [key, selected] of [['ArrowRight',1],['Home',0],['ArrowLeft',4],['ArrowRight',0],['End',4]]) {
+    await page.keyboard.press(key);
+    await page.waitForFunction(i => document.querySelectorAll('#about [role=tab]')[i] === document.activeElement &&
+      document.activeElement.getAttribute('aria-selected') === 'true', selected);
+  }
+  await page.setViewportSize({width:1366,height:900});
+  assert.equal(await tabs.last().getAttribute('aria-selected'),'true');
+});
+
+test('slideshow has an explicit pause control when motion is enabled', async t => {
+  const page = await fixture(t);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(base + '/ja');
+  const labels = messages('ja').About;
+  const pause = page.getByRole('button',{name:labels.pauseSlides});
+  await pause.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button',{name:labels.resumeSlides}).waitFor();
+  await page.keyboard.press('Enter');
+  await pause.waitFor();
+});
+
+test('small avatar previews use only supported pixel densities', async () => {
+  for (const width of [64,128,192]) {
+    const response = await fetch(base + '/media/cover?w=' + width);
+    assert.equal(await response.text(), 'preview' + width);
+  }
+  assert.equal((await fetch(base + '/media/cover?w=65')).status,404);
+});
+
+test('production chunks have debug IDs and private maps are not served', async () => {
+  const html = await (await fetch(base + '/ja')).text();
+  const paths = [...html.matchAll(/src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)].map(m => m[1]);
+  const path = paths.find(p => p.includes('turbopack-'));
+  assert.ok(path);
+  const code = await (await fetch(base + path)).text();
+  assert.doesNotMatch(code, /sourceMappingURL=/);
+  const id = code.match(/\/\/# debugId=([\da-f-]+)/i)?.[1];
+  assert.ok(id);
+  const archived = readFileSync(path.replace('/_next/static/', '.next/private-sourcemaps/'), 'utf8');
+  const file = archived.match(/sourceMappingURL=([\w.-]+\.js\.map)/)?.[1];
+  assert.ok(file);
+  const map = JSON.parse(readFileSync('.next/private-sourcemaps/chunks/' + file,'utf8'));
+  assert.equal(map.debugId, id);
+  for (const location of ['static','private-sourcemaps']) {
+    const response = await fetch(base + '/_next/' + location + '/chunks/' + file);
+    assert.equal(response.status, 404);
+  }
 });

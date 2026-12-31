@@ -1,7 +1,7 @@
 'use client';
 
 import { Link, useRouter } from '@/i18n/routing';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { canUseSharedElementTransitions, isPlainLeftClick, runRouteTransition, runViewTransition, shouldUseMobileRouteTransitions } from '@/lib/viewTransitions';
 import { navigationStateKeys, readSessionValue, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
 
@@ -15,15 +15,11 @@ type Props = {
 
 export default function BackToProjectsLink({ homeHref, archiveHref, className, homeLabel, archiveLabel }: Props) {
   const router = useRouter();
-  const [referrer] = useState(() =>
-    readSessionValue(navigationStateKeys.projectsReferrer)
-  );
-  const isArchive = referrer === 'archive';
+  const [isArchive, setIsArchive] = useState(false);
+  useLayoutEffect(() => {
+    setIsArchive(readSessionValue(navigationStateKeys.projectsReferrer) === 'archive');
+  }, []);
   const targetHref = isArchive ? archiveHref : homeHref;
-
-  useEffect(() => {
-    router.prefetch(targetHref);
-  }, [router, targetHref]);
 
   return (
     <Link

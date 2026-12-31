@@ -46,12 +46,12 @@ function CountUpNumber({
       const elapsed = time - startedAt;
       const progress = Math.min(1, elapsed / durationMs);
       const eased = easeOutExpo(progress);
-      if (el) el.textContent = String(Math.round(end * eased));
+      const text = String(Math.round(end * eased));
+      if (el && el.textContent !== text) el.textContent = text;
 
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        if (el) el.textContent = String(end);
         setIsDone(true);
       }
     };

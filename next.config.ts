@@ -34,6 +34,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Only the build wrapper enables maps. It removes them from the public directory before serving.
+  productionBrowserSourceMaps: process.env.PRIVATE_SOURCE_MAPS === '1',
+  turbopack: { debugIds: true },
   // The Sentry runtime resolves its own hook from Node's package directory.
   serverExternalPackages: ['@sentry/server-runtime-injection'],
   poweredByHeader: false,

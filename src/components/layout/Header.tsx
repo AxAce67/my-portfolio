@@ -170,24 +170,22 @@ export function Header() {
             }
         );
 
-        const currentSections = new Set<Element>();
-        
-        const updateObservedSections = () => {
-            const sections = Array.from(document.querySelectorAll<HTMLElement>('section[id]'));
-            sections.forEach((section) => {
-                if (!currentSections.has(section)) {
-                    observer.observe(section);
-                    currentSections.add(section);
-                }
-            });
+        // Sections can stream in later. Ignore text changes from the age and stats counters.
+        const observeSections = (root: Element) => {
+            if (root.matches('section[id]')) observer.observe(root);
+            root.querySelectorAll('section[id]').forEach(section => observer.observe(section));
         };
-
-        const mutationObserver = new MutationObserver(() => {
-            updateObservedSections();
+        const mutationObserver = new MutationObserver(records => {
+            for (const record of records) {
+                record.addedNodes.forEach(node => {
+                    if (node instanceof Element) observeSections(node);
+                });
+            }
         });
 
-        mutationObserver.observe(document.body, { childList: true, subtree: true });
-        updateObservedSections();
+        const main = document.getElementById('main-content') ?? document.body;
+        mutationObserver.observe(main, { childList: true, subtree: true });
+        observeSections(main);
 
         window.addEventListener('scroll', handleScroll, { passive: true });
         handleScroll();

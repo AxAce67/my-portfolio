@@ -43,7 +43,7 @@ export default function AdminDashboardShell({ children }: { children: ReactNode 
     if (legacyTab && legacyTab in LEGACY_TABS) router.replace(`${base}${LEGACY_TABS[legacyTab]}`);
   }, [base, legacyTab, router]);
 
-  if (loading) return null;
+  if (loading) return <div aria-busy="true" className="min-h-[36rem]" />;
   if (!user) return <LoginForm onSuccess={refresh} />;
 
   async function handleSignOut() {

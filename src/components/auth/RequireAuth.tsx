@@ -20,9 +20,7 @@ export default function RequireAuth({ children }: Props) {
     }
   }, [loading, locale, router, isAdmin]);
 
-  if (loading) return null;
-
-  if (!isAdmin) return null;
+  if (loading || !isAdmin) return <div aria-busy="true" className="min-h-[36rem]" />;
 
   return <>{children}</>;
 }

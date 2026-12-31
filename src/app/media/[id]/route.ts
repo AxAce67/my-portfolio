@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { ASSETS_BUCKET_ID } from '@/lib/appwrite/client';
-import { FILE_ID, IMAGE_WIDTHS } from '@/lib/content/publicImages';
+import { IMAGE_WIDTHS, AVATAR_WIDTHS } from '@/lib/content/imageWidths';
+import { FILE_ID } from '@/lib/content/publicImages';
 
 // Pictures of published articles. Asked for without any key, so storage refuses private files here too.
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT?.replace(/\/+$/, '');
   const project = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
   if (!endpoint || !project) return failed(503);
-  if (!FILE_ID.test(id) || (width !== null && !IMAGE_WIDTHS.some((offered) => String(offered) === width))) return failed(404);
+  if (!FILE_ID.test(id) || (width !== null && ![...IMAGE_WIDTHS, ...AVATAR_WIDTHS].some((offered) => String(offered) === width))) return failed(404);
 
   const query = new URLSearchParams({ project, ...(width ? { width, output: 'webp', quality: '78' } : {}) });
   try {

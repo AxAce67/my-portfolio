@@ -108,6 +108,7 @@ async function fetchPublishedActiveProjects(): Promise<HomeActiveProject[]> {
     tableId: ACTIVE_PROJECTS_TABLE_ID,
     queries: [
       Query.equal('is_published', true),
+      Query.select(['name', 'stage']),
       Query.orderAsc('display_order'),
       Query.orderAsc('$createdAt'),
     ],
@@ -222,6 +223,7 @@ export async function getSiteSettings(): Promise<{ avatarUrl: string | null }> {
       databaseId: DATABASE_ID,
       tableId: SITE_SETTINGS_TABLE_ID,
       rowId: 'main',
+      queries: [Query.select(['avatar_url'])],
     });
     return { avatarUrl: row.avatar_url ? publicImageUrl(row.avatar_url) : null };
   } catch (error) {
@@ -243,7 +245,7 @@ export async function getMutualLinks(): Promise<MutualLink[] | null> {
     const rows = await listRows<MutualLinkRow>({
       databaseId: DATABASE_ID,
       tableId: MUTUAL_LINKS_TABLE_ID,
-      queries: [Query.orderAsc('display_order'), Query.orderAsc('$createdAt')],
+      queries: [Query.select(['name', 'url', 'description', 'banner_url']), Query.orderAsc('display_order'), Query.orderAsc('$createdAt')],
     });
     // rendered as plain <a href>: drop anything but http(s) so javascript:/data: never becomes clickable
     return rows.rows.filter((row) => /^https?:\/\//i.test(row.url ?? '')).map((row) => ({

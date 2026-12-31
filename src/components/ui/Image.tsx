@@ -1,5 +1,5 @@
 import { ImgHTMLAttributes } from 'react';
-import { IMAGE_WIDTHS } from '@/lib/content/publicImages';
+import { IMAGE_WIDTHS } from '@/lib/content/imageWidths';
 
 type ImageProps = ImgHTMLAttributes<HTMLImageElement> & {
   fill?: boolean;
