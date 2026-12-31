@@ -20,8 +20,11 @@ console.log(`Verified ${verified} JavaScript source maps`);
 
 if (!process.argv.includes('--check')) {
   if (!process.env.SENTRY_AUTH_TOKEN) throw new Error('SENTRY_AUTH_TOKEN must be supplied by the deployment environment.');
+  const build = (await readFile('.next/BUILD_ID', 'utf8')).trim();
+  if (!/^[a-zA-Z0-9_-]{1,100}$/.test(build)) throw new Error('Invalid Next.js build ID');
   const url = 'https://errors.aki.sh';
   execFileSync('glitchtip-cli', [
     '--url', url, 'sourcemaps', 'upload', directory, '--org', 'main', '--project', 'akis-portfolio',
+    '--release', `portfolio@${build}`, '--url-prefix', '~/_next/static/chunks', '--wait',
   ], { stdio: 'inherit', env: { ...process.env, SENTRY_URL: url } });
 }

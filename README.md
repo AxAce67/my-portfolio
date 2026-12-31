@@ -28,4 +28,6 @@ cp -n .env.example .env.local
 
 `npm run build` はブラウザ向けソースマップと対応する JavaScript を `.next/private-sourcemaps/` に保存し、公開する `.next/static/` からマップを取り除きます。元のソースを含むため、非公開のビルド成果物として扱います。配信対象のビルドで `npm run sourcemaps:check` を実行すると、各ファイルのデバッグ ID を照合できます。
 
-GlitchTip への送信は任意です。[GlitchTip CLI](https://glitchtip.com/documentation/cli/) と `SENTRY_AUTH_TOKEN` を利用できる非公開の実行環境で、配信するビルドと同じ成果物に対して `npm run sourcemaps:upload` を実行します。送信先は errors.aki.sh の main / akis-portfolio です。トークンはビルド時や通常のテストには不要です。
+本番ではデプロイ後にホスト側のタイマーが約2分間隔で新しいビルドを確認し、ブラウザ用の JavaScript とマップを GlitchTip に送信します。アプリや GitHub Actions に送信用トークンを設定する必要はありません。
+
+手動で再送する場合は、[GlitchTip CLI](https://glitchtip.com/documentation/cli/) と `SENTRY_AUTH_TOKEN` を利用できる非公開の実行環境で、配信するビルドと同じ成果物に対して `npm run sourcemaps:upload` を実行します。送信先は errors.aki.sh の main / akis-portfolio です。トークンはビルド時や通常のテストには不要です。
