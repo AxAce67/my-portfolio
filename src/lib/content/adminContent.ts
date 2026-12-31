@@ -14,32 +14,11 @@ import {
 } from '@/lib/appwrite/client';
 import { parseContentJson } from '@/lib/content/publicContent';
 import { parseTranslations, type ProjectTranslations } from '@/lib/content/translations';
+import type { ProjectRow, ActiveProjectRow, MutualLinkRow, ProjectKind } from './rows';
+import type { ProjectStatusValue as ProjectStatus } from '@/lib/projectStatus';
 
-export type ProjectStatus = 'idea' | 'design' | 'development' | 'running' | 'completed' | 'on_hold';
-export type ProjectKind = 'project' | 'service';
-
-type ProjectRow = Models.Row & {
-  title: string | null;
-  description: string | null;
-  content_md: string | null;
-  content_json: string | null;
-  thumbnail_url: string | null;
-  is_published: boolean | null;
-  status: ProjectStatus | null;
-  tags: string[] | null;
-  kind: ProjectKind | null;
-  service_url: string | null;
-  translations: string | null;
-  content_md_en: string | null;
-  content_json_en: string | null;
-};
-
-type ActiveProjectRow = Models.Row & {
-  name: string | null;
-  stage: number | null;
-  display_order: number | null;
-  is_published: boolean | null;
-};
+export type { ProjectStatus };
+export type { ProjectKind } from './rows';
 
 export type AdminProjectSummary = {
   id: string;
@@ -325,14 +304,6 @@ export async function updateSiteAvatar(avatarUrl: string): Promise<void> {
     () => tablesDB.updateRow({ databaseId: DATABASE_ID, tableId, rowId: 'main', data: { avatar_url: avatarUrl } }));
   if (existing.avatarUrl !== avatarUrl) await removeUnusedAssets(assetIds(existing));
 }
-
-type MutualLinkRow = Models.Row & {
-  name: string | null;
-  url: string | null;
-  description: string | null;
-  banner_url: string | null;
-  display_order: number | null;
-};
 
 export type AdminMutualLink = {
   id: string;

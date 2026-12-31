@@ -1,0 +1,147 @@
+@layer utilities {
+  /* ========== Legal Pages (License, Terms) ========== */
+
+  .legal-page {
+    min-height: 80vh;
+    padding: 7rem 1.5rem 5rem;
+    view-transition-name: legal-page;
+  }
+
+  .legal-document {
+    max-width: 44rem;
+    margin: 0 auto;
+  }
+
+  /* Back link */
+  .legal-doc-back {
+    display: inline-block;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    margin-bottom: 2rem;
+    transition: color 0.2s ease;
+  }
+
+  .legal-doc-back:hover {
+    color: var(--foreground);
+  }
+
+  /* Document header */
+  .legal-doc-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--foreground);
+  }
+
+  .legal-doc-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+
+  .legal-doc-meta {
+    font-family: var(--font-geist-mono);
+  }
+
+  /* Sections */
+  .legal-doc-body {
+    counter-reset: none;
+  }
+
+  .legal-doc-section {
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legal-doc-section:last-child {
+    border-bottom: none;
+  }
+
+  .legal-doc-heading {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+
+  .legal-doc-num {
+    font-weight: 500;
+    margin-right: 0.5rem;
+    font-size: 0.9em;
+  }
+
+  .legal-doc-text {
+    font-size: 0.9rem;
+    line-height: 2;
+    color: var(--foreground);
+    opacity: 0.85;
+  }
+
+  /* Table for libraries */
+  .legal-doc-table {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .legal-doc-table thead {
+    border-bottom: 2px solid var(--foreground);
+  }
+
+  .legal-doc-table th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground);
+  }
+
+  .legal-doc-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+  }
+
+  .legal-doc-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .legal-doc-table code {
+    font-family: var(--font-geist-mono);
+    font-size: 0.8rem;
+    padding: 0.15rem 0.4rem;
+    background: var(--muted);
+    border-radius: 0.25rem;
+  }
+
+  .legal-doc-link {
+    color: var(--muted-foreground);
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: color 0.2s ease;
+  }
+
+  .legal-doc-link:hover {
+    color: var(--foreground);
+  }
+
+  @media (max-width: 640px) {
+    .legal-page {
+      padding: calc(6.75rem + env(safe-area-inset-top)) 1.25rem 3rem;
+    }
+
+    .legal-doc-title {
+      font-size: 1.6rem;
+    }
+
+    .legal-doc-table th,
+    .legal-doc-table td {
+      padding: 0.5rem 0.625rem;
+    }
+  }
+}

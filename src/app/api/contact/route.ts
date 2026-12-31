@@ -2,9 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { readJson } from '@/lib/server/readJson';
 import { contactLimits as LIMITS } from '@/lib/contact';
 import { isAppLocale } from '@/i18n/locales';
-import { CONTACT_MESSAGES_TABLE_ID, DATABASE_ID } from '@/lib/appwrite/client';
-
-// the widget alone doesn't stop scripts posting directly, so verify Turnstile here; saving to the inbox or ntfy either counts as delivered
+import { deliverContact, verifyTurnstile } from '@/lib/server/contact';
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
@@ -44,69 +42,6 @@ function field(body: Record<string, unknown>, key: keyof typeof LIMITS): string 
   return value.length <= LIMITS[key] ? value : null;
 }
 
-async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return false;
-
-  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    signal: AbortSignal.timeout(8000),
-    body: new URLSearchParams({ secret, response: token, ...(ip !== 'unknown' ? { remoteip: ip } : {}) }),
-    cache: 'no-store',
-  });
-  if (!response.ok) return false;
-  const result = (await response.json()) as { success?: boolean };
-  return result.success === true;
-}
-
-type ContactMessage = { name: string; email: string; subject: string; message: string; locale: string };
-
-async function saveMessage(input: ContactMessage): Promise<string | null> {
-  const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
-  const project = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
-  const key = process.env.APPWRITE_CONTACT_API_KEY;
-  if (!endpoint || !project || !key) return null;
-
-  const response = await fetch(`${endpoint}/tablesdb/${DATABASE_ID}/tables/${CONTACT_MESSAGES_TABLE_ID}/rows`, {
-    method: 'POST',
-    signal: AbortSignal.timeout(8000),
-    headers: { 'Content-Type': 'application/json', 'X-Appwrite-Project': project, 'X-Appwrite-Key': key },
-    body: JSON.stringify({ rowId: 'unique()', data: { ...input, status: 'new' } }),
-    cache: 'no-store',
-  });
-  if (!response.ok) return null;
-  const row = (await response.json()) as { $id?: string };
-  return row.$id ?? null;
-}
-
-async function notifyNtfy(input: ContactMessage, saved: boolean): Promise<boolean> {
-  const url = process.env.NTFY_URL;
-  const token = process.env.NTFY_CONTACT_TOKEN;
-  if (!url || !token) return false;
-
-  const from = input.email ? `${input.name} <${input.email}>` : input.name;
-  // the inbox has the full text, so ntfy only needs a preview
-  const body = saved
-    ? `${from}\n\n${input.message.length > 400 ? `${input.message.slice(0, 400)}…` : input.message}`
-    : `⚠️ 受信箱への保存に失敗したので、全文をここに残します。\n${from}\n\n${input.message}`;
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aki.sh';
-
-  const response = await fetch(url, {
-    method: 'POST',
-    signal: AbortSignal.timeout(8000),
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({
-      topic: 'contact',
-      title: `✉️ aki.sh：${input.subject}`.slice(0, 250),
-      message: body,
-      priority: 4,
-      click: `${site}/ja/admin/inbox`,
-    }),
-    cache: 'no-store',
-  });
-  return response.ok;
-}
-
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
   try {
@@ -139,9 +74,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: false, error: 'turnstile' }, { status: 403 });
     }
     const input = { name, email, subject, message, locale };
-    const savedId = await saveMessage(input).catch(() => null);
-    const notified = await notifyNtfy(input, savedId !== null).catch(() => false);
-    if (!savedId && !notified) {
+    if (!(await deliverContact(input))) {
       return NextResponse.json({ ok: false, error: 'delivery' }, { status: 502 });
     }
   } catch {

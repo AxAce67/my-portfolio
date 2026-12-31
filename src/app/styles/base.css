@@ -1,0 +1,143 @@
+@layer utilities {
+  :root {
+    /* --font-geist-sans / --font-geist-mono come from next/font (app/fonts.ts) */
+
+    --background: #0f0f0f;
+    --background-rgb: 15 15 15;
+    --foreground: #fafafa;
+    --foreground-rgb: 250 250 250;
+    color-scheme: dark;
+
+    --muted: #1a1a1a;
+    --muted-foreground: #a3a3a3;
+
+    --card: #171717;
+    --card-foreground: #fafafa;
+
+    --border: #262626;
+    --border-hover: #525252;
+
+    --accent: #fafafa;
+    --accent-muted: #a3a3a3;
+    --hero-accent-rgb: 122 188 255;
+    --hero-accent-soft-rgb: 102 222 187;
+    --hero-glow-rgb: 200 220 255;
+    --hero-grid-line: rgba(255, 255, 255, 0.12);
+    --hero-title-from: #ffffff;
+    --hero-title-to: #c8dcff;
+
+    --grid-color: rgba(255, 255, 255, 0.02);
+
+    --hero-bg: #000000;
+    --hero-fg: #ffffff;
+    --hero-border: rgba(255, 255, 255, 0.08);
+    --hero-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .light {
+    --background: #f4f4f5;
+    --background-rgb: 244 244 245;
+    --foreground: #0a0a0a;
+    --foreground-rgb: 10 10 10;
+    color-scheme: light;
+
+    --muted: #e4e4e7;
+    --muted-foreground: #61616b;
+
+    --card: #ffffff;
+    --card-foreground: #0a0a0a;
+
+    --border: #e4e4e7;
+    --border-hover: #a1a1aa;
+
+    --accent: #0a0a0a;
+    --accent-muted: #52525b;
+    --hero-accent-rgb: 36 118 186;
+    --hero-accent-soft-rgb: 34 148 112;
+    --hero-glow-rgb: 180 200 240;
+    --hero-grid-line: rgba(0, 0, 0, 0.08);
+    --hero-title-from: #0a0a0a;
+    --hero-title-to: #3a5a80;
+
+    --grid-color: rgba(0, 0, 0, 0.03);
+
+    --hero-bg: #ffffff;
+    --hero-fg: #000000;
+    --hero-border: rgba(0, 0, 0, 0.05);
+    --hero-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+  }
+
+  /* ========== Base Styles ========== */
+
+  /* no universal reset here: in the utilities layer it would cancel space-y-* / space-x-* */
+
+  html {
+    scroll-behavior: auto;
+    background: var(--background);
+    scrollbar-gutter: stable;
+    overflow-x: clip;
+  }
+
+  body {
+    color: var(--foreground);
+    background: var(--background);
+    /* no overflow-y: any scroll value makes body a scroll container and breaks position: sticky */
+    overflow-x: clip;
+    /* Japanese uses the device font; a web font was ~550KB and delayed the first paint on phones */
+    font-family:
+      var(--font-geist-sans),
+      -apple-system,
+      'Hiragino Sans',
+      'Hiragino Kaku Gothic ProN',
+      'Noto Sans JP',
+      'Noto Sans CJK JP',
+      'Yu Gothic UI',
+      'Yu Gothic',
+      'Meiryo',
+      system-ui,
+      sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* text fields draw their own focus ring; both together read as a double ring */
+  :where(a, button, select, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--foreground-rgb) / 0.85);
+    outline-offset: 3px;
+  }
+
+  /* Phones: no grey flash on tap */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Chromium's text-spacing-trim squeezes 。！ against adjacent text */
+  html[lang='ja'] body {
+    letter-spacing: 0.04em;
+    text-spacing-trim: space-all;
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 80;
+    border: 1px solid var(--border);
+    background: rgb(var(--background-rgb) / 0.96);
+    color: var(--foreground);
+    border-radius: 999px;
+    padding: 0.65rem 0.95rem;
+    font-size: 0.75rem;
+    transform: translateY(-150%);
+    transition: transform 0.2s ease;
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+}

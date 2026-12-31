@@ -1,0 +1,162 @@
+@layer utilities {
+  /* ========== Grid Background ========== */
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(
+      circle,
+      var(--grid-color) 1px,
+      transparent 1px
+    );
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (max-width: 768px) {
+    body::before {
+      display: none;
+    }
+  }
+
+  /* ========== Scrollbar ========== */
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+
+  /* ========== Selection ========== */
+
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+@layer utilities {
+  /* ========== Contact success ========== */
+
+  @keyframes successCountdownShrink {
+    from {
+      transform: scaleX(1);
+    }
+
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  .contact-success-modal {
+    animation: contactSuccessModalIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes contactSuccessModalIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .contact-success-icon {
+    animation: contactSuccessIconIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.05s
+      both;
+  }
+
+  @keyframes contactSuccessIconIn {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-success-modal,
+    .contact-success-icon {
+      animation: none;
+    }
+  }
+
+  /* ========== 404 Page ========== */
+
+  .not-found-numeral {
+    font-family: var(--font-geist-mono), monospace;
+    font-weight: 700;
+    font-size: clamp(4.5rem, 18vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    margin: 0.25rem 0 1.5rem;
+    background: linear-gradient(
+      135deg,
+      var(--hero-title-from),
+      var(--hero-title-to)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ========== Footer Animations ========== */
+
+  @media (max-width: 640px) {
+    section[id] {
+      scroll-margin-top: 4.75rem;
+    }
+
+    .locale-select__trigger {
+      padding-inline: 0.55rem 0.45rem;
+    }
+
+    .locale-select__trigger-code {
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+    }
+
+    .locale-select__menu {
+      right: 0;
+      left: auto;
+      width: min(14rem, calc(100vw - 1rem));
+    }
+
+    .locale-select__option {
+      padding: 0.65rem 0.7rem;
+      gap: 0.7rem;
+    }
+
+    .locale-select__option-name {
+      font-size: 0.78rem;
+    }
+
+    .cf-turnstile {
+      max-width: 100%;
+      overflow: hidden;
+    }
+  }
+}

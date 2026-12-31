@@ -18,7 +18,7 @@ export default async function LocaleLayout({
   if (!isAppLocale(locale)) notFound();
 
   return (
-    <ClientShell locale={locale as AppLocale} messages={getClientMessages(locale as AppLocale)}>
+    <ClientShell initialYear={new Date().getUTCFullYear()} locale={locale as AppLocale} messages={getClientMessages(locale as AppLocale)}>
       {children}
     </ClientShell>
   );

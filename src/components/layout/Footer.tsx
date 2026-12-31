@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { contactEmail } from '@/lib/contact';
 import { useTranslations } from '@/hooks/useTranslations';
 import { ArrowUpRight, Mail } from 'lucide-react';
@@ -63,12 +63,13 @@ function rememberHomeScroll() {
     }
 }
 
-export function Footer() {
+export function Footer({ initialYear }: { initialYear: number }) {
     const t = useTranslations('Footer');
     const aboutT = useTranslations('About');
     const heroT = useTranslations('Hero');
     const contactT = useTranslations('Contact');
-    const year = new Date().getFullYear();
+    const [year, setYear] = useState(initialYear);
+    useEffect(() => setYear(new Date().getUTCFullYear()), []);
     // third-party counter: hide it on failure, including before React attached onError
     const counterRef = useRef<HTMLImageElement>(null);
     useEffect(() => {

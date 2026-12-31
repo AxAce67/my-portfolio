@@ -15,10 +15,6 @@ import ContentUnavailable from '@/components/projects/ContentUnavailable';
 import DeleteProjectButton from '@/components/dashboard/DeleteProjectButton';
 import { PROJECT_STATUSES, PROJECT_STATUS_BADGE_CLASS } from '@/lib/projectStatus';
 
-const statusBadgeClass: Record<ProjectStatus, string> = PROJECT_STATUS_BADGE_CLASS;
-
-const statusFilterOptions: ProjectStatus[] = [...PROJECT_STATUSES];
-
 /** The projects tab of the dashboard (/admin). */
 export default function AdminProjectsPage() {
   const t = useTranslations('Dashboard');
@@ -106,7 +102,7 @@ export default function AdminProjectsPage() {
             className="bg-transparent border border-border rounded-lg pl-3 py-1.5 text-xs"
           >
             <option value="all">{t('projects.filterAll')}</option>
-            {statusFilterOptions.map((status) => (
+            {PROJECT_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {tStatus(status)}
               </option>
@@ -143,7 +139,7 @@ export default function AdminProjectsPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate group-hover:underline underline-offset-4">{project.title}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded-sm ${statusBadgeClass[project.status]}`}>
+                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded-sm ${PROJECT_STATUS_BADGE_CLASS[project.status]}`}>
                         {tStatus(project.status)}
                       </span>
                       {project.kind === 'service' && (

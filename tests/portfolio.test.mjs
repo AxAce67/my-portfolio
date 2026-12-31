@@ -14,8 +14,8 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-async function fixture(t, mock = () => null) {
-  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
+async function fixture(t, mock = () => null, timezoneId) {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce', timezoneId });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   t.after(async () => {
@@ -313,12 +313,75 @@ test('non-admin accounts cannot load editor, inbox or dashboard data', async (t)
   assert.deepEqual(reads, []);
 });
 
+test('mobile and desktop share a single GitHub refresh and cache its result', async (t) => {
+  const page = await fixture(t);
+  let requests = 0;
+  const payload = {
+    ok: true, username: 'example', weeklyCommits: 14, streakDays: 7, source: 'graphql',
+    daily: Array.from({ length: 7 }, (_, i) => ({ date: '2026-01-0' + (i + 1), commits: 2 })),
+    updatedAt: '2026-01-07T12:00:00Z',
+  };
+  await page.route('**/api/github/momentum', route => {
+    requests++;
+    return route.fulfill({ json: payload });
+  });
+  await page.goto(base + '/ja');
+  const label = messages('ja').About.momentum.weeklyCommits;
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    const card = page.getByText(label, { exact: true }).filter({ visible: true }).locator('..');
+    await card.getByText('14', { exact: true }).waitFor();
+  }
+  assert.equal(requests, 1);
+  const cached = await page.evaluate(() => JSON.parse(localStorage.getItem('aki:github-momentum:v1')));
+  assert.deepEqual(cached.payload, payload);
+});
+
 test('GitHub outage does not report zero commits', async (t) => {
   const page = await fixture(t);
   await page.goto(base + '/ja');
   await page.getByText(messages('ja').About.momentum.unavailable).first().waitFor({state:'attached'});
   const card = page.getByText(messages('ja').About.momentum.weeklyCommits).first();
   assert.equal(await card.locator('..').locator('p').first().textContent(), '—');
+});
+
+test('project dates agree with the server across midnight in western time zones', async (t) => {
+  const page = await fixture(t, undefined, 'America/Los_Angeles');
+  await page.goto(base + '/en/projects/example');
+  // Wait for hydration by opening the menu before checking the rendered dates.
+  await page.locator('.locale-select__trigger:visible').first().click();
+  await page.locator('.locale-select__trigger[aria-expanded=true]:visible').first().waitFor();
+  const article = await page.locator('main').innerText();
+  assert.match(article, /Created Jan 1, 2026/);
+  assert.match(article, /Updated Jan 2, 2026/);
+});
+
+test('contact preview can be cancelled, then confirmed once with a fresh token', async (t) => {
+  const page = await fixture(t);
+  const sent = [];
+  await page.route('**/api/contact', route => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.goto(base + '/en');
+  const fields = { name: 'Test', email: '', subject: 'Example', message: 'Test message' };
+  for (const [key, value] of Object.entries(fields)) await page.locator('#contact-' + key).fill(value);
+  const preview = page.locator('#contact-form button[type=submit]');
+  await page.waitForFunction(() => typeof window.onTurnstileSuccess === 'function');
+  await page.locator('#contact-form [data-sitekey]').waitFor({ state: 'attached' });
+  await page.evaluate(() => window.onTurnstileSuccess('first'));
+  await preview.click();
+  await page.locator('#contact-preview-title').waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(sent.length, 0);
+  await page.evaluate(() => window.onTurnstileSuccess('second'));
+  await preview.click();
+  await page.getByRole('dialog').getByRole('button', { name: messages('en').Contact.confirmSend }).click();
+  await page.locator('#contact-success-title').waitFor();
+  assert.deepEqual(sent, [{ ...fields, token: 'second', locale: 'en' }]);
+  assert.equal(await page.locator('#contact-message').inputValue(), '');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
 });
 
 test('oversized contact submissions are rejected before delivery', async () => {

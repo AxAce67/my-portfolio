@@ -1,268 +1,22 @@
 'use client';
 
 import { useTranslations } from '@/hooks/useTranslations';
-import { useLocale } from '@/hooks/useLocale';
-import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { CheckCircle2, Send } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { contactLimits } from '@/lib/contact';
 import { ContactMethods } from '@/components/home/ContactMethods';
-
-const SUCCESS_MODAL_MS = 5000;
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ');
-
-function getFocusableElements(container: HTMLElement) {
-  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) => !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true',
-  );
-}
+import { useContactForm } from './useContactForm';
+import { SUCCESS_MODAL_MS, useContactDialogs } from './useContactDialogs';
 
 export default function ContactSection() {
   const t = useTranslations('Contact');
-  const locale = useLocale();
-  const [messageLength, setMessageLength] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitState, setSubmitState] = useState<'idle' | 'success' | 'error' | 'turnstile'>('idle');
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [successRunId, setSuccessRunId] = useState(0);
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState<{
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-    token: string;
-    honeypot: string;
-    elapsedMs: number;
-  } | null>(null);
-  const formRef = useRef<HTMLFormElement | null>(null);
-  const mountedAtRef = useRef(Date.now());
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const previewDialogRef = useRef<HTMLDivElement | null>(null);
-  const successDialogRef = useRef<HTMLDivElement | null>(null);
-  const lastFocusedElementRef = useRef<HTMLElement | null>(null);
-  const [shouldLoadTurnstile, setShouldLoadTurnstile] = useState(false);
-  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShouldLoadTurnstile(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '240px 0px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    window.onTurnstileSuccess = (token: string) => {
-      setTurnstileToken(token);
-      setSubmitState('idle');
-    };
-    window.onTurnstileExpired = () => {
-      setTurnstileToken('');
-      setSubmitState('turnstile');
-    };
-    window.onTurnstileError = () => {
-      setTurnstileToken('');
-      setSubmitState('turnstile');
-    };
-
-    return () => {
-      delete window.onTurnstileSuccess;
-      delete window.onTurnstileExpired;
-      delete window.onTurnstileError;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (submitState === 'success') {
-      setSuccessRunId((prev) => prev + 1);
-      setShowSuccessModal(true);
-    }
-  }, [submitState]);
-
-  useEffect(() => {
-    if (!showSuccessModal) return;
-    const timerId = window.setTimeout(() => {
-      setShowSuccessModal(false);
-      setSubmitState('idle');
-    }, SUCCESS_MODAL_MS);
-    return () => window.clearTimeout(timerId);
-  }, [showSuccessModal]);
-
-  useEffect(() => {
-    const dialog = isPreviewOpen ? previewDialogRef.current : showSuccessModal ? successDialogRef.current : null;
-    if (!dialog) {
-      return;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    lastFocusedElementRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    document.body.style.overflow = 'hidden';
-
-    const focusableElements = getFocusableElements(dialog);
-    (focusableElements[0] ?? dialog).focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (isPreviewOpen && !isSubmitting) {
-          event.preventDefault();
-          setIsPreviewOpen(false);
-        } else if (showSuccessModal) {
-          event.preventDefault();
-          setShowSuccessModal(false);
-          setSubmitState('idle');
-        }
-        return;
-      }
-
-      if (event.key !== 'Tab') {
-        return;
-      }
-
-      const currentFocusable = getFocusableElements(dialog);
-      if (currentFocusable.length === 0) {
-        event.preventDefault();
-        dialog.focus();
-        return;
-      }
-
-      const first = currentFocusable[0];
-      const last = currentFocusable[currentFocusable.length - 1];
-      const activeElement = document.activeElement;
-
-      if (event.shiftKey && activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      lastFocusedElementRef.current?.focus();
-      lastFocusedElementRef.current = null;
-    };
-  }, [isPreviewOpen, isSubmitting, showSuccessModal]);
-
-  const closeSuccessModal = () => {
-    setShowSuccessModal(false);
-    setSubmitState('idle');
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isSubmitting || isPreviewOpen) return;
-
-    setSubmitState('idle');
-
-    const form = event.currentTarget;
-    formRef.current = form;
-    const formData = new FormData(form);
-    const honeypot = String(formData.get('_gotcha') ?? '').trim();
-    const elapsedMs = Date.now() - mountedAtRef.current;
-    const name = String(formData.get('name') ?? '').trim();
-    const email = String(formData.get('email') ?? '').trim();
-    const subject = String(formData.get('subject') ?? '').trim();
-    const message = String(formData.get('message') ?? '').trim();
-    const token = String(formData.get('cf-turnstile-response') ?? turnstileToken ?? '').trim();
-
-    if (!name || !subject || !message) {
-      setSubmitState('error');
-      return;
-    }
-
-    if (!turnstileSiteKey || !token) {
-      setSubmitState('turnstile');
-      return;
-    }
-
-    setPendingPayload({ name, email, subject, message, token, honeypot, elapsedMs });
-    setIsPreviewOpen(true);
-  };
-
-  const confirmSubmit = async () => {
-    if (!pendingPayload) return;
-
-    // honeypot tripped: pretend it worked
-    if (pendingPayload.honeypot) {
-      formRef.current?.reset();
-      setMessageLength(0);
-      window.turnstile?.reset();
-      setTurnstileToken('');
-      setSubmitState('success');
-      setIsPreviewOpen(false);
-      setPendingPayload(null);
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitState('idle');
-
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: pendingPayload.name,
-          email: pendingPayload.email,
-          subject: pendingPayload.subject,
-          message: pendingPayload.message,
-          token: pendingPayload.token,
-          locale,
-        }),
-      });
-
-      const result = await response.json().catch(() => null);
-
-      if (response.ok && result?.ok) {
-        formRef.current?.reset();
-        setMessageLength(0);
-        window.turnstile?.reset();
-        setTurnstileToken('');
-        setSubmitState('success');
-        setIsPreviewOpen(false);
-        setPendingPayload(null);
-      } else {
-        // Turnstile tokens are single-use
-        window.turnstile?.reset();
-        setTurnstileToken('');
-        setIsPreviewOpen(false);
-        setSubmitState(result?.error === 'turnstile' ? 'turnstile' : 'error');
-      }
-    } catch {
-      window.turnstile?.reset();
-      setTurnstileToken('');
-      setIsPreviewOpen(false);
-      setSubmitState('error');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    formRef, sectionRef, messageLength, setMessageLength, isSubmitting, submitState, setSubmitState,
+    isPreviewOpen, setIsPreviewOpen, pendingPayload, handleSubmit, confirmSubmit,
+    turnstileSiteKey, shouldLoadTurnstile,
+  } = useContactForm();
+  const { previewDialogRef, successDialogRef, showSuccessModal, closeSuccessModal } =
+    useContactDialogs(isPreviewOpen, setIsPreviewOpen, isSubmitting, submitState, setSubmitState);
 
   return (
     <section id="contact" ref={sectionRef} className="py-10 sm:py-12 lg:py-16">
@@ -473,7 +227,6 @@ export default function ContactSection() {
 
               <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  key={successRunId}
                   className="h-full success-countdown-bar"
                   style={{ animationDuration: `${SUCCESS_MODAL_MS}ms` }}
                 />

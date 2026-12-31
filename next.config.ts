@@ -34,6 +34,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The Sentry runtime resolves its own hook from Node's package directory.
+  serverExternalPackages: ['@sentry/server-runtime-injection'],
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

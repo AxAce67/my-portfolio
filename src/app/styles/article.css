@@ -1,0 +1,270 @@
+@utility article-content {
+  /* Project article page */
+  font-size: 0.98rem;
+  line-height: 1.95;
+
+  & h1 {
+    margin-top: 2rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  & h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  & h3 {
+    margin-top: 2rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  & h1 {
+    font-size: 1.75rem;
+  }
+  & h2 {
+    font-size: 1.35rem;
+  }
+  & h3 {
+    font-size: 1.1rem;
+  }
+
+  & p {
+    margin-top: 0.95rem;
+    color: rgb(from var(--foreground) r g b / 0.96);
+  }
+
+  & ul {
+    margin-top: 1rem;
+    padding-left: 1.4rem;
+    color: rgb(from var(--foreground) r g b / 0.96);
+  }
+
+  & ol {
+    margin-top: 1rem;
+    padding-left: 1.4rem;
+    color: rgb(from var(--foreground) r g b / 0.96);
+  }
+
+  & ul {
+    list-style-type: disc;
+  }
+  & ol {
+    list-style-type: decimal;
+  }
+
+  & li + li {
+    margin-top: 0.35rem;
+  }
+
+  & blockquote {
+    margin-top: 1.2rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--border);
+    color: var(--muted-foreground);
+  }
+
+  & pre {
+    margin-top: 1.2rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--muted);
+    overflow-x: auto;
+  }
+
+  & code {
+    font-family: var(--font-geist-mono), monospace;
+    font-size: 0.92em;
+  }
+
+  & hr {
+    margin-top: 1.5rem;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  & a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  content-visibility: auto;
+  contain-intrinsic-size: 1000px;
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.2rem;
+    font-size: 0.93em;
+  }
+
+  & td {
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  & th {
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  /* the article already has a divider above it */
+  & > :first-child,
+  & > :first-child > :first-child {
+    margin-top: 0;
+  }
+
+  & .bn-container {
+    border: 0;
+    background: transparent;
+  }
+
+  & .bn-editor {
+    padding: 0;
+  }
+
+  & .bn-block-content {
+    padding: 1px 0;
+  }
+}
+
+@utility back-link {
+  /* negative margin keeps the text aligned with the content edge */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: -0.65rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+
+  &:hover {
+    color: var(--foreground);
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+}
+
+@utility markdown-article-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+@utility bn-figure {
+  margin-top: 1.2rem;
+}
+
+@utility bn-figcaption {
+  margin-top: 0.4rem;
+  text-align: center;
+  font-size: 0.82em;
+  color: var(--muted-foreground);
+}
+
+@utility bn-table-wrap {
+  overflow-x: auto;
+}
+
+@utility bn-check-list {
+  list-style: none;
+  padding-left: 0;
+  margin-top: 1rem;
+}
+
+@utility bn-check-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+@utility bn-check-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  border: 1.5px solid var(--border);
+  border-radius: 3px;
+  flex-shrink: 0;
+  font-size: 0.75em;
+  color: var(--foreground);
+}
+
+@utility bn-check-text--done {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+@utility bn-container {
+  .article-content & {
+    border: 0;
+    background: transparent;
+  }
+}
+
+@utility bn-editor {
+  .article-content & {
+    padding: 0;
+  }
+}
+
+@utility bn-block-content {
+  .article-content & {
+    padding: 1px 0;
+  }
+}
+
+@utility project-editor-blocknote {
+  /* BlockNote's scoped selectors: .article-content's tag selectors would also hit the slash menu and toolbar */
+  & .bn-editor {
+    min-height: 0;
+    padding: 0;
+    font-size: 0.98rem;
+    line-height: 1.95;
+  }
+
+  & [data-content-type='heading'][data-level='1'] {
+    --level: 1.75rem;
+  }
+  & [data-content-type='heading'][data-level='2'] {
+    --level: 1.35rem;
+  }
+  & [data-content-type='heading'][data-level='3'] {
+    --level: 1.1rem;
+  }
+
+  @media (max-width: 640px) {
+    & .bn-editor {
+      padding-inline: 0;
+    }
+  }
+}

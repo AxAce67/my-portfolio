@@ -14,33 +14,13 @@ import {
   localizeBody, localizeText, parseTranslations, searchLocales, type ContentLocale,
 } from '@/lib/content/translations';
 import { publicBlockImages, publicImageUrl, publicMarkdownImages } from '@/lib/content/publicImages';
+import type { ProjectRow, ActiveProjectRow, MutualLinkRow, ProjectKind } from './rows';
 
-type ProjectRow = Models.Row & {
-  title: string | null;
-  description: string | null;
-  content_md: string | null;
-  content_json: string | null;
-  thumbnail_url: string | null;
-  is_published: boolean | null;
-  status: string | null;
-  tags: string[] | null;
-  kind: string | null;
-  service_url: string | null;
-  translations: string | null;
-  content_md_en: string | null;
-  content_json_en: string | null;
-};
-
-export type ProjectKind = 'project' | 'service';
+export type { ProjectKind } from './rows';
 
 function toKind(value: string | null | undefined): ProjectKind {
   return value === 'service' ? 'service' : 'project';
 }
-
-type ActiveProjectRow = Models.Row & {
-  name: string | null;
-  stage: number | null;
-};
 
 export type ProjectDetailRecord = {
   id: string;
@@ -256,14 +236,6 @@ export type MutualLink = {
   url: string;
   description: string;
   banner_url: string | null;
-};
-
-type MutualLinkRow = Models.Row & {
-  name: string | null;
-  url: string | null;
-  description: string | null;
-  banner_url: string | null;
-  display_order: number | null;
 };
 
 export async function getMutualLinks(): Promise<MutualLink[] | null> {

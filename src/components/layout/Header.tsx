@@ -1,14 +1,16 @@
 'use client';
 
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
 import { Menu, X } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LanguageToggle } from '@/components/ui/LanguageToggle';
 import { isAppLocale, usePathname, useRouter } from '@/i18n/routing';
 import { runRouteTransition } from '@/lib/viewTransitions';
 import { clearProjectReturnState, navigationStateKeys, writeSessionValue } from '@/lib/navigationState';
+
+// Only the home navigation tracks sections. Article pages can skip the animation library.
+const HeaderActivePill = lazy(() => import('./HeaderActivePill'));
 
 const navItems = ['about', 'skills', 'projects', 'timeline', 'blog', 'links', 'contact'] as const;
 // sponsors has no nav item; keep Links highlighted while it is on screen
@@ -245,11 +247,7 @@ export function Header() {
                                             }`}
                                     >
                                         {activeSection === sectionIds[item] && (
-                                            <motion.span
-                                                layoutId="header-active-pill"
-                                                className="absolute inset-0 -z-10 rounded-full bg-foreground/[0.08] ring-1 ring-foreground/[0.06]"
-                                                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                                            />
+                                            <Suspense fallback={null}><HeaderActivePill /></Suspense>
                                         )}
                                         {t(item)}
                                     </button>

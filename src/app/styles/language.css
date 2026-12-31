@@ -1,0 +1,176 @@
+@layer utilities {
+  /* ── Trigger ── */
+  .locale-select__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 1.875rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--foreground-rgb) / 0.1);
+    background: transparent;
+    color: var(--foreground);
+    padding: 0 0.6rem 0 0.7rem;
+    transition:
+      border-color 150ms ease,
+      background 150ms ease;
+  }
+
+  .locale-select[data-open='true'] .locale-select__trigger,
+  .locale-select__trigger:hover {
+    border-color: rgb(var(--foreground-rgb) / 0.22);
+    background: rgb(var(--foreground-rgb) / 0.04);
+  }
+
+  .locale-select__trigger:focus-visible {
+    outline: 2px solid rgb(var(--hero-accent-rgb) / 0.3);
+    outline-offset: 2px;
+  }
+
+  .locale-select[data-state='pending'] .locale-select__trigger {
+    border-color: rgb(var(--hero-accent-rgb) / 0.4);
+  }
+
+  /* hide icon + label — code is the only visible text */
+  .locale-select__trigger-icon {
+    display: none;
+  }
+  .locale-select__trigger-label {
+    display: none;
+  }
+
+  .locale-select__trigger-copy {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .locale-select__trigger-code {
+    font-family: var(--font-geist-mono), monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--foreground);
+  }
+
+  .locale-select__trigger-chevron {
+    flex: 0 0 auto;
+    color: var(--muted-foreground);
+    transition:
+      transform 180ms ease,
+      color 150ms ease;
+  }
+
+  .locale-select[data-open='true'] .locale-select__trigger-chevron {
+    color: var(--foreground);
+  }
+
+  /* ── Menu ── */
+  .locale-select__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: min(10rem, calc(100vw - 1.5rem));
+    width: min(15.5rem, calc(100vw - 1.5rem));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.97);
+    pointer-events: none;
+    transition:
+      opacity 150ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0ms linear 180ms;
+    z-index: 95;
+  }
+
+  .locale-select__menu--open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition-delay: 0ms;
+  }
+
+  .locale-select__menu-inner {
+    border-radius: 0.85rem;
+    border: 1px solid rgb(var(--foreground-rgb) / 0.08);
+    background: rgb(var(--background-rgb) / 0.96);
+    box-shadow:
+      0 16px 40px -16px rgb(0 0 0 / 0.5),
+      inset 0 1px 0 rgb(var(--foreground-rgb) / 0.06);
+    padding: 0.3rem;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* ── Options ── */
+  .locale-select__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.6rem;
+    color: var(--foreground);
+    transition:
+      background-color 130ms ease,
+      color 130ms ease;
+  }
+
+  .locale-select__option:hover,
+  .locale-select__option:focus-visible {
+    background: rgb(var(--foreground-rgb) / 0.06);
+    outline: none;
+  }
+
+  .locale-select__option[aria-selected='true'] {
+    background: rgb(var(--foreground-rgb) / 0.05);
+  }
+
+  .locale-select__option:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .locale-select__option-copy {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .locale-select__option-name {
+    font-size: 0.82rem;
+    font-weight: 450;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .locale-select__option-code {
+    font-family: var(--font-geist-mono), monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    color: var(--muted-foreground);
+  }
+
+  .locale-select__option-state {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--foreground);
+    opacity: 0.5;
+  }
+
+  .locale-select__option-pending {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 999px;
+    background: rgb(var(--hero-accent-rgb) / 0.9);
+    box-shadow: 0 0 0 3px rgb(var(--hero-accent-rgb) / 0.15);
+  }
+}

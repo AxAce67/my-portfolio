@@ -13,18 +13,19 @@ import { LocaleProvider, useAppLocale } from '@/i18n/LocaleProvider';
 type Props = {
   children: ReactNode;
   locale: AppLocale;
+  initialYear: number;
   messages: Record<string, unknown>;
 };
 
-export default function ClientShell({ children, locale, messages }: Props) {
+export default function ClientShell({ children, locale, messages, initialYear }: Props) {
   return (
     <LocaleProvider initialLocale={locale} messages={messages}>
-      <ClientShellContent>{children}</ClientShellContent>
+      <ClientShellContent initialYear={initialYear}>{children}</ClientShellContent>
     </LocaleProvider>
   );
 }
 
-function ClientShellContent({ children }: { children: ReactNode }) {
+function ClientShellContent({ children, initialYear }: Pick<Props, 'children' | 'initialYear'>) {
   const locale = useAppLocale();
   return (
     <ThemeProvider>
@@ -38,7 +39,7 @@ function ClientShellContent({ children }: { children: ReactNode }) {
         <main id="main-content" tabIndex={-1} className="flex-1 relative z-10 w-full bg-(--background)">
           {children}
         </main>
-        <Footer />
+        <Footer initialYear={initialYear} />
       </div>
       <AppToaster />
     </ThemeProvider>

@@ -33,6 +33,7 @@ export default async function Page({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(createHomeJsonLd(appLocale, avatarUrl)) }}
       />
       <HomePage
+        initialTime={Date.now()}
         projects={homeData.projects}
         activeProjects={homeData.activeProjects}
         avatarUrl={avatarUrl}

@@ -8,12 +8,14 @@ import {
   ORIGINAL_LOCALE, type ProjectTranslations, type TranslatedLocale,
 } from '@/lib/content/translations';
 import { getLocaleMeta, locales, type AppLocale } from '@/i18n/locales';
+import { PROJECT_KINDS } from '@/lib/content/rows';
+import { PROJECT_STATUSES, PROJECT_STATUS_DOT_CLASS } from '@/lib/projectStatus';
 import { listAdminTags, type ProjectInput, type ProjectKind, type ProjectStatus } from '@/lib/content/adminContent';
 import BlockNoteEditorField from './BlockNoteEditorField';
 import ThumbnailCropModal from './ThumbnailCropModal';
 import { TagInput } from './TagInput';
 import { SwitchTrack } from '@/components/ui/SwitchTrack';
-import { PROJECT_STATUS_DOT_CLASS } from '@/lib/projectStatus';
+import { useProjectDraft, type DraftState } from './useProjectDraft';
 
 type ProjectEditorFormProps = {
   draftKey: string;
@@ -40,33 +42,10 @@ type ProjectEditorFormProps = {
   };
 };
 
-type DraftState = {
-  title: string;
-  description: string;
-  content_md: string;
-  content_json: unknown;
-  // absent in drafts saved before translations existed
-  translations?: ProjectTranslations;
-  content_md_en?: string;
-  content_json_en?: unknown;
-  status: ProjectStatus;
-  is_published: boolean;
-  kind?: ProjectKind;
-  service_url?: string;
-  tags?: string[];
-};
-
-const statusOptions: ProjectStatus[] = ['idea', 'design', 'development', 'running', 'completed', 'on_hold'];
-const kindOptions: ProjectKind[] = ['project', 'service'];
-
 const SELECT_CLASS =
   'h-9 w-full appearance-none rounded-lg border border-border bg-background pr-9 text-sm outline-none focus-visible:outline-none transition-colors hover:border-foreground/30 focus:border-foreground/60';
 const CHEVRON_CLASS = 'pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground';
 const KIND_ICON_CLASS = 'pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground';
-
-function draftStorageKey(draftKey: string) {
-  return `portfolio-admin-draft:${draftKey}`;
-}
 
 export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onDirtyChange, previewHref, initialValues }: ProjectEditorFormProps) {
   const t = useTranslations('Dashboard.editorForm');
@@ -93,8 +72,14 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   // uncropped source for re-adjusting: the picked file, or the saved thumbnail
   const [cropSource, setCropSource] = useState<string | null>(initialValues?.thumbnail_url ?? null);
+  useEffect(() => () => {
+    if (cropSource?.startsWith('blob:')) URL.revokeObjectURL(cropSource);
+  }, [cropSource]);
+  useEffect(() => () => {
+    if (thumbnailPreview?.startsWith('blob:')) URL.revokeObjectURL(thumbnailPreview);
+  }, [thumbnailPreview]);
+
   const [submitting, setSubmitting] = useState(false);
-  const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(initialValues?.updated_at ?? null);
   // re-render so "saved 3 minutes ago" stays current
   const [now, setNow] = useState(() => Date.now());
@@ -115,18 +100,15 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-  const [pendingDraft, setPendingDraft] = useState<DraftState | null>(null);
-  const isDirtyRef = useRef(false);
   const [restored, setRestored] = useState<DraftState | null>(null);
   const savingRef = useRef(false);
-  const draftTimer = useRef<number | undefined>(undefined);
-  const flushDraft = useRef<(() => void) | null>(null);
   const draft = useMemo<DraftState>(() => ({
     title, description, content_md: contentMd, content_json: contentJson,
     translations, content_md_en: contentMdEn, content_json_en: contentJsonEn,
     status, is_published: isPublished, kind, service_url: serviceUrl, tags,
   }), [title, description, contentMd, contentJson, translations, contentMdEn, contentJsonEn, status, isPublished, kind, serviceUrl, tags]);
-  const previousDraft = useRef(draft);
+  const { dirty, pendingDraft, dismissDraft, discardDraft, markSaved } =
+    useProjectDraft(draftKey, draft, thumbnailFile, onDirtyChange);
   const original = editLocale === ORIGINAL_LOCALE;
   const shownText = original
     ? { title, description }
@@ -162,50 +144,6 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     listAdminTags().then(setKnownTags, () => setKnownTags([]));
   }, []);
 
-  useEffect(() => {
-    const raw = localStorage.getItem(draftStorageKey(draftKey));
-    if (raw) {
-      try {
-        setPendingDraft(JSON.parse(raw));
-      } catch {
-        localStorage.removeItem(draftStorageKey(draftKey));
-      }
-    }
-  }, [draftKey]);
-
-  useEffect(() => {
-    if (previousDraft.current === draft && !thumbnailFile) return;
-    previousDraft.current = draft;
-    if (pendingDraft) return;
-    isDirtyRef.current = true;
-    setDirty(true);
-    onDirtyChange?.(true);
-
-    flushDraft.current = () => {
-      window.clearTimeout(draftTimer.current);
-      localStorage.setItem(draftStorageKey(draftKey), JSON.stringify(draft));
-      flushDraft.current = null;
-    };
-    draftTimer.current = window.setTimeout(flushDraft.current, 800);
-    return () => window.clearTimeout(draftTimer.current);
-  }, [draft, draftKey, thumbnailFile, pendingDraft, onDirtyChange]);
-
-  useEffect(() => {
-    function handleBeforeUnload(event: BeforeUnloadEvent) {
-      if (!isDirtyRef.current) return;
-      event.preventDefault();
-      event.returnValue = '';
-    }
-    const flush = () => flushDraft.current?.();
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('pagehide', flush);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('pagehide', flush);
-      flush();
-    };
-  }, []);
-
   function applyDraft(draft: DraftState) {
     setRestored(draft);
     setTitle(draft.title);
@@ -220,12 +158,7 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
     setKind(draft.kind ?? 'project');
     setServiceUrl(draft.service_url ?? '');
     setTags(draft.tags ?? []);
-    setPendingDraft(null);
-  }
-
-  function discardDraft() {
-    localStorage.removeItem(draftStorageKey(draftKey));
-    setPendingDraft(null);
+    dismissDraft();
   }
 
   function handleThumbnailSelect(file: File | undefined) {
@@ -284,13 +217,8 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
         // the caller reported the failure; keep the draft and the unsaved-changes guard
         return;
       }
-      window.clearTimeout(draftTimer.current);
-      flushDraft.current = null;
-      localStorage.removeItem(draftStorageKey(draftKey));
-      isDirtyRef.current = false;
-      setDirty(false);
+      markSaved();
       setLastSavedAt(new Date().toISOString());
-      onDirtyChange?.(false);
       // the uploaded thumbnail is now the saved one, so the next save must not upload it again
       if (thumbnailUrl) {
         setThumbnailFile(null);
@@ -371,7 +299,7 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
               onChange={(event) => setStatus(event.target.value as ProjectStatus)}
               className={`${SELECT_CLASS} pl-7`}
             >
-              {statusOptions.map((option) => (
+              {PROJECT_STATUSES.map((option) => (
                 <option key={option} value={option}>
                   {tStatus(option)}
                 </option>
@@ -387,7 +315,7 @@ export default function ProjectEditorForm({ draftKey, submitLabel, onSubmit, onD
               onChange={(event) => setKind(event.target.value as ProjectKind)}
               className={`${SELECT_CLASS} pl-8`}
             >
-              {kindOptions.map((option) => (
+              {PROJECT_KINDS.map((option) => (
                 <option key={option} value={option}>
                   {t(`kind.${option}` as 'kind.project')}
                 </option>

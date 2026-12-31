@@ -1,4 +1,7 @@
-import { getLocaleMeta } from '@/i18n/routing';
+import { getLocaleMeta } from '@/i18n/locales';
+
+// Project dates follow the same UTC calendar as areSameCalendarDate, including during hydration.
+const formatters = new Map<string, Intl.DateTimeFormat>();
 
 function toIsoCalendarDate(value: string | null | undefined) {
   if (!value) return null;
@@ -30,11 +33,15 @@ export function formatLocaleDate(value: string | null | undefined, locale: strin
     return '-';
   }
 
-  return new Intl.DateTimeFormat(getLocaleMeta(locale).dateLocale, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(date);
+  const dateLocale = getLocaleMeta(locale).dateLocale;
+  let formatter = formatters.get(dateLocale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(dateLocale, {
+      timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
+    });
+    formatters.set(dateLocale, formatter);
+  }
+  return formatter.format(date);
 }
 
 // "3 minutes ago" / "3分前" style text for recent dates (admin lists).

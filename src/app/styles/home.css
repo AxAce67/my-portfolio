@@ -1,0 +1,223 @@
+@utility tech-card {
+  /* Shared surface cards */
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.35s ease,
+    color 0.35s ease;
+
+  /* Tech Stack Card */
+  cursor: default;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark &:hover {
+      box-shadow: 0 8px 25px -5px rgba(255, 255, 255, 0.05);
+    }
+
+    &:hover .tech-icon-wrapper {
+      background: transparent;
+    }
+  }
+
+  @media (max-width: 640px) {
+    border-radius: 0.65rem;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    scroll-snap-align: start;
+  }
+}
+
+@utility project-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.35s ease,
+    color 0.35s ease;
+
+  /* Project Card */
+  overflow: hidden;
+
+  /* real hover only: a tap on a phone would leave the card lit */
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.12);
+    }
+
+    .dark &:hover {
+      box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.05);
+    }
+  }
+}
+
+@utility gantt-chart {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+
+  /* Gantt Chart */
+  overflow: hidden;
+}
+
+@utility bento-card {
+  /* Bento Grid Card */
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.18);
+  padding: 1.5rem;
+  transition:
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.35s ease,
+    color 0.35s ease;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      transparent 40%,
+      var(--border-hover) 50%,
+      transparent 60%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
+
+    &:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    padding: 1rem;
+    border-radius: 0.85rem;
+  }
+}
+
+@utility bento-card--static {
+  will-change: transform;
+  transform: translateZ(0);
+
+  &:hover {
+    transform: translateZ(0);
+  }
+
+  &:hover::before {
+    opacity: 0;
+  }
+}
+
+@utility cf-turnstile {
+  transition: none;
+}
+
+@utility about-card-motion {
+  /* About section card motion */
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--border-hover);
+      box-shadow:
+        0 14px 34px -18px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgb(from var(--border-hover) r g b / 0.2);
+    }
+
+    .dark &:hover {
+      box-shadow:
+        0 16px 36px -20px rgba(255, 255, 255, 0.14),
+        0 0 0 1px rgb(from var(--border-hover) r g b / 0.25);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: border-color 220ms ease;
+    will-change: auto;
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+}
+
+@utility dark {
+  /* mouse only, like the hover rules on the cards themselves */
+  @media (hover: hover) {
+    & .about-card-motion:hover {
+      box-shadow:
+        0 16px 36px -20px rgba(255, 255, 255, 0.14),
+        0 0 0 1px rgb(from var(--border-hover) r g b / 0.25);
+    }
+
+    & .tech-card:hover {
+      box-shadow: 0 8px 25px -5px rgba(255, 255, 255, 0.05);
+    }
+
+    & .project-card:hover {
+      box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.05);
+    }
+  }
+}
+
+@utility tech-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: var(--muted);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+
+  .tech-card:hover & {
+    background: transparent;
+  }
+
+  @media (max-width: 640px) {
+    width: 40px;
+    height: 40px;
+  }
+}
