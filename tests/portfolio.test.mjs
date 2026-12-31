@@ -686,3 +686,41 @@ test('browser errors reach the mocked GlitchTip endpoint without request query p
   assert.equal(event.user, undefined);
   assert.equal(event.breadcrumbs, undefined);
 });
+
+test('archive reload hydrates with the saved home section and restores the correct back label', async t => {
+  const page = await fixture(t, undefined, 'Asia/Tokyo');
+  const labels = messages('ja').ProjectList;
+  await page.goto(base + '/ja/projects');
+  for (const [section, label] of [['about', labels.backToAbout], ['timeline', labels.backToActive], ['blog', labels.backToTop]]) {
+    await page.evaluate(value => sessionStorage.setItem('homeReferrerHash', value), section);
+    await page.reload();
+    await page.locator('a.back-link').filter({hasText:label}).first().waitFor();
+    assert.equal(await page.locator('a.back-link').first().getAttribute('href'), '/ja');
+  }
+});
+
+test('scrolling still moves the header highlight after translation replaces navigation text', async t => {
+  const page = await fixture(t, undefined, 'Asia/Shanghai');
+  await page.setViewportSize({width:1380,height:840});
+  await page.goto(base + '/ja');
+  await page.locator('footer a[href^="mailto:"]').first().waitFor({state:'attached'});
+  const links = page.locator('header nav button.relative');
+  const replaced = await links.evaluateAll(buttons => {
+    let count = 0;
+    for (const button of buttons) {
+      for (const node of [...button.childNodes]) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        const translated = document.createElement('font');
+        translated.textContent = node.textContent;
+        node.replaceWith(translated);
+        count++;
+      }
+    }
+    window.scrollTo({top:document.body.scrollHeight,behavior:'instant'});
+    return count;
+  });
+  assert.ok(replaced > 0);
+  await links.last().locator('span.absolute').waitFor({state:'attached'});
+  await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+  await links.last().locator('span.absolute').waitFor({state:'detached'});
+});

@@ -33,7 +33,14 @@ export default function ProjectsListClient({ projects, tagOptions }: Props) {
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
   const [tagFilter, setTagFilter] = useState<string | null>(null);
 
+  const [backLabelKey, setBackLabelKey] = useState('backToTop');
+
   useLayoutEffect(() => {
+    // Keep the first render identical to the server, even on a reload from About.
+    const referrer = readSessionValue(navigationStateKeys.homeReferrerHash);
+    if (referrer === 'about') setBackLabelKey('backToAbout');
+    if (referrer === 'timeline') setBackLabelKey('backToActive');
+
     const y = readSessionNumber(navigationStateKeys.projectsScrollY);
     const saved = readSessionValue(navigationStateKeys.archiveFilters);
     const params = new URLSearchParams(y !== null && saved ? saved : window.location.search);
@@ -73,23 +80,11 @@ export default function ProjectsListClient({ projects, tagOptions }: Props) {
     });
   }, [projects, keyword, kindFilter, tagFilter]);
 
-  const [[backHref, backLabel]] = useState<[string, string | null]>(() => {
-    if (typeof window === 'undefined') return ['/', null];
-    const hash = sessionStorage.getItem(navigationStateKeys.homeReferrerHash);
-    let label = null;
-    if (hash === 'about') {
-      label = t('backToAbout');
-    } else if (hash === 'timeline') {
-      label = t('backToActive');
-    }
-    return ['/', label];
-  });
-
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
       <div className="mb-8">
         <Link
-          href={backHref}
+          href="/"
           className="back-link"
           onClick={(e) => {
             if (!isPlainLeftClick(e)) {
@@ -100,12 +95,12 @@ export default function ProjectsListClient({ projects, tagOptions }: Props) {
             if ('startViewTransition' in document) {
               e.preventDefault();
               runRouteTransition(() => {
-                router.push(backHref);
+                router.push('/');
               }, { direction: 'backward' });
             }
           }}
         >
-          {backLabel ?? t('backToTop')}
+          {t(backLabelKey)}
         </Link>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-5">{t('heading')}</h1>
         <p className="text-sm text-muted-foreground mt-2">{t('description')}</p>

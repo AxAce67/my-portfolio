@@ -246,10 +246,11 @@ export function Header() {
                                             : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                     >
+                                        {t(item)}
+                                        {/* Append the highlight so translated text is never an insertBefore anchor. */}
                                         {activeSection === sectionIds[item] && (
                                             <Suspense fallback={null}><HeaderActivePill /></Suspense>
                                         )}
-                                        {t(item)}
                                     </button>
                                 ) : (
                                     <button
