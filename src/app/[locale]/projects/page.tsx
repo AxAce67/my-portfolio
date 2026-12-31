@@ -30,7 +30,7 @@ export default async function Page({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(createProjectsCollectionJsonLd(appLocale)) }}
       />
-      <ProjectsPage rows={rows} />
+      <ProjectsPage locale={appLocale} rows={rows} />
     </>
   );
 }

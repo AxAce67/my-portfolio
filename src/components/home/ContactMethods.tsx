@@ -1,6 +1,7 @@
+import { PublicAnchor, PublicEmail } from '@/components/content/PublicEmail';
 import { ArrowUpRight, Copy, Mail } from 'lucide-react';
 import { Twitter } from '@/components/ui/brandIcons';
-import { SiDiscord } from 'react-icons/si';
+import { DiscordIcon } from '@/components/ui/DiscordIcon';
 import { toast } from 'sonner';
 import { contactEmail } from '@/lib/contact';
 import { useTranslations } from '@/hooks/useTranslations';
@@ -44,7 +45,7 @@ export function ContactMethods({ className = '', thirdMethod = 'form' }: Contact
       </a>
 
       <button type="button" onClick={copyDiscordUsername} className={itemClass} aria-label="Discord @xaki67">
-        <span className={badge}><SiDiscord aria-hidden="true" className="size-4" /></span>
+        <span className={badge}><DiscordIcon aria-hidden="true" className="size-4" /></span>
         <span className="min-w-0">
           <span className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Discord</span>
           <span className="block truncate text-[13px] text-foreground">@xaki67</span>
@@ -53,14 +54,14 @@ export function ContactMethods({ className = '', thirdMethod = 'form' }: Contact
       </button>
 
       {thirdMethod === 'email' ? (
-        <a href={`mailto:${contactEmail}`} className={itemClass}>
+        <PublicAnchor href={`mailto:${contactEmail}`} className={itemClass}>
           <span className={badge}><Mail className="size-4" strokeWidth={1.5} /></span>
           <span className="min-w-0">
             <span className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Email</span>
-            <span className="block truncate text-[13px] text-foreground">{contactEmail}</span>
+            <span className="block truncate text-[13px] text-foreground"><PublicEmail text={contactEmail} /></span>
           </span>
           <ArrowUpRight aria-hidden="true" className={`${hint} group-hover:-translate-y-0.5 group-hover:translate-x-0.5`} />
-        </a>
+        </PublicAnchor>
       ) : (
         <button type="button" onClick={scrollToContactForm} className={itemClass}>
           <span className={badge}><Mail className="size-4" strokeWidth={1.5} /></span>

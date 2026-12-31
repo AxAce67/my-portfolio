@@ -1,3 +1,4 @@
+import { PublicAnchor } from '@/components/content/PublicEmail';
 import type { ReactNode } from 'react';
 import { TransitionLink } from '@/components/ui/TransitionLink';
 
@@ -30,9 +31,9 @@ export function ContentLink({ href, children }: Props) {
     }
 
     return (
-      <a href={normalizedHref} target="_blank" rel="noopener noreferrer">
+      <PublicAnchor href={normalizedHref} target="_blank" rel="noopener noreferrer">
         {children}
-      </a>
+      </PublicAnchor>
     );
   }
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from '@/hooks/useTranslations';
+import { useVisiblePolling } from '@/hooks/useVisiblePolling';
 import { useLocale } from '@/hooks/useLocale';
 import { getLocaleMeta } from '@/i18n/routing';
 import { TiltCard } from '@/components/ui/TiltCard';
@@ -9,6 +10,7 @@ import { selfHostedServers, serverCities, type ServerStatus } from '@/lib/selfHo
 import { RefreshCw } from 'lucide-react';
 import { navigationStateKeys, readSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { TransitionLink } from '@/components/ui/TransitionLink';
+import type { ServerStatusSnapshot } from '@/lib/server/serverStatus';
 import { ServerMap } from '@/components/servers/ServerMap';
 
 const STATUS_DOT_CLASS: Record<ServerStatus, string> = {
@@ -26,26 +28,8 @@ const OS_LABEL: Record<string, string> = {
   android: 'Android',
 };
 
-type LiveDevice = {
-  name: string;
-  online: boolean;
-  lastSeen: string | null;
-  os: string | null;
-  maskedIp: string | null;
-};
-
-type LiveMetrics = {
-  name: string;
-  status?: string | null;
-  cpuPercent: number | null;
-  cpuThreads: number | null;
-  memoryUsedGb: number | null;
-  memoryTotalGb: number | null;
-  memoryPercent: number | null;
-  diskUsedGb: number | null;
-  diskTotalGb: number | null;
-  diskPercent: number | null;
-};
+type LiveDevice = ServerStatusSnapshot['devices'][number];
+type LiveMetrics = ServerStatusSnapshot['metrics'][number];
 
 const REFRESH_INTERVAL_MS = 30_000;
 
@@ -113,7 +97,7 @@ export default function ServersPage() {
   const [liveMetrics, setLiveMetrics] = useState<LiveMetrics[] | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const cancelledRef = useRef(false);
+  const request = useRef<AbortController | null>(null);
 
   const [backLabel, setBackLabel] = useState<string | null>(null);
 
@@ -123,37 +107,39 @@ export default function ServersPage() {
     else if (hash === 'timeline') setBackLabel(t('backTimeline'));
   }, [t]);
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
     setIsRefreshing(true);
-    return fetch('/api/server-status', { signal: AbortSignal.timeout(20000) })
-      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-      .then((data: { devices: LiveDevice[]; metrics: LiveMetrics[]; observedAt: string }) => {
-        if (cancelledRef.current) return;
-        if (!data.devices.length && !data.metrics.length) throw new Error('Empty snapshot');
-        setLiveDevices(data.devices);
-        setLiveMetrics(data.metrics);
-        setLastUpdated(new Date(data.observedAt));
-      })
-      .catch(() => {
-        if (cancelledRef.current) return;
-        setLiveDevices([]);
-        setLiveMetrics([]);
-      })
-      .finally(() => {
-        if (!cancelledRef.current) setIsRefreshing(false);
+    try {
+      const response = await fetch('/api/server-status', {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]),
       });
+      if (!response.ok) throw new Error('Server status unavailable');
+      const data: ServerStatusSnapshot = await response.json();
+      if (controller.signal.aborted) return;
+      if (!data.devices.length && !data.metrics.length) throw new Error('Empty snapshot');
+      setLiveDevices(data.devices);
+      setLiveMetrics(data.metrics);
+      setLastUpdated(new Date(data.observedAt));
+    } catch {
+      if (controller.signal.aborted) return;
+      setLiveDevices([]);
+      setLiveMetrics([]);
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+        setIsRefreshing(false);
+      }
+    }
   }, []);
 
-  useEffect(() => {
-    cancelledRef.current = false;
-    load();
-    const intervalId = window.setInterval(load, REFRESH_INTERVAL_MS);
-
-    return () => {
-      cancelledRef.current = true;
-      window.clearInterval(intervalId);
-    };
-  }, [load]);
+  useEffect(() => () => {
+    request.current?.abort();
+    request.current = null;
+  }, []);
+  useVisiblePolling(load, REFRESH_INTERVAL_MS);
 
   const findLiveDevice = (server: (typeof selfHostedServers)[number]): LiveDevice | null => {
     if (!server.tailscaleHostname || !liveDevices) return null;

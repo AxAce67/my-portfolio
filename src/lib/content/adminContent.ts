@@ -243,6 +243,14 @@ export async function deleteProject(id: string): Promise<void> {
   await removeUnusedAssets(ownedImages(row));
 }
 
+// A reorder changes no content or permissions. In particular it does not touch banner files.
+async function saveOrder(tableId: string, rowId: string, display_order: number) {
+  await tablesDB.updateRow({ databaseId: DATABASE_ID, tableId, rowId, data: { display_order } });
+}
+
+export const saveActiveProjectOrder = (id: string, order: number) => saveOrder(ACTIVE_PROJECTS_TABLE_ID, id, order);
+export const saveMutualLinkOrder = (id: string, order: number) => saveOrder(MUTUAL_LINKS_TABLE_ID, id, order);
+
 function toActiveProject(row: ActiveProjectRow): AdminActiveProject {
   return {
     id: row.$id,

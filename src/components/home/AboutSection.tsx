@@ -1,3 +1,4 @@
+import { PublicAnchor, PublicEmail } from '@/components/content/PublicEmail';
 import { useTranslations } from '@/hooks/useTranslations';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -12,7 +13,7 @@ import { toast } from 'sonner';
 import { profileCalendar } from '@/lib/profileCalendar.mjs';
 import { contactEmail } from '@/lib/contact';
 import { selfHostedServers } from '@/lib/selfHostedServers';
-import { SiDiscord } from 'react-icons/si';
+import { DiscordIcon } from '@/components/ui/DiscordIcon';
 import AboutStatCard from './AboutStatCard';
 import InterestSlides from './InterestSlides';
 import MomentumCard from './MomentumCard';
@@ -56,7 +57,7 @@ const profileLinks: ProfileLink[] = [
     label: 'Discord',
     href: '',
     copyText: '@xaki67',
-    icon: <SiDiscord aria-hidden="true" className="size-[13px]" />,
+    icon: <DiscordIcon aria-hidden="true" className="size-[13px]" />,
   },
   {
     id: 'email',
@@ -101,7 +102,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
           {label}
         </button>
       ) : (
-        <a
+        <PublicAnchor
           href={link.href}
           className={pill}
           target={link.href.startsWith('mailto:') ? undefined : '_blank'}
@@ -109,7 +110,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
         >
           <span className={iconSlot[link.id] ?? iconSlot.default}>{link.icon}</span>
           {label}
-        </a>
+        </PublicAnchor>
       )}
 
       {/* bottom padding bridges the gap so hover survives moving up into the bubble */}
@@ -119,7 +120,7 @@ function ProfileLinkButton({ link, size }: { link: ProfileLink; size: 'compact' 
           onClick={() => copy(link.handle, contactT('copied', { value: link.handle }))}
           className="relative flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-[12px] font-mono text-foreground shadow-lg transition-colors hover:border-border-hover [&:hover_svg]:text-foreground"
         >
-          {link.handle}
+          <PublicEmail text={link.handle} />
           <Copy aria-hidden="true" className="size-3 text-muted-foreground transition-colors" />
           <span aria-hidden className="absolute left-1/2 top-full -mt-[5px] size-2.5 -translate-x-1/2 rotate-45 border-b border-r border-border bg-card" />
         </button>

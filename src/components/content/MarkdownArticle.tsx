@@ -1,3 +1,4 @@
+import { PublicEmail } from '@/components/content/PublicEmail';
 import React from 'react';
 import { ContentLink } from '@/components/content/ContentLink';
 
@@ -15,11 +16,11 @@ function renderInline(text: string) {
     const segments = value.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).filter(Boolean);
     for (const segment of segments) {
       if (segment.startsWith('**') && segment.endsWith('**')) {
-        parts.push(<strong key={`inline-${key += 1}`}>{segment.slice(2, -2)}</strong>);
+        parts.push(<strong key={`inline-${key += 1}`}><PublicEmail text={segment.slice(2, -2)} /></strong>);
       } else if (segment.startsWith('*') && segment.endsWith('*')) {
-        parts.push(<em key={`inline-${key += 1}`}>{segment.slice(1, -1)}</em>);
+        parts.push(<em key={`inline-${key += 1}`}><PublicEmail text={segment.slice(1, -1)} /></em>);
       } else if (segment) {
-        parts.push(segment);
+        parts.push(segment.includes('@') ? <PublicEmail key={key += 1} text={segment} /> : segment);
       }
     }
   };
@@ -55,7 +56,7 @@ function renderInline(text: string) {
         const [, label, href] = linkMatch;
         parts.push(
           <ContentLink key={`inline-${key += 1}`} href={href}>
-            {label}
+            <PublicEmail text={label} />
           </ContentLink>
         );
       }

@@ -1,6 +1,7 @@
+import { useVisiblePolling } from '@/hooks/useVisiblePolling';
 import { useTranslations } from '@/hooks/useTranslations';
 import { useLocale } from '@/hooks/useLocale';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useLayoutEffect, useMemo, useState } from 'react';
 import { buildRecentDayKeys, type MomentumResponse } from '@/lib/githubMomentum';
 
 type CachedGitHubMomentum = {
@@ -61,35 +62,30 @@ export function useGitHubMomentum(initialTime: number) {
     if (cached) setMomentum(cached);
   }, []);
 
-  useEffect(() => {
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+
+  const fetchMomentum = useCallback(async () => {
     const controller = new AbortController();
-
-    const fetchMomentum = async () => {
-      try {
-        const response = await fetch('/api/github/momentum', {
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25_000)]),
-        });
-        const payload = (await response.json()) as MomentumResponse;
-        if (!response.ok || !isValidMomentumPayload(payload)) {
-          throw new Error('Failed to fetch momentum from server API');
-        }
-        if (controller.signal.aborted) return;
-        writeCachedMomentum(payload);
-        setMomentum(payload);
-        setFailed(false);
-      } catch {
-        // Keep the last successful result visible during an outage.
-        if (!controller.signal.aborted) setFailed(true);
+    request.current = controller;
+    try {
+      const response = await fetch('/api/github/momentum', {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25_000)]),
+      });
+      const payload = (await response.json()) as MomentumResponse;
+      if (!response.ok || !isValidMomentumPayload(payload)) {
+        throw new Error('Failed to fetch momentum from server API');
       }
-    };
-
-    void fetchMomentum();
-    const intervalId = window.setInterval(fetchMomentum, 5 * 60 * 1000);
-    return () => {
-      controller.abort();
-      window.clearInterval(intervalId);
-    };
+      if (controller.signal.aborted) return;
+      writeCachedMomentum(payload);
+      setMomentum(payload);
+      setFailed(false);
+    } catch {
+      // Keep the last successful result visible during an outage.
+      if (!controller.signal.aborted) setFailed(true);
+    }
   }, []);
+  useVisiblePolling(fetchMomentum, 5 * 60 * 1000);
 
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const daySummaries = (momentum?.daily ?? fallbackDays).map(({ date, commits }) => ({

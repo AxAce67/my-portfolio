@@ -46,6 +46,12 @@ globalThis.fetch = async (input, init) => {
     return new Response(picture[2] + (url.searchParams.get('width') ?? ''), { headers: { 'content-type': picture[2] === 'view' ? 'image/png' : 'image/webp' } });
   }
   if (path.endsWith('/projects/rows/illustrated')) return Response.json(illustrated);
+  if (path.endsWith('/projects/rows/contact')) return Response.json({
+    ...project, $id: 'contact', content_json: JSON.stringify([{
+      id: 'contact', type: 'paragraph', props: {}, children: [],
+      content: [{ type: 'text', text: 'Contact: team@example.org', styles: {} }],
+    }]),
+  });
   if (path.endsWith('/projects/rows/example')) return Response.json(project);
   if (path.endsWith('/projects/rows/translated')) return Response.json(translated);
   if (path.endsWith('/site_settings/rows/main')) return Response.json({ avatar_url: null });

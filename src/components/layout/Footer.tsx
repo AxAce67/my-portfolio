@@ -1,11 +1,12 @@
 'use client';
 
+import { PublicAnchor } from '@/components/content/PublicEmail';
 import { useState, useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { contactEmail } from '@/lib/contact';
 import { useTranslations } from '@/hooks/useTranslations';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { Github, Twitter } from '@/components/ui/brandIcons';
-import { SiDiscord } from 'react-icons/si';
+import { DiscordIcon } from '@/components/ui/DiscordIcon';
 import { FadeLink } from '@/components/ui/FadeLink';
 import { toast } from 'sonner';
 import { NtpClock } from '@/components/layout/NtpClock';
@@ -16,7 +17,7 @@ type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
 const socialLinks: { icon: IconType; href: string; label: string; copyText?: string }[] = [
     { icon: Github, href: 'https://github.com/AxAce67', label: 'GitHub' },
     { icon: Twitter, href: 'https://x.com/real_Aki', label: 'X' },
-    { icon: SiDiscord, href: '', label: 'Discord', copyText: '@xaki67' },
+    { icon: DiscordIcon, href: '', label: 'Discord', copyText: '@xaki67' },
     { icon: Mail, href: `mailto:${contactEmail}`, label: 'Email' },
 ];
 
@@ -107,7 +108,7 @@ export function Footer({ initialYear }: { initialYear: number }) {
                                         <Icon aria-hidden="true" className="size-4" />
                                     </button>
                                 ) : (
-                                    <a
+                                    <PublicAnchor
                                         key={label}
                                         href={href}
                                         target={href.startsWith('mailto:') ? undefined : '_blank'}
@@ -116,7 +117,7 @@ export function Footer({ initialYear }: { initialYear: number }) {
                                         aria-label={label}
                                     >
                                         <Icon className="size-4" strokeWidth={1.5} />
-                                    </a>
+                                    </PublicAnchor>
                                 ),
                             )}
                         </div>

@@ -10,28 +10,17 @@ import { StaggerContainer, StaggerItem } from '@/components/ui/ScrollReveal';
 import { canUseSharedElementTransitions, isPlainLeftClick, runRouteTransition, runViewTransition, shouldUseMobileRouteTransitions } from '@/lib/viewTransitions';
 import { navigationStateKeys, readSessionNumber, readSessionValue, removeSessionValue, writeSessionValue } from '@/lib/navigationState';
 import { PROJECT_STATUS_DOT_CLASS, isProjectStatus } from '@/lib/projectStatus';
-import type { ProjectKind } from '@/lib/content/publicContent';
-
-export type ProjectListItem = {
-  id: string;
-  title: string | null;
-  description: string | null;
-  thumbnailUrl: string | null;
-  createdAt: string | null;
-  updatedAt: string | null;
-  tags: string[];
-  kind: ProjectKind;
-  status: string | null;
-};
+import type { HomeProject, ProjectKind } from '@/lib/content/publicContent';
 
 type KindFilter = 'all' | ProjectKind;
 const KIND_FILTERS: KindFilter[] = ['all', 'project', 'service'];
 
 type Props = {
-  projects: ProjectListItem[];
+  projects: HomeProject[];
+  tagOptions: [string, number][];
 };
 
-export default function ProjectsListClient({ projects }: Props) {
+export default function ProjectsListClient({ projects, tagOptions }: Props) {
   const t = useTranslations('ProjectList');
   const tKind = useTranslations('ProjectKind');
   const statusT = useTranslations('ProjectStatus');
@@ -42,11 +31,6 @@ export default function ProjectsListClient({ projects }: Props) {
   const [forceCardVisible, setForceCardVisible] = useState(false);
 
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
-  const tagOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const project of projects) for (const tag of project.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [projects]);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
 
   useLayoutEffect(() => {
@@ -220,9 +204,9 @@ export default function ProjectsListClient({ projects }: Props) {
               >
                 <div className="flex h-full flex-col">
                   <div className="relative aspect-video overflow-hidden rounded-xl bg-muted">
-                    {project.thumbnailUrl ? (
+                    {project.thumbnail_url ? (
                       <Image
-                        src={project.thumbnailUrl}
+                        src={project.thumbnail_url}
                         alt={`${project.title} thumbnail`}
                         fill
                         sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -248,9 +232,9 @@ export default function ProjectsListClient({ projects }: Props) {
                           {statusT(project.status)}
                         </span>
                       )}
-                      {isProjectStatus(project.status) && project.createdAt && <span className="text-muted-foreground/50">·</span>}
-                      {project.createdAt && (
-                        <span className="font-mono tabular-nums">{project.createdAt.slice(0, 7).replace('-', '.')}</span>
+                      {isProjectStatus(project.status) && project.created_at && <span className="text-muted-foreground/50">·</span>}
+                      {project.created_at && (
+                        <span className="font-mono tabular-nums">{project.created_at.slice(0, 7).replace('-', '.')}</span>
                       )}
                     </div>
                   </div>

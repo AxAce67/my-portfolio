@@ -605,3 +605,84 @@ test('the profile badge counts only what GitHub fetches, and is never cached', a
   await see('Googlebot/2.1');
   assert.equal(await shown(), '1,234');
 });
+
+test('public email addresses appear after hydration without exposing rewritable HTML', async t => {
+  const page = await fixture(t);
+  for (const [path, address] of [['/ja', 'hello@aki.sh'], ['/ja/projects/contact', 'team@example.org']]) {
+    const response = await page.goto(base + path);
+    const markup = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    assert.ok(!markup.includes(address));
+    assert.ok(!markup.includes('href="mailto:'));
+    await page.locator('footer a[href^="mailto:"]').first().waitFor({state:'attached'});
+    await page.getByText(address, {exact:false}).first().waitFor({state:'attached'});
+  }
+});
+
+test('clock only samples the time service near the footer', async t => {
+  const page = await fixture(t);
+  let samples = 0;
+  await page.route('https://ntp-jp.aki.sh/time', route => {
+    samples++;
+    return route.fulfill({headers:{'access-control-allow-origin':'*'}, body:String(Date.now()/1000)});
+  });
+  await page.goto(base + '/ja');
+  await page.locator('footer a[href^="mailto:"]').first().waitFor({state:'attached'});
+  assert.equal(samples, 0);
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await page.locator('footer').getByText(/\d+:\d+:\d+ JST/).waitFor();
+  assert.equal(samples, 3);
+});
+
+for (const [tab, table] of [['active','active_projects'], ['links','mutual_links']]) {
+  test(tab + ' reorder writes only changed positions', async t => {
+    const writes = [];
+    const page = await fixture(t, (req, url) => {
+      if (req.method() === 'PATCH') {
+        writes.push([url.pathname.split('/').at(-1), req.postDataJSON().data]);
+        return {json:{}};
+      }
+      if (url.pathname.endsWith('/' + table + '/rows')) {
+        const rows = ['a','b','c'].map(($id, display_order) => ({
+          $id, display_order, name:$id, url:'https://example.org', stage:1, is_published:true,
+        }));
+        return {json:{total:rows.length, rows}};
+      }
+    });
+    await page.goto(base + '/en/admin/' + tab);
+    const handles = page.getByRole('button', {name:'Drag to reorder'});
+    await handles.first().hover();
+    const start = await handles.first().boundingBox();
+    const end = await handles.nth(1).boundingBox();
+    await page.mouse.down();
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2 + 8);
+    await page.locator('[aria-label="Drag to reorder"][aria-pressed="true"]').first().waitFor();
+    await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, {steps:10});
+    await page.getByText(/over droppable area b/).first().waitFor({state:'attached'});
+    const saved = ['a','b'].map(id => page.waitForResponse(res =>
+      res.request().method() === 'PATCH' && res.url().endsWith('/rows/' + id)));
+    await page.mouse.up();
+    await Promise.all(saved);
+    assert.deepEqual(writes.sort(), [['a',{display_order:1}], ['b',{display_order:0}]]);
+  });
+}
+
+test('browser errors reach the mocked GlitchTip endpoint without request query parameters', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route('**/*', route => {
+    const req = route.request();
+    if (new URL(req.url()).origin === base && req.method() === 'GET' && !req.url().startsWith(base + '/api/')) return route.continue();
+    if (req.url().startsWith('https://errors.aki.sh/')) return route.fulfill({json:{},headers:{'access-control-allow-origin':'*'}});
+    return route.abort();
+  });
+  await page.goto(base + '/ja?private=sample');
+  await page.locator('footer a[href^="mailto:"]').first().waitFor({state:'attached', timeout:10000});
+  const sent = page.waitForRequest(req => req.url().startsWith('https://errors.aki.sh/') && req.method() === 'POST', {timeout:5000});
+  await page.evaluate(() => window.reportError(new Error('fixture-monitoring-check')));
+  const envelope = (await sent).postData();
+  assert.match(envelope, /fixture-monitoring-check/);
+  const event = JSON.parse(envelope.split('\n')[2]);
+  assert.equal(event.request.url, base + '/ja');
+  assert.equal(event.user, undefined);
+  assert.equal(event.breadcrumbs, undefined);
+});

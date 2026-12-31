@@ -8,7 +8,6 @@ import { TransitionLink } from '@/components/ui/TransitionLink';
 
 const libraries = [
   { name: 'React', license: 'MIT', url: 'https://github.com/facebook/react' },
-  { name: 'React Router', license: 'MIT', url: 'https://github.com/remix-run/react-router' },
   { name: 'Next.js', license: 'MIT', url: 'https://github.com/vercel/next.js' },
   { name: 'i18next', license: 'MIT', url: 'https://github.com/i18next/i18next' },
   { name: 'Framer Motion', license: 'MIT', url: 'https://github.com/motiondivision/motion' },
@@ -20,7 +19,6 @@ const libraries = [
   { name: 'Mantine', license: 'MIT', url: 'https://github.com/mantinedev/mantine' },
   { name: 'dnd kit', license: 'MIT', url: 'https://github.com/clauderic/dnd-kit' },
   { name: 'react-easy-crop', license: 'MIT', url: 'https://github.com/ValentinH/react-easy-crop' },
-  { name: 'COBE', license: 'MIT', url: 'https://github.com/shuding/cobe' },
   { name: 'Geist', license: 'OFL-1.1', url: 'https://github.com/vercel/geist-font' },
 ];
 

@@ -1,3 +1,4 @@
+import { PublicEmail } from '@/components/content/PublicEmail';
 import React from 'react';
 import { ContentLink } from '@/components/content/ContentLink';
 
@@ -63,7 +64,7 @@ function InlineNodes({ content, prefix }: { content: InlineContent[]; prefix: st
         const fg = bnColor(styles.textColor);
         const bg = bnColor(styles.backgroundColor);
 
-        let node: React.ReactNode = text;
+        let node: React.ReactNode = text.includes('@') ? <PublicEmail text={text} /> : text;
         if (styles.code) node = <code>{node}</code>;
         if (styles.bold) node = <strong>{node}</strong>;
         if (styles.italic) node = <em>{node}</em>;
